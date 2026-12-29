@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T10:00:55.756Z",
+  "updated_at": "2026-12-29T10:52:28.043Z",
   "repos": {
     "aegis": {
       "repository_id": 65757761,
@@ -734,11 +734,9 @@
         "target:linux:armv7": 15795724,
         "target:linux:x64": 138693461,
         "target:macos:arm64": 149169871,
-        "target:macos:universal": 32645120,
         "target:macos:x64": 156174455,
         "target:windows:x64": 113267920,
         "KopiaUI-0.23.1.AppImage": 138693461,
-        "kopia-0.23.1-macOS-universal.tar.gz": 32645120,
         "KopiaUI-0.23.1-arm64.AppImage": 137818670,
         "KopiaUI-0.23.1-arm64.dmg": 149169871,
         "KopiaUI-0.23.1.dmg": 156174455,
@@ -747,7 +745,7 @@
       },
       "frozen": false,
       "freeze_reasons": [],
-      "locked_at": "2026-12-29T10:00:55.756Z"
+      "locked_at": "2026-12-29T10:52:28.043Z"
     },
     "koreader": {
       "repository_id": 8986217,
@@ -841,9 +839,7 @@
         "target:android:x64": 49180014,
         "target:linux:arm64": 24645086,
         "target:linux:x64": 61809856,
-        "target:macos:arm64": 4149129,
         "target:macos:universal": 52946666,
-        "target:macos:x64": 4436217,
         "target:windows:arm64": 24574486,
         "target:windows:x64": 19942288,
         "LocalSend-1.19.1-windows-arm-64.zip": 24574486,
@@ -854,13 +850,11 @@
         "LocalSend-1.19.1-linux-arm-64.deb": 24645086,
         "LocalSend-1.19.1-linux-x86-64.AppImage": 61809856,
         "LocalSend-1.19.1-windows-x86-64.exe": 19942288,
-        "LocalSend-1.19.1.dmg": 52946666,
-        "LocalSend-CLI-1.19.1-macos-arm-64.tar.gz": 4149129,
-        "LocalSend-CLI-1.19.1-macos-x86-64.tar.gz": 4436217
+        "LocalSend-1.19.1.dmg": 52946666
       },
       "frozen": false,
       "freeze_reasons": [],
-      "locked_at": "2026-12-29T10:00:55.756Z"
+      "locked_at": "2026-12-29T10:52:28.043Z"
     },
     "logseq": {
       "repository_id": 266231149,

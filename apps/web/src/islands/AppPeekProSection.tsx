@@ -1,4 +1,3 @@
-import type { AppEntity } from '@reldock/schema';
 import { useState } from 'preact/hooks';
 import { getMessages, type Locale } from '../i18n';
 import { copyToClipboard } from '../lib/client-runtime';
@@ -80,9 +79,8 @@ function ProShaRow({ model, locale }: { model: PeekViewModel; locale: Locale }) 
 }
 
 export function AppPeekProSection({
-  app, model, locale,
+  model, locale,
 }: {
-  app: AppEntity;
   model: PeekViewModel;
   locale: Locale;
 }) {
@@ -112,10 +110,6 @@ export function AppPeekProSection({
         <div class="flex flex-wrap items-center justify-between gap-2">
           <dt class="text-[var(--color-muted)]">{t.peek.trustLabel}</dt>
           <dd class="m-0 font-medium text-[var(--color-ink)]">{model.statusProLabel}</dd>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <dt class="text-[var(--color-muted)]">{t.peek.repoLabel}</dt>
-          <dd class="rd-mono m-0 text-[var(--color-ink)]">{app.repo}</dd>
         </div>
         <ProShaRow model={model} locale={locale} />
       </dl>

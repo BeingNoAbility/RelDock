@@ -2,6 +2,7 @@ import type { AppEntity } from '@reldock/schema';
 import { formatBytes, getMessages, type Locale } from '../i18n';
 import type { PeekViewModel } from '../lib/peek-client';
 import { toggleInstalledApp } from '../lib/storage';
+import { AppPeekMeta } from './AppPeekMeta';
 import { AppPeekProSection } from './AppPeekProSection';
 
 function PeekSaveButton({
@@ -135,7 +136,9 @@ export function AppPeekBody({
         </div>
       )}
 
-      <AppPeekProSection app={app} model={model} locale={locale} />
+      <AppPeekMeta app={app} model={model} locale={locale} />
+
+      <AppPeekProSection model={model} locale={locale} />
     </div>
   );
 }

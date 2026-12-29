@@ -303,6 +303,55 @@ describe('packages/matcher — overrides & threshold gates', () => {
     expect(withDmgAndPkg.recommendedByTarget['macos:x64']?.name).toBe('App-1.0-macos-x64.pkg');
   });
 
+  it('penalizes uppercase CLI tarballs and denies sole-archive boost when native universal or arch-specific installers cover the OS', () => {
+    const make = (name: string) => ({
+      name,
+      browserDownloadUrl: `https://github.com/org/app/releases/download/v1/${encodeURIComponent(name)}`,
+      size: 16_000_000,
+    });
+
+    expect(classifyAsset('LocalSend-CLI-1.19.1-macos-arm-64.tar.gz').variant).toBe('cli');
+    expect(classifyAsset('LocalSend-CLI-1.19.1-macos-x86-64.tar.gz').variant).toBe('cli');
+    expect(classifyAsset('HandBrakeCLI-1.9.2.dmg').variant).toBe('cli');
+
+    const localsend = matchReleaseAssets([
+      make('LocalSend-1.19.1.dmg'),
+      make('LocalSend-CLI-1.19.1-macos-arm-64.tar.gz'),
+      make('LocalSend-CLI-1.19.1-macos-x86-64.tar.gz'),
+    ]);
+    expect(Object.keys(localsend.recommendedByTarget)).toEqual(['macos:universal']);
+    expect(localsend.recommendedByTarget['macos:universal']?.name).toBe('LocalSend-1.19.1.dmg');
+    expect(localsend.recommendedByTarget['macos:arm64']).toBeUndefined();
+    expect(localsend.recommendedByTarget['macos:x64']).toBeUndefined();
+
+    const universalDmgCoversArchArchive = matchReleaseAssets([
+      make('App-1.0.dmg'),
+      make('App-1.0-macos-arm64.tar.gz'),
+    ]);
+    expect(Object.keys(universalDmgCoversArchArchive.recommendedByTarget)).toEqual([
+      'macos:universal',
+    ]);
+    expect(universalDmgCoversArchArchive.recommendedByTarget['macos:universal']?.name).toBe(
+      'App-1.0.dmg',
+    );
+    expect(universalDmgCoversArchArchive.recommendedByTarget['macos:arm64']).toBeUndefined();
+
+    const kopia = matchReleaseAssets([
+      make('KopiaUI-0.23.1-arm64.dmg'),
+      make('KopiaUI-0.23.1.dmg'),
+      make('kopia-0.23.1-macOS-universal.tar.gz'),
+    ]);
+    expect(Object.keys(kopia.recommendedByTarget).sort()).toEqual(['macos:arm64', 'macos:x64']);
+    expect(kopia.recommendedByTarget['macos:arm64']?.name).toBe('KopiaUI-0.23.1-arm64.dmg');
+    expect(kopia.recommendedByTarget['macos:x64']?.name).toBe('KopiaUI-0.23.1.dmg');
+    expect(kopia.recommendedByTarget['macos:universal']).toBeUndefined();
+
+    const scrcpy = matchReleaseAssets([make('scrcpy-macos-aarch64-v5.2.tar.gz')]);
+    expect(scrcpy.recommendedByTarget['macos:arm64']?.name).toBe(
+      'scrcpy-macos-aarch64-v5.2.tar.gz',
+    );
+  });
+
   it('refuses to recommend assets below the 0.85 confidence threshold', () => {
     const result = matchReleaseAssets([
       {

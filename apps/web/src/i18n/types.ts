@@ -172,6 +172,10 @@ export interface Messages {
     loading: string;
     loadError: string;
     supportedSystemsLabel: string;
+    sourceLinksLabel: string;
+    officialWebsite: string;
+    releasePage: string;
+    releaseSummaryToggle: string;
     proSectionHeading: string;
     trustLabel: string;
     repoLabel: string;

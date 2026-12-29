@@ -77,6 +77,37 @@ export function fetchAppDetail(basePath: string, appId: string): Promise<AppEnti
   return req;
 }
 
+function hasControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+export function toSafeHttpsUrl(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || hasControlChar(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || !parsed.hostname) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function extractIsoDate(publishedAt: string | null | undefined): string {
+  if (typeof publishedAt !== 'string') return '';
+  const ms = Date.parse(publishedAt.trim());
+  if (!Number.isFinite(ms)) return '';
+  const iso = new Date(ms).toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '';
+}
+
 export interface PeekViewModel {
   statusTone: 'green' | 'gray' | 'red';
   statusLabel: string;
@@ -92,6 +123,11 @@ export interface PeekViewModel {
   virusTotalUrl: string | null;
   recentLabel: string | null;
   recentDateTitle: string | null;
+  repoUrl: string | null;
+  homepageUrl: string | null;
+  releaseUrl: string | null;
+  publishedDate: string;
+  releaseSummary: string | null;
 }
 
 function resolveTrustDisplay(
@@ -111,6 +147,22 @@ function resolveTrustDisplay(
   return { statusTone: 'gray', statusLabel: t.directSimple, statusProLabel: t.tierCPro };
 }
 
+type PeekMetaFields = Pick<
+  PeekViewModel,
+  'repoUrl' | 'homepageUrl' | 'releaseUrl' | 'publishedDate' | 'releaseSummary'
+>;
+
+function resolvePeekMeta(app: AppEntity): PeekMetaFields {
+  const repoSlug = app.repo.trim();
+  return {
+    repoUrl: repoSlug ? toSafeHttpsUrl(`https://github.com/${repoSlug}`) : null,
+    homepageUrl: toSafeHttpsUrl(app.homepage),
+    releaseUrl: toSafeHttpsUrl(app.release.htmlUrl),
+    publishedDate: extractIsoDate(app.release.publishedAt),
+    releaseSummary: app.release.summary?.trim() || null,
+  };
+}
+
 export function resolvePeekModel(
   app: AppEntity,
   target: DeviceTarget,
@@ -127,6 +179,7 @@ export function resolvePeekModel(
 
   return {
     ...resolveTrustDisplay(app, locale),
+    ...resolvePeekMeta(app),
     iconUrl: `${normalizedBase}${iconRel}`,
     currentOs,
     resolved,

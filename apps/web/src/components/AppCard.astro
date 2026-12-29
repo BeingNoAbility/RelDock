@@ -41,7 +41,7 @@ const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n
 ---
 
 <article
-  class="rd-card rd-card-interactive flex flex-col justify-between gap-4 p-4 sm:p-5"
+  class="rd-card rd-card-interactive flex flex-col justify-between gap-3 p-4 sm:p-5"
   data-app-card={app.id}
   data-repo={app.repo.toLowerCase()}
   data-categories={app.categories.join(' ')}
@@ -76,7 +76,7 @@ const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n
       </div>
 
       <p
-        class="mt-1 mb-0 truncate text-sm text-[var(--color-muted)]"
+        class="mt-1 mb-0 line-clamp-2 text-sm leading-snug text-[var(--color-muted)]"
         title={app.i18n[locale]}
       >
         {app.i18n[locale]}
@@ -90,6 +90,20 @@ const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n
       ›
     </span>
   </a>
+
+  <div class="flex items-center justify-between gap-3">
+    <a
+      href={`https://github.com/${app.repo}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="rd-mono min-w-0 truncate text-xs text-[#71717A] transition-colors hover:text-[var(--color-brand)] hover:underline"
+    >
+      {app.repo} ↗
+    </a>
+    <span class="shrink-0 text-[11px] text-[#71717A]">
+      {app.platforms.map((p) => t.osNames[p]).join(' · ')}
+    </span>
+  </div>
 
   <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
     <a

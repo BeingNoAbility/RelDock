@@ -97,6 +97,26 @@ export function buildNativeTargetSet(candidates: readonly Candidate[]): Set<stri
   return nativeTargets;
 }
 
+function hasCoveringNativeTarget(
+  os: PlatformOs,
+  arch: PlatformArch,
+  nativeTargets: ReadonlySet<string>,
+): boolean {
+  if (nativeTargets.has(`${os}:${arch}`) || nativeTargets.has(`${os}:universal`)) {
+    return true;
+  }
+  if (arch !== 'universal') {
+    return false;
+  }
+  const prefix = `${os}:`;
+  for (const target of nativeTargets) {
+    if (target.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function isSoleArchive(c: Candidate, nativeTargets: ReadonlySet<string>): boolean {
   const { format, explicitOs, explicitArch, os, arch } = c.classification;
   if (!ARCHIVE_FORMATS.has(format) || !explicitArch || !os) {
@@ -106,5 +126,5 @@ export function isSoleArchive(c: Candidate, nativeTargets: ReadonlySet<string>):
   if (!explicitOs && !hasLinuxImplied) {
     return false;
   }
-  return !nativeTargets.has(`${os}:${arch}`);
+  return !hasCoveringNativeTarget(os, arch, nativeTargets);
 }
