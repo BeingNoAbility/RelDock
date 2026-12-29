@@ -99,6 +99,10 @@ pnpm verify:all
 
 ---
 
+## 赞助支持
+
+如果 RelDock 帮您省下了找包与维护清单的时间，欢迎通过 [爱发电](https://afdian.com/a/BeingNoAbility) 或 [Ko-fi](https://ko-fi.com/beingnoability) 支持项目持续维护。
+
 ## 开源协议
 
 RelDock 本项目的源代码与元数据清单采用 [MIT 许可证](./LICENSE) 开源。本站所索引的各款第三方开源软件均继续遵循其各自上游项目的开源协议。

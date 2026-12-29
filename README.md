@@ -99,6 +99,10 @@ pnpm verify:all
 
 ---
 
+## Support
+
+If RelDock saves you time, you can support ongoing maintenance on [Ko-fi](https://ko-fi.com/beingnoability) or [Afdian](https://afdian.com/a/BeingNoAbility).
+
 ## License
 
 RelDock's source code and curated registry metadata are licensed under the [MIT License](./LICENSE). All third-party open-source applications indexed by RelDock remain subject to their respective upstream licenses.
