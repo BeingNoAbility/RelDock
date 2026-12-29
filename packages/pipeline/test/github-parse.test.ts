@@ -86,9 +86,109 @@ describe('sanitizeReleaseSummary', () => {
     expect(setextResult).toBe('Summary paragraph.');
   });
 
-  it('preserves trailing headings when no truncation occurs', () => {
-    const shortBody = 'Intro line\n\n## Final Heading';
-    expect(sanitizeReleaseSummary(shortBody, 700)).toBe(shortBody);
+  it('removes dangling trailing headings, rules, and unclosed fences even without truncation', () => {
+    expect(sanitizeReleaseSummary('Intro line\n\n## Final Heading', 850)).toBe('Intro line');
+    expect(sanitizeReleaseSummary('Intro line\n\n---', 850)).toBe('Intro line');
+    expect(sanitizeReleaseSummary('Intro line\n\n```\nunclosed', 850)).toBe('Intro line');
+  });
+
+  it('filters rustdesk-style leading image, download table, and badge links to surface real changelog entries', () => {
+    const rustdeskBody = [
+      '![image](https://github.com/rustdesk/rustdesk/assets/71636191/83754a64-31b8-47f0-8570-da22207759a9)',
+      '',
+      '| Architecture | Windows | Ubuntu | Mac |',
+      '|--------------|---------|--------|-----|',
+      '| x86-64 (64-bit) | [EXE](https://example.com/x64.exe) | [DEB](https://example.com/x64.deb) | [DMG](https://example.com/x64.dmg) |',
+      '| AArch64 (ARM64) | [EXE](https://example.com/arm64.exe) | [DEB](https://example.com/arm64.deb) | [DMG](https://example.com/arm64.dmg) |',
+      '',
+      '[![RustDesk Server Pro](https://img.shields.io/badge/Pro-blue)](https://rustdesk.com/pricing.html) [![Docs](https://img.shields.io/badge/Docs-green)](https://rustdesk.com/docs)',
+      '',
+      '## For more downloads: [check below please](#)',
+      '',
+      '# Changelog',
+      '',
+      '# Added',
+      '',
+      '- [feat: optionally close other connections #17447](https://github.com/rustdesk/rustdesk/pull/17447)',
+      '',
+      '# Fixes',
+      '',
+      '- [fix(clipboard): honor file-only mode on Windows #17463](https://github.com/rustdesk/rustdesk/pull/17463)',
+    ].join('\n');
+
+    const result = sanitizeReleaseSummary(rustdeskBody);
+    expect(result).not.toContain('![image]');
+    expect(result).not.toContain('img.shields.io');
+    expect(result).not.toContain('| Architecture |');
+    expect(result).toContain('# Changelog');
+    expect(result).toContain('# Added');
+    expect(result).toContain('#17447');
+    expect(result).toContain('# Fixes');
+    expect(result).toContain('#17463');
+  });
+
+  it('filters anything-llm-style leading banner and mid-body screenshot table within default 850-char budget', () => {
+    const roleParagraph =
+      'Multi-user mode is no longer limited to Admin, Manager and Default. Admins can now create their own roles from a set of permissions, such as access to every workspace, managing workspace members or documents, viewing all chats, managing embeds or viewing event logs, and assign them to users. A custom role can always chat in the workspaces its users are added to, and gets only the extra permissions you pick. Risky permissions are flagged in the editor, and users who can manage other users can only hand out roles that hold no more than their own. Find it under **Settings -> Admin -> Roles**. ([#7561](https://github.com/Mintplex-Labs/anything-llm/pull/7561))';
+    const anythingLlmBody = [
+      '![AnythingLLM v1.21.0](https://github.com/user-attachments/assets/f6225875-16c5-425e-a4b7-b378b8cdc46f)',
+      '',
+      '## Highlights',
+      '',
+      '### Custom roles and permissions',
+      roleParagraph,
+      '',
+      '| Roles | Editing a role |',
+      '|---|---|',
+      '| ![Roles list](https://example.com/roles.png) | ![Edit modal](https://example.com/edit.png) |',
+      '',
+      '![Users with custom roles](https://example.com/users.png)',
+      '',
+      '### Scoped developer API keys',
+      'API keys no longer have to be full access. '.repeat(12),
+    ].join('\n');
+
+    const result = sanitizeReleaseSummary(anythingLlmBody);
+    expect(result).not.toContain('![');
+    expect(result).not.toContain('| Roles |');
+    expect(result).toContain('## Highlights');
+    expect(result).toContain('### Custom roles and permissions');
+    expect(result).toContain(roleParagraph);
+    expect(result).not.toContain('### Scoped developer API keys');
+  });
+
+  it('filters powertoys-style installer hash tables and strips orphaned Installer Hashes headings', () => {
+    const tailTableOnly = [
+      'This hotfix release resolves Mouse Without Borders crashes and disables PowerDisplay refresh-rate control by default.',
+      '',
+      '## Installer Hashes',
+      '',
+      '| Description | Filename | sha256 hash |',
+      '| --- | --- | --- |',
+      '| Per user - x64 | [PowerToysUserSetup-x64.exe](https://example.com/x64.exe) | `F401C5FB` |',
+    ].join('\n');
+
+    const resultTailOnly = sanitizeReleaseSummary(tailTableOnly);
+    expect(resultTailOnly).toBe(
+      'This hotfix release resolves Mouse Without Borders crashes and disables PowerDisplay refresh-rate control by default.',
+    );
+
+    const midBodyTable = [
+      tailTableOnly,
+      '',
+      '## Highlights',
+      '',
+      '### Mouse Without Borders',
+      '',
+      '- Fixes unhandled `COMException` crashes in `InputInjector`.',
+    ].join('\n');
+
+    const resultMidBody = sanitizeReleaseSummary(midBodyTable);
+    expect(resultMidBody).not.toContain('## Installer Hashes');
+    expect(resultMidBody).not.toContain('| Description |');
+    expect(resultMidBody).toContain('## Highlights');
+    expect(resultMidBody).toContain('### Mouse Without Borders');
+    expect(resultMidBody).toContain('COMException');
   });
 
   it('cleans incomplete table tails and dangling table headers when truncated', () => {

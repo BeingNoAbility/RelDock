@@ -71,12 +71,18 @@ function renderBlock(block: BlockNode, index: number): ComponentChildren {
   );
 }
 
-export function SafeMarkdown({ text }: { text: string | null | undefined }) {
-  const blocks = parseSafeMarkdown(text);
-  if (blocks.length === 0) return null;
+export function SafeMarkdown({
+  text,
+  blocks,
+}: {
+  text?: string | null;
+  blocks?: readonly BlockNode[];
+}) {
+  const resolved = blocks ?? parseSafeMarkdown(text);
+  if (resolved.length === 0) return null;
   return (
     <div class="space-y-2 break-words text-xs leading-relaxed text-[var(--color-muted)]">
-      {blocks.map((block, index) => renderBlock(block, index))}
+      {resolved.map((block, index) => renderBlock(block, index))}
     </div>
   );
 }

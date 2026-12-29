@@ -3,16 +3,12 @@ import { toSafeHttpsUrl } from './safe-url';
 export const MAX_MARKDOWN_INPUT = 2000;
 
 export type InlineNode =
-  | { type: 'text'; text: string }
-  | { type: 'strong'; text: string }
-  | { type: 'code'; text: string }
+  | { type: 'text' | 'strong' | 'code'; text: string }
   | { type: 'link'; label: string; href: string };
 
 export type BlockNode =
-  | { type: 'heading'; inlines: InlineNode[] }
-  | { type: 'list'; items: InlineNode[][] }
-  | { type: 'quote'; inlines: InlineNode[] }
-  | { type: 'paragraph'; inlines: InlineNode[] };
+  | { type: 'heading' | 'quote' | 'paragraph'; inlines: InlineNode[] }
+  | { type: 'list'; items: InlineNode[][] };
 
 const CALLOUTS = new Set(['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION']);
 
@@ -32,8 +28,7 @@ function consumeDelim(c: Cursor, out: InlineNode[], start: number, delim: '`' | 
   const step = delim.length;
   const end = c.text.indexOf(delim, c.pos + step);
   if (end === -1) {
-    if (isCode) c.noCode = true;
-    else c.noStrong = true;
+    c[isCode ? 'noCode' : 'noStrong'] = true;
     return false;
   }
   const empty = end === c.pos + step;
@@ -54,18 +49,30 @@ function findLinkBounds(c: Cursor, labelStart: number): [number, number] | null 
   return null;
 }
 
+function consumeBadge(c: Cursor, out: InlineNode[], start: number): boolean {
+  const inner = c.text.startsWith('[![', c.pos) ? findLinkBounds(c, c.pos + 3) : null;
+  if (!inner || !c.text.startsWith('](', inner[1] + 1)) return false;
+  const close = c.text.indexOf(')', inner[1] + 3);
+  if (close === -1) { c.nextSep = -1; return false; }
+  pushText(out, c.text.slice(start, c.pos));
+  c.pos = close + 1;
+  return true;
+}
+
 function consumeLink(c: Cursor, out: InlineNode[], start: number): boolean {
+  if (consumeBadge(c, out, start)) return true;
   const isImg = c.text.startsWith('![', c.pos);
   if (!isImg && c.text.charAt(c.pos) !== '[') return false;
   const labelStart = c.pos + (isImg ? 2 : 1);
   const bounds = findLinkBounds(c, labelStart);
   if (!bounds) return false;
   pushText(out, c.text.slice(start, c.pos));
+  c.pos = bounds[1] + 1;
+  if (isImg) return true;
   const label = c.text.slice(labelStart, bounds[0]).trim();
-  const href = isImg ? null : toSafeHttpsUrl(c.text.slice(bounds[0] + 2, bounds[1]));
+  const href = toSafeHttpsUrl(c.text.slice(bounds[0] + 2, bounds[1]));
   if (href && label) out.push({ type: 'link', label, href });
   else if (label) pushText(out, label);
-  c.pos = bounds[1] + 1;
   return true;
 }
 
@@ -79,11 +86,19 @@ export function parseInlines(text: string): InlineNode[] {
       (ch === '`' && consumeDelim(c, out, start, '`')) ||
       (ch === '*' && consumeDelim(c, out, start, '**')) ||
       ((ch === '[' || ch === '!') && consumeLink(c, out, start));
-    if (ok) start = c.pos;
-    else c.pos += 1;
+    if (ok) start = c.pos; else c.pos += 1;
   }
   pushText(out, text.slice(start));
   return out;
+}
+
+function parseVisibleInlines(raw: string): InlineNode[] {
+  const nodes = parseInlines(raw);
+  if (nodes[0]?.type === 'text') nodes[0].text = nodes[0].text.trimStart();
+  const last = nodes[nodes.length - 1];
+  if (last?.type === 'text') last.text = last.text.trimEnd();
+  const out = nodes.filter((n) => n.type !== 'text' || n.text.length > 0);
+  return out.some((n) => (n.type === 'link' ? n.label : n.text).trim()) ? out : [];
 }
 
 function isMarkerLine(line: string, allowed: string): boolean {
@@ -109,13 +124,12 @@ function stripQuoteLine(trimmed: string): string {
   while (text.startsWith('>')) text = text.slice(1).trim();
   if (!text.startsWith('[!')) return text;
   const close = text.indexOf(']');
-  return close > 2 && close <= 16 && CALLOUTS.has(text.slice(2, close).toUpperCase())
-    ? text.slice(close + 1).trim()
-    : text;
+  const tag = close > 2 && close <= 16 ? text.slice(2, close).toUpperCase() : '';
+  return CALLOUTS.has(tag) ? text.slice(close + 1).trim() : text;
 }
 
 function pushInlineBlock(s: State, type: 'heading' | 'paragraph' | 'quote', raw: string): void {
-  const inlines = parseInlines(raw);
+  const inlines = parseVisibleInlines(raw);
   if (inlines.length > 0) s.blocks.push({ type, inlines });
 }
 
@@ -127,18 +141,13 @@ function flush(s: State, keep?: 'para' | 'list' | 'quote'): void {
 
 function consumeLine(s: State, line: string): void {
   if (!line) return flush(s);
-  if (s.para.length === 1 && isMarkerLine(line, '-=')) {
-    return pushInlineBlock(s, 'heading', s.para.pop() ?? '');
-  }
+  if (s.para.length === 1 && isMarkerLine(line, '-=')) return pushInlineBlock(s, 'heading', s.para.pop() ?? '');
   if (isMarkerLine(line, '-*_')) return flush(s);
   const heading = parseAtxHeading(line);
-  if (heading !== null) {
-    flush(s);
-    return pushInlineBlock(s, 'heading', heading);
-  }
+  if (heading !== null) { flush(s); return pushInlineBlock(s, 'heading', heading); }
   if (line.startsWith('- ') || line.startsWith('* ')) {
     flush(s, 'list');
-    const inlines = parseInlines(line.slice(2).trim());
+    const inlines = parseVisibleInlines(line.slice(2).trim());
     if (inlines.length) s.list.push(inlines);
     return;
   }

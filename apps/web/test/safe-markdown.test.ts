@@ -220,7 +220,25 @@ describe('parseSafeMarkdown AST', () => {
     expect(plainText).not.toContain('javascript:');
   });
 
-  it('never emits image nodes for markdown images and keeps raw HTML as plain text', () => {
+  it('drops markdown images and badges completely without emitting alt text, and keeps raw HTML as plain text', () => {
+    expect(parseSafeMarkdown('![image](https://example.com/a.png)')).toEqual([]);
+    expect(
+      parseSafeMarkdown(
+        '![a](https://example.com/a.png)   ![b](https://example.com/b.png)\n\n[![Badge](https://img.shields.io/badge/a-b-blue)](https://example.com)',
+      ),
+    ).toEqual([]);
+    expect(
+      parseSafeMarkdown(
+        [
+          '# ![Heading Image](https://example.com/h.png)',
+          '- ![List Image](https://example.com/l.png)',
+          '> ![Quote Image](https://example.com/q.png)',
+          '![Setext Image](https://example.com/s.png)',
+          '---',
+        ].join('\n'),
+      ),
+    ).toEqual([]);
+
     const md = [
       '![Banner Alt](https://example.com/banner.png)',
       '![](https://example.com/empty-alt.png)',
@@ -229,14 +247,12 @@ describe('parseSafeMarkdown AST', () => {
     ].join('\n\n');
 
     const blocks = parseSafeMarkdown(md);
-    // Empty-alt image line produces no empty paragraph.
-    expect(blocks).toHaveLength(3);
-    expect(blocks[0]).toEqual({ type: 'paragraph', inlines: [{ type: 'text', text: 'Banner Alt' }] });
-    expect(blocks[1]).toEqual({
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toEqual({
       type: 'paragraph',
       inlines: [{ type: 'text', text: '<img src=x onerror=alert(1)>' }],
     });
-    expect(blocks[2]).toEqual({
+    expect(blocks[1]).toEqual({
       type: 'paragraph',
       inlines: [{ type: 'text', text: '<script>alert("xss")</script>' }],
     });
@@ -260,6 +276,7 @@ describe('parseSafeMarkdown AST', () => {
       `${'['.repeat(1980)}](https://example.com)`,
       '`'.repeat(4000),
       '![alt]('.repeat(1000),
+      '[![alt](https://a.png)]('.repeat(500),
     ];
 
     for (const payload of adversarialInputs) {
@@ -342,7 +359,7 @@ describe('SafeMarkdown Preact rendering', () => {
     expect(root.findAll((el) => el.localName === 'hr')).toHaveLength(0);
     expect(root.findAll((el) => el.getAttribute('style') !== null)).toHaveLength(0);
     expect(root.textContent).toContain('<img src=x onerror=alert(1)>');
-    expect(root.textContent).toContain('Photo');
+    expect(root.textContent).not.toContain('Photo');
   });
 
   it('renders nothing for empty or null input', () => {

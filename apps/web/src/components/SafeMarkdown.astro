@@ -1,11 +1,12 @@
 ---
-import { parseSafeMarkdown } from '../lib/safe-markdown';
+import { parseSafeMarkdown, type BlockNode } from '../lib/safe-markdown';
 
 interface Props {
-  text: string | null | undefined;
+  text?: string | null;
+  blocks?: readonly BlockNode[];
 }
 
-const blocks = parseSafeMarkdown(Astro.props.text);
+const blocks = Astro.props.blocks ?? parseSafeMarkdown(Astro.props.text);
 const BLOCK_CLASS = {
   heading: 'm-0 pt-1 text-xs font-semibold text-[var(--color-ink)] first:pt-0',
   quote:

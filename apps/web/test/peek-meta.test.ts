@@ -328,4 +328,29 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     expect(root.textContent).not.toContain('OSI Approved');
     expect(root.textContent).toContain('Released 2026-09-06');
   });
+
+  it('omits <details> when releaseSummary contains only markdown images or badges', () => {
+    const root = setupMockDocument();
+    mountedRoot = root;
+    const imageOnlyApp: AppEntity = {
+      ...SAMPLE_ENTITY,
+      release: {
+        ...SAMPLE_ENTITY.release,
+        summary:
+          '![image](https://github.com/rustdesk/rustdesk/assets/71636191/83754a64-31b8-47f0-8570-da22207759a9)\n\n[![Badge](https://img.shields.io/badge/a-b-blue)](https://example.com)',
+      },
+    };
+    const model = resolvePeekModel(imageOnlyApp, 'android-arm64', 'zh', '/RelDock/');
+
+    act(() => {
+      render(
+        h(AppPeekMeta, { app: imageOnlyApp, model, locale: 'zh' }),
+        root as unknown as Element,
+      );
+    });
+
+    expect(root.findAll((el) => el.localName === 'details')).toHaveLength(0);
+    expect(root.findAll((el) => el.localName === 'img')).toHaveLength(0);
+    expect(root.textContent).not.toContain('image');
+  });
 });

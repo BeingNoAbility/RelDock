@@ -9,6 +9,7 @@ import { formatBytes, formatDate, getMessages, LOCALES, type Locale } from '../.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { buildDetailPageModel } from '../../../lib/detail-view';
 import { withBase } from '../../../lib/paths';
+import { parseSafeMarkdown } from '../../../lib/safe-markdown';
 import { toSafeHttpsUrl } from '../../../lib/safe-url';
 import { getAllApps } from '../../../lib/snapshot';
 
@@ -24,6 +25,7 @@ const t = getMessages(locale);
 const model = buildDetailPageModel(app, locale, Astro.site);
 const iconUrl = withBase(app.iconPath ?? `icons/${app.id}.webp`);
 const safeReleaseUrl = toSafeHttpsUrl(app.release.htmlUrl);
+const summaryBlocks = parseSafeMarkdown(app.release.summary);
 const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload });
 ---
 
@@ -224,10 +226,10 @@ const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload 
       </div>
     </DisclosureRow>
 
-    {app.release.summary && (
+    {summaryBlocks.length > 0 && (
       <DisclosureRow summary={t.detail.releaseSummaryHeading}>
         <div class="space-y-3">
-          <SafeMarkdown text={app.release.summary} />
+          <SafeMarkdown blocks={summaryBlocks} />
           {safeReleaseUrl && (
             <div class="border-t border-[var(--color-border)] pt-2.5">
               <a href={safeReleaseUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand)] hover:underline">

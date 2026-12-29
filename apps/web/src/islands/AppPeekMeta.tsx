@@ -1,6 +1,7 @@
 import type { AppEntity } from '@reldock/schema';
 import { getMessages, type Locale } from '../i18n';
 import type { PeekViewModel } from '../lib/peek-client';
+import { parseSafeMarkdown } from '../lib/safe-markdown';
 import { SafeMarkdown } from './SafeMarkdown';
 
 function PeekSourceLinks({
@@ -65,6 +66,7 @@ export function AppPeekMeta({
   locale: Locale;
 }) {
   const t = getMessages(locale);
+  const summaryBlocks = parseSafeMarkdown(model.releaseSummary);
   return (
     <section class="space-y-2.5 border-t border-[var(--color-border)] pt-3.5">
       <PeekSourceLinks app={app} model={model} locale={locale} />
@@ -84,7 +86,7 @@ export function AppPeekMeta({
         )}
       </div>
 
-      {model.releaseSummary && (
+      {summaryBlocks.length > 0 && (
         <details class="rd-disclosure overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)]">
           <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-[var(--color-ink)] transition-colors hover:bg-[#ECEFF3]">
             <span>{t.peek.releaseSummaryToggle}</span>
@@ -94,7 +96,7 @@ export function AppPeekMeta({
           </summary>
           <div class="space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
             <div class="max-h-56 overflow-y-auto pr-1">
-              <SafeMarkdown text={model.releaseSummary} />
+              <SafeMarkdown blocks={summaryBlocks} />
             </div>
             {model.releaseUrl && (
               <div class="border-t border-[var(--color-border)] pt-2">
