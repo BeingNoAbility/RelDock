@@ -198,6 +198,7 @@ export const zhMessages: Messages = {
     officialWebsite: '官方网站',
     releasePage: '官方发布页',
     releaseSummaryToggle: '本次更新摘要',
+    fullChangelogLink: '查看完整更新日志',
     proSectionHeading: '专业详情（命令行与核验）',
     trustLabel: '核验等级',
     repoLabel: '官方仓库',

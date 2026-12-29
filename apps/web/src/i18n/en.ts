@@ -211,6 +211,7 @@ export const enMessages: Messages = {
     officialWebsite: 'Official website',
     releasePage: 'Official release',
     releaseSummaryToggle: 'Release notes summary',
+    fullChangelogLink: 'Read full release notes',
     proSectionHeading: 'Pro details (CLI & verification)',
     trustLabel: 'Trust tier',
     repoLabel: 'Repository',

@@ -176,6 +176,7 @@ export interface Messages {
     officialWebsite: string;
     releasePage: string;
     releaseSummaryToggle: string;
+    fullChangelogLink: string;
     proSectionHeading: string;
     trustLabel: string;
     repoLabel: string;

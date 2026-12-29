@@ -236,7 +236,7 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders 3 safe external links, license/date facts, and collapsed plain-text release summary without DOM injection', () => {
+  it('renders safe external links, license/date facts, and collapsed safe-markdown release summary without DOM injection', () => {
     const root = setupMockDocument();
     mountedRoot = root;
     const model = resolvePeekModel(SAMPLE_ENTITY, 'android-arm64', 'zh', '/RelDock/');
@@ -249,10 +249,11 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     });
 
     const links = root.findAll((el) => el.localName === 'a');
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       'https://github.com/beemdevelopment/Aegis',
       'https://getaegis.app/',
+      'https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3',
       'https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3',
     ]);
     for (const link of links) {
@@ -263,6 +264,7 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     expect(root.textContent).toContain('beemdevelopment/Aegis ↗');
     expect(root.textContent).toContain('官方网站 ↗');
     expect(root.textContent).toContain('官方发布页 ↗');
+    expect(root.textContent).toContain('查看完整更新日志 ↗');
     expect(root.textContent).toContain('GPL-3.0');
     expect(root.textContent).toContain('OSI 认证');
     expect(root.textContent).toContain('发布于 2026-09-06');
@@ -271,7 +273,7 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     expect(root.findAll((el) => el.getAttribute('data-pro-only') !== null)).toHaveLength(0);
     expect(root.findAll((el) => el.getAttribute('data-simple-only') !== null)).toHaveLength(0);
 
-    // Release summary disclosure is collapsed by default and renders payload strictly as plain text.
+    // Release summary disclosure is collapsed by default and renders safe markdown without DOM injection.
     const detailsEls = root.findAll((el) => el.localName === 'details');
     expect(detailsEls).toHaveLength(1);
     expect(detailsEls[0]?.className).toContain('rd-disclosure');
@@ -281,10 +283,17 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     expect(summaryEl?.textContent).toContain('本次更新摘要');
     expect(summaryEl?.findAll((el) => el.className.includes('rd-chevron'))).toHaveLength(1);
 
-    const preEl = detailsEls[0]?.findAll((el) => el.localName === 'pre')[0];
-    expect(preEl?.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(detailsEls[0]?.findAll((el) => el.localName === 'pre')).toHaveLength(0);
+    const headings = detailsEls[0]?.findAll((el) => el.localName === 'h4') ?? [];
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.textContent).toBe('New features');
+    const items = detailsEls[0]?.findAll((el) => el.localName === 'li') ?? [];
+    expect(items).toHaveLength(1);
+    expect(items[0]?.textContent).toBe('Import support');
+    expect(detailsEls[0]?.textContent).toContain('<img src=x onerror=alert(1)>');
     expect(root.findAll((el) => el.localName === 'img')).toHaveLength(0);
     expect(root.findAll((el) => el.localName === 'script')).toHaveLength(0);
+    expect(root.findAll((el) => el.getAttribute('style') !== null)).toHaveLength(0);
   });
 
   it('omits <details> when releaseSummary is empty and omits optional links/OSI suffix when absent', () => {

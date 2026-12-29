@@ -1,5 +1,6 @@
 import { DigestStringSchema, type RawReleaseAsset } from '@reldock/schema';
 import type { GitHubReleaseData, GitHubRepoMetadata } from './types.js';
+export { sanitizeReleaseSummary } from './summary-sanitize.js';
 
 export interface RawGitHubAsset {
   id?: number;
@@ -45,15 +46,7 @@ export function sanitizeHomepage(raw: string | null | undefined): string | null 
   }
 }
 
-export function sanitizeReleaseSummary(body: string | null | undefined): string {
-  if (!body) return '';
-  const stripped = body
-    .replace(/<[^>]{1,200}>/g, ' ')
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-  return stripped.length > 600 ? `${stripped.slice(0, 597)}...` : stripped;
-}
+
 
 export function mapRawAsset(raw: RawGitHubAsset): RawReleaseAsset | null {
   if (!raw.name || !raw.browser_download_url || typeof raw.size !== 'number') return null;

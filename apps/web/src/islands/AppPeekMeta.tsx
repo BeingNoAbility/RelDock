@@ -1,6 +1,7 @@
 import type { AppEntity } from '@reldock/schema';
 import { getMessages, type Locale } from '../i18n';
 import type { PeekViewModel } from '../lib/peek-client';
+import { SafeMarkdown } from './SafeMarkdown';
 
 function PeekSourceLinks({
   app,
@@ -91,10 +92,22 @@ export function AppPeekMeta({
               ▸
             </span>
           </summary>
-          <div class="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
-            <pre class="m-0 max-h-56 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[var(--color-muted)]">
-              {model.releaseSummary}
-            </pre>
+          <div class="space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
+            <div class="max-h-56 overflow-y-auto pr-1">
+              <SafeMarkdown text={model.releaseSummary} />
+            </div>
+            {model.releaseUrl && (
+              <div class="border-t border-[var(--color-border)] pt-2">
+                <a
+                  href={model.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand)] hover:underline"
+                >
+                  {t.peek.fullChangelogLink} ↗
+                </a>
+              </div>
+            )}
           </div>
         </details>
       )}
