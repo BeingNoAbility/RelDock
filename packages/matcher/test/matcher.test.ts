@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   RECOMMENDATION_THRESHOLD,
+  classifyAsset,
+  getDropReason,
   isNoiseAsset,
   matchReleaseAssets,
 } from '../src/index.js';
@@ -33,6 +35,8 @@ describe('packages/matcher — noise filter (Drop List)', () => {
     'LosslessCut-DONT-USE-THIS-FILE.pkg',
     'LosslessCut-DONT-USE-THIS-FILE.appx',
     'OBS-Studio-31.0.2-Windows-x64-PDBs.zip',
+    'sunshine_2026.914.233613_alpine3.24_aarch64.apk',
+    'tool-1.2.0-openwrt-x86_64.apk',
   ];
 
   it.each(noiseFiles)('drops noise/non-target asset: %s', (filename) => {
@@ -49,6 +53,35 @@ describe('packages/matcher — noise filter (Drop List)', () => {
 
   it.each(validFiles)('retains installable binary asset: %s', (filename) => {
     expect(isNoiseAsset(filename)).toBe(false);
+  });
+
+  it('drops Alpine and OpenWrt Linux .apk packages as non-android-apk without touching Android APKs', () => {
+    expect(getDropReason('sunshine_2026.914.233613_alpine3.24_aarch64.apk')).toBe(
+      'non-android-apk',
+    );
+    expect(getDropReason('router-pkg-OpenWrt-aarch64.apk')).toBe('non-android-apk');
+    expect(getDropReason('immich-1.132.0-arm64-v8a.apk')).toBeNull();
+    expect(getDropReason('AlpineWeather-1.0.0-universal.apk')).toBeNull();
+
+    const sunshine = matchReleaseAssets([
+      {
+        name: 'sunshine_2026.914.233613_alpine3.24_aarch64.apk',
+        browserDownloadUrl: 'https://github.com/SunshineStream/Sunshine/releases/download/v1/sunshine_2026.914.233613_alpine3.24_aarch64.apk',
+        size: 12_000_000,
+      },
+      {
+        name: 'sunshine-windows-installer.exe',
+        browserDownloadUrl: 'https://github.com/SunshineStream/Sunshine/releases/download/v1/sunshine-windows-installer.exe',
+        size: 25_000_000,
+      },
+    ]);
+    expect(sunshine.dropped).toContainEqual({
+      name: 'sunshine_2026.914.233613_alpine3.24_aarch64.apk',
+      reason: 'non-android-apk',
+    });
+    expect(Object.keys(sunshine.recommendedByTarget).some((k) => k.startsWith('android:'))).toBe(
+      false,
+    );
   });
 });
 
@@ -211,6 +244,63 @@ describe('packages/matcher — overrides & threshold gates', () => {
     ]);
     expect(obtainium.recommendedByTarget['android:arm64']?.name).toBe('app-arm64-v8a-release.apk');
     expect(obtainium.recommendedByTarget['android:universal']?.name).toBe('app-release.apk');
+  });
+
+  it('recognizes mixed-case Setup/Installer tokens so installers beat bare portable .exe files', () => {
+    const make = (name: string) => ({
+      name,
+      browserDownloadUrl: `https://github.com/org/app/releases/download/v1/${encodeURIComponent(name)}`,
+      size: 18_000_000,
+    });
+
+    expect(classifyAsset('ExHyperV_V1.5.2_Setup_arm64.exe').explicitInstaller).toBe(true);
+    expect(classifyAsset('ExHyperV_V1.5.2_arm64.exe').explicitInstaller).toBe(false);
+
+    const exhyperv = matchReleaseAssets([
+      make('ExHyperV_V1.5.2_arm64.exe'),
+      make('ExHyperV_V1.5.2_Setup_arm64.exe'),
+      make('ExHyperV_V1.5.2_x64.exe'),
+      make('ExHyperV_V1.5.2_Setup_x64.exe'),
+    ]);
+    expect(exhyperv.recommendedByTarget['windows:arm64']?.name).toBe(
+      'ExHyperV_V1.5.2_Setup_arm64.exe',
+    );
+    expect(exhyperv.recommendedByTarget['windows:x64']?.name).toBe(
+      'ExHyperV_V1.5.2_Setup_x64.exe',
+    );
+  });
+
+  it('matches macOS .tar.gz and .tgz sole archives without disrupting .dmg/.pkg/.zip priority', () => {
+    const make = (name: string) => ({
+      name,
+      browserDownloadUrl: `https://github.com/org/app/releases/download/v1/${encodeURIComponent(name)}`,
+      size: 14_000_000,
+    });
+
+    const scrcpy = matchReleaseAssets([
+      make('scrcpy-macos-aarch64-v5.2.tar.gz'),
+      make('scrcpy-macos-x86_64-v5.2.tar.gz'),
+      make('scrcpy-win64-v5.2.zip'),
+      make('scrcpy-linux-x86_64-v5.2.tar.gz'),
+    ]);
+    expect(scrcpy.recommendedByTarget['macos:arm64']?.name).toBe(
+      'scrcpy-macos-aarch64-v5.2.tar.gz',
+    );
+    expect(scrcpy.recommendedByTarget['macos:x64']?.name).toBe(
+      'scrcpy-macos-x86_64-v5.2.tar.gz',
+    );
+
+    const tgzOnly = matchReleaseAssets([make('tool-macos-arm64-v1.0.tgz')]);
+    expect(tgzOnly.recommendedByTarget['macos:arm64']?.name).toBe('tool-macos-arm64-v1.0.tgz');
+
+    const withDmgAndPkg = matchReleaseAssets([
+      make('App-1.0-macos-arm64.tar.gz'),
+      make('App-1.0-macos-arm64.dmg'),
+      make('App-1.0-macos-x64.tar.gz'),
+      make('App-1.0-macos-x64.pkg'),
+    ]);
+    expect(withDmgAndPkg.recommendedByTarget['macos:arm64']?.name).toBe('App-1.0-macos-arm64.dmg');
+    expect(withDmgAndPkg.recommendedByTarget['macos:x64']?.name).toBe('App-1.0-macos-x64.pkg');
   });
 
   it('refuses to recommend assets below the 0.85 confidence threshold', () => {

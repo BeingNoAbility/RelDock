@@ -63,6 +63,8 @@ const NOISE_PATTERNS: ReadonlyArray<RegExp> = [
 const UNSUPPORTED_OS_PATTERN =
   /(?:^|[-_.\s])(freebsd|openbsd|netbsd|dragonfly|solaris|illumos|aix|plan9|ios|tvos|watchos|wasm|wasi)(?:[-_.\s]|$)/i;
 
+const NON_ANDROID_APK_PATTERN = /(?:^|[-_.\s])(?:alpine|openwrt)\d*(?:[-_.\s]|$)/i;
+
 export function getDropReason(filename: string): string | null {
   const lower = filename.trim().toLowerCase();
   if (lower.length === 0) {
@@ -80,6 +82,9 @@ export function getDropReason(filename: string): string | null {
   }
   if (UNSUPPORTED_OS_PATTERN.test(filename)) {
     return 'unsupported-os';
+  }
+  if (lower.endsWith('.apk') && NON_ANDROID_APK_PATTERN.test(filename)) {
+    return 'non-android-apk';
   }
   return null;
 }

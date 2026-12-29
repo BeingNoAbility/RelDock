@@ -1,4 +1,4 @@
-# RelDock Curated Open-Source App Registry (44 live-verified apps)
+# RelDock Curated Open-Source App Registry (59 live-verified apps)
 # Minimal entry example for forkers (just 6 fields needed):
 #   - id: localsend
 #     repo: localsend/localsend
@@ -647,3 +647,231 @@
     zh: "轻量干净的 macOS 顶部菜单栏状态监控工具，一眼查看 CPU、内存、电池温度与实时网速。"
   ecosystems:
     homebrewCask: stats
+
+- id: scrcpy
+  repo: Genymobile/scrcpy
+  name: scrcpy
+  categories: [utilities, productivity]
+  i18n:
+    en: "Mirror and control your Android phone screen from your computer using mouse and keyboard over USB or Wi-Fi."
+    zh: "把安卓手机画面高清投屏到电脑，直接用键盘鼠标操作手机，免费免 Root 且手机端无需装任何 App。"
+  ecosystems:
+    winget: Genymobile.scrcpy
+    scoop: main/scrcpy
+  notes:
+    windows:
+      en: "Turn on USB debugging on your Android phone, connect via USB or Wi-Fi, unzip the folder, and run scrcpy—no root or phone app needed."
+      zh: "在手机开启 USB 调试并用数据线或同一局域网连接后，解压即可投屏并用键鼠控制安卓手机（免 Root、手机免装 App）。"
+    macos:
+      en: "Turn on USB debugging on your Android phone, connect via USB or Wi-Fi, extract the archive, and run scrcpy—no root or phone app needed."
+      zh: "在手机开启 USB 调试并用数据线或同一局域网连接后，解压即可投屏并用键鼠控制安卓手机（免 Root、手机免装 App）。"
+    linux:
+      en: "Turn on USB debugging on your Android phone, connect via USB or Wi-Fi, extract the archive, and run scrcpy—no root or phone app needed."
+      zh: "在手机开启 USB 调试并用数据线或同一局域网连接后，解压即可投屏并用键鼠控制安卓手机（免 Root、手机免装 App）。"
+
+- id: immich
+  repo: immich-app/immich
+  name: Immich
+  categories: [sync-backup, media-audio]
+  i18n:
+    en: "Android mobile app for backing up and browsing photos and videos on your own self-hosted Immich server."
+    zh: "自建私人相册 Immich 的官方安卓手机客户端，自动备份相册照片和视频到你自己的服务器。"
+  ecosystems:
+    fdroid: app.alextran.immich
+  notes:
+    android:
+      en: "This is the Android companion app for a self-hosted Immich photo library—you need your own running Immich server to back up photos and videos."
+      zh: "这是自建 Immich 私人相册的安卓手机客户端，需配合你自己部署的 Immich 服务端使用，用来自动备份照片与视频。"
+
+- id: sunshine
+  repo: SunshineStream/Sunshine
+  name: Sunshine
+  categories: [media-audio, utilities]
+  i18n:
+    en: "Turn your PC into a personal game and desktop streaming host for Moonlight on phones, tablets, and TVs."
+    zh: "把你的电脑变成私人串流主机，配合手机、平板或电视上的 Moonlight，低延迟畅玩电脑游戏和远程看桌面。"
+  ecosystems:
+    flathub: dev.lizardbyte.app.Sunshine
+    winget: LizardByte.Sunshine
+    scoop: extras/sunshine
+  notes:
+    windows:
+      en: "After installing, open the local setup page in your browser to pair with Moonlight on your phone, tablet, or TV for low-latency streaming."
+      zh: "安装后在浏览器打开本机设置页完成配对，即可用手机、平板或电视上的 Moonlight 低延迟串流这台电脑的画面和游戏。"
+    macos:
+      en: "After installing, open the local setup page in your browser to pair with Moonlight on your phone, tablet, or TV for low-latency streaming."
+      zh: "安装后在浏览器打开本机设置页完成配对，即可用手机、平板或电视上的 Moonlight 低延迟串流这台电脑的画面和游戏。"
+    linux:
+      en: "After installing, open the local setup page in your browser to pair with Moonlight on your phone, tablet, or TV for low-latency streaming."
+      zh: "安装后在浏览器打开本机设置页完成配对，即可用手机、平板或电视上的 Moonlight 低延迟串流这台电脑的画面和游戏。"
+
+- id: deskflow
+  repo: deskflow/deskflow
+  name: Deskflow
+  categories: [productivity, utilities]
+  i18n:
+    en: "Share one keyboard, mouse, and clipboard seamlessly across multiple Windows, Mac, and Linux computers."
+    zh: "一套键盘和鼠标跨电脑无缝操控，鼠标移到屏幕边缘就能切到另一台电脑，还支持共享剪贴板。"
+  ecosystems:
+    flathub: org.deskflow.deskflow
+    winget: Deskflow.Deskflow
+    scoop: extras/deskflow
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, allow it in System Settings -> Privacy & Security and grant Accessibility permission so keyboard and mouse sharing works."
+      zh: "首次打开若被 macOS 拦截，请前往「系统设置 → 隐私与安全性」点击允许，并授予辅助功能权限以便共享键鼠。"
+
+- id: sms-forwarder
+  repo: pppscn/SmsForwarder
+  name: SmsForwarder
+  categories: [utilities, productivity]
+  i18n:
+    en: "Automatically forward Android SMS messages, missed calls, and app notifications to email or chat bots."
+    zh: "安卓备用机神器，自动把收到的短信验证码、未接来电和应用通知转发到你自己的邮箱或聊天工具。"
+  notes:
+    android:
+      en: "Requires SMS, notification, and background running permissions; all forwarding rules run locally on your phone and only send to email or chat bots you configure."
+      zh: "需授予短信、通知与后台运行权限；所有转发规则均在手机本地运行，仅发送到你自行配置的邮箱或聊天机器人。"
+
+- id: qbittorrent-enhanced
+  repo: c0re100/qBittorrent-Enhanced-Edition
+  name: qBittorrent Enhanced
+  categories: [file-transfer, utilities]
+  licenseOverride: "GPL-3.0-or-later"
+  i18n:
+    en: "Open-source BitTorrent download client based on qBittorrent with automatic anti-leech peer filtering."
+    zh: "基于 qBittorrent 的开源下载工具增强版，自带自动屏蔽吸血客户端功能，下载大文件更省心。"
+  ecosystems:
+    homebrewCask: c0re100-qbittorrent
+    winget: c0re100.qBittorrent-Enhanced-Edition
+    scoop: extras/qbittorrent-enhanced
+  notes:
+    macos:
+      en: "If macOS says the app cannot be verified on first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: driver-store-explorer
+  repo: lostindark/DriverStoreExplorer
+  name: DriverStore Explorer
+  categories: [utilities]
+  i18n:
+    en: "Inspect and safely clean up old, unused Windows hardware drivers to reclaim disk space."
+    zh: "查看并清理 Windows 残留旧版硬件驱动的实用工具，轻松释放 C 盘被旧驱动占用的空间。"
+  ecosystems:
+    winget: lostindark.DriverStoreExplorer
+    scoop: extras/driverstoreexplorer
+  assetOverrides:
+    windows-x64: "^DriverStoreExplorer-v[0-9.]+\\.zip$"
+  notes:
+    windows:
+      en: "Unzip the folder and right-click to run as administrator; when cleaning up, it is safest to select only older unused drivers."
+      zh: "解压后请右键选择「以管理员身份运行」；清理前建议只勾选标明为旧版且未使用的驱动，避免误删正在使用的驱动。"
+
+- id: virtual-display-driver
+  repo: VirtualDrivers/Virtual-Display-Driver
+  name: Virtual Display Driver
+  categories: [utilities, media-audio]
+  i18n:
+    en: "Add customizable virtual monitors on Windows for headless streaming, screen recording, or extra workspaces."
+    zh: "为 Windows 新增自定义虚拟显示器的开源驱动，适合搭配 Sunshine 串流、录屏或无显示器主机使用。"
+  ecosystems:
+    winget: VirtualDrivers.Virtual-Display-Driver
+  notes:
+    windows:
+      en: "This is a system-level virtual monitor driver that requires administrator permission to install and does not add a regular desktop app icon—adjust the virtual screen in Windows Display Settings or use it with Sunshine."
+      zh: "这是系统级虚拟显示器驱动组件，安装需管理员权限且装完通常无常规桌面图标，可在系统显示设置中调整虚拟屏幕，常用于配合 Sunshine 串流或录屏。"
+
+- id: lavfilters
+  repo: Nevcairiel/LAVFilters
+  name: LAV Filters
+  categories: [media-audio]
+  i18n:
+    en: "Open-source Windows audio and video decoder pack used by classic media players like PotPlayer and MPC-HC."
+    zh: "经典开源 Windows 音视频解码器套件，提升各类高清视频和音频格式在播放器中的兼容性与流畅度。"
+  ecosystems:
+    winget: Nevcairiel.LAVFilters
+  notes:
+    windows:
+      en: "This is an underlying system media decoder with no desktop shortcut after installation—it is used automatically by players such as PotPlayer and MPC-HC."
+      zh: "这是系统底层的开源音视频解码组件，装完不会出现桌面图标，直接供 PotPlayer、MPC-HC 等播放器自动调用。"
+
+- id: exhyperv
+  repo: Justsenger/ExHyperV
+  name: ExHyperV
+  categories: [utilities, developer-tools]
+  i18n:
+    en: "Friendly Windows tool for managing Hyper-V virtual machines and setting up GPU or USB passthrough easily."
+    zh: "简洁易用的 Windows Hyper-V 虚拟机管理助手，把复杂的显卡分区和 USB 设备直通变成可视化一键配置。"
+  ecosystems:
+    winget: Justsenger.ExHyperV
+    scoop: extras/exhyperv
+  notes:
+    windows:
+      en: "Enable Hyper-V in Windows Features first and run this app as administrator to configure virtual machines and GPU or USB passthrough."
+      zh: "使用前请先在「启用或关闭 Windows 功能」中开启 Hyper-V，并以管理员身份运行，方便一键配置虚拟机与显卡/USB 直通。"
+
+- id: archiveweb-page
+  repo: webrecorder/archiveweb.page
+  name: ArchiveWeb.page
+  categories: [reading-docs, productivity]
+  i18n:
+    en: "Save complete, interactive snapshots of web pages offline so you can read and replay them anytime."
+    zh: "把重要网页连同排版、图片和交互效果完整保存到本地，随时离线回看，不怕原网页失效。"
+  ecosystems:
+    homebrewCask: archivewebpage
+  notes:
+    macos:
+      en: "If macOS says the app cannot be verified on first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: vectras-vm
+  repo: xoureldeen/Vectras-VM-Android
+  name: Vectras VM
+  categories: [utilities, developer-tools]
+  i18n:
+    en: "Run lightweight desktop operating systems inside a virtual machine on capable Android phones and tablets."
+    zh: "在性能较好的安卓手机或平板上运行轻量桌面系统的开源虚拟机，方便随身折腾和尝鲜。"
+  notes:
+    android:
+      en: "Best suited for capable Android phones or tablets; on first launch, follow the in-app guide to download the runtime environment and system image."
+      zh: "适合在性能较好的安卓手机或平板上体验轻量桌面系统，首次使用需在应用内按引导下载运行环境与系统镜像。"
+
+- id: dango-translator
+  repo: PantsuDango/Dango-Translator
+  name: Dango Translator
+  categories: [productivity, reading-docs]
+  i18n:
+    en: "Select any area on your Windows screen to recognize and translate text from foreign games or comics in real time."
+    zh: "专为外语游戏和漫画打造的屏幕实时翻译工具，框选屏幕区域即可自动识别文字并显示中文翻译。"
+  notes:
+    windows:
+      en: "Draw a box over any part of your screen to translate game or comic text in real time; if Windows shows a security prompt on first run, click 'More info' and then 'Run anyway'."
+      zh: "可在屏幕框选区域实时识别并翻译外语游戏或漫画文字；若首次运行出现 Windows 安全提示，点击「更多信息」再点「仍要运行」即可。"
+
+- id: neo-backup
+  repo: NeoApplications/Neo-Backup
+  name: Neo Backup
+  categories: [sync-backup, utilities]
+  i18n:
+    en: "Open-source Android backup manager for rooted devices to back up and restore apps along with their data."
+    zh: "专为已 Root 安卓手机打造的开源全量备份工具，可把应用本体连同本地数据一起完整备份与恢复。"
+  ecosystems:
+    fdroid: com.machiav3lli.backup
+  notes:
+    android:
+      en: "For rooted Android devices only—unrooted phones cannot use full app-data backup and restore features."
+      zh: "仅适用于已获取 Root 权限的安卓设备，未 Root 手机无法使用完整应用数据备份与恢复功能。"
+
+- id: android-databackup
+  repo: XayahSuSuSu/Android-DataBackup
+  name: DataBackup
+  categories: [sync-backup, utilities]
+  i18n:
+    en: "Modern open-source backup tool for rooted Android devices supporting scheduled backups and cloud storage."
+    zh: "界面现代的开源安卓数据备份工具（需 Root），支持应用与数据备份、定时任务及网盘同步。"
+  ecosystems:
+    fdroid: com.xayah.databackup.foss
+  notes:
+    android:
+      en: "For rooted Android devices only—the download button automatically picks the clean open-source edition for you."
+      zh: "仅适用于已获取 Root 权限的安卓设备，下载页面会自动为你优先选择开源纯净版安装包。"

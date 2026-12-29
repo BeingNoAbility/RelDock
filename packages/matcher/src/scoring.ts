@@ -74,8 +74,11 @@ function scoreAndroid(ctx: ScoringContext, reasons: string[]): number {
   return score;
 }
 
+const MACOS_ARCHIVE_FORMATS = new Set(['zip', 'tar.gz']);
+
 function scoreMacos(ctx: ScoringContext, reasons: string[]): number {
   const { classification, inferredArch, soleArchiveForTarget } = ctx;
+  const isMacArchive = MACOS_ARCHIVE_FORMATS.has(classification.format);
   let score = 0;
   if (classification.format === 'dmg' || classification.format === 'pkg') {
     score += 0.55;
@@ -84,9 +87,9 @@ function scoreMacos(ctx: ScoringContext, reasons: string[]): number {
       score += 0.02;
       reasons.push('format:dmg-pref(+0.02)');
     }
-  } else if (classification.format === 'zip' && classification.explicitOs) {
+  } else if (isMacArchive && classification.explicitOs) {
     score += 0.4;
-    reasons.push('format:macos-zip(+0.40)');
+    reasons.push(`format:macos-${classification.format}(+0.40)`);
   }
   if (classification.explicitArch) {
     score += 0.35;
@@ -95,7 +98,7 @@ function scoreMacos(ctx: ScoringContext, reasons: string[]): number {
     score += 0.3;
     reasons.push(`arch:inferred-${classification.arch}(+0.30)`);
   }
-  if (soleArchiveForTarget && classification.format === 'zip') {
+  if (soleArchiveForTarget && isMacArchive) {
     score += 0.15;
     reasons.push('sole-archive-boost(+0.15)');
   }

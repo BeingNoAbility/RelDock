@@ -82,7 +82,8 @@ const VARIANT_RULES: ReadonlyArray<readonly [RegExp, string]> = [
 const PORTABLE_TOKEN =
   /(?:^|[-_.\s])(?:portable|no[-_]?installer)(?:[-_.\s]|$)|Portable(?=[._-]|$)/i;
 const INSTALLER_TOKEN =
-  /(?<!no[-_])(?:^|[-_.\s])(?:setup|installer|install)(?:[-_.\s]|$)|[a-z](?:User)?Setup(?:[-_.\s]|$)/;
+  /(?:^|[-_.\s])(?<!no[-_])(?:setup|installer|install)(?:[-_.\s]|$)/i;
+const CAMEL_SETUP_TOKEN = /[a-z](?:User)?Setup(?:[-_.\s]|$)/;
 const STANDALONE_ARM_TOKEN = /(?:^|[-_.\s])arm(?:[-_.\s]|$)/i;
 
 const INSTALLER_FORMATS = new Set<PackageFormat>(['msi', 'msix', 'dmg', 'pkg']);
@@ -176,7 +177,9 @@ export function classifyAsset(filename: string): AssetClassification {
   const { os, explicitOs } = detectOs(filename, format);
   const { arch, explicitArch } = detectArch(filename, os);
   const installMode = detectInstallMode(filename, format);
-  const explicitInstaller = !PORTABLE_TOKEN.test(filename) && INSTALLER_TOKEN.test(filename);
+  const explicitInstaller =
+    !PORTABLE_TOKEN.test(filename) &&
+    (INSTALLER_TOKEN.test(filename) || CAMEL_SETUP_TOKEN.test(filename));
   const variant = detectVariant(filename);
 
   return {
