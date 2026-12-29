@@ -156,6 +156,7 @@ describe('packages/schema contracts', () => {
         tag: 'v1.17.0',
         publishedAt: SAMPLE_TIME,
         htmlUrl: 'https://github.com/localsend/localsend/releases/tag/v1.17.0',
+        summary: 'a'.repeat(6000),
       },
       assets: [asset],
       assetGroups: [{ os: 'macos', arch: 'universal', recommended: asset, alternatives: [] }],
@@ -163,6 +164,13 @@ describe('packages/schema contracts', () => {
       syncedAt: SAMPLE_TIME,
     });
     expect(appEntity.repoDatabaseId).toBe(526417811);
+    expect(appEntity.release.summary).toHaveLength(6000);
+    expect(
+      AppEntitySchema.safeParse({
+        ...appEntity,
+        release: { ...appEntity.release, summary: 'a'.repeat(6001) },
+      }).success,
+    ).toBe(false);
 
     const catalogMin = CatalogMinSchema.parse({
       schemaVersion: 1,

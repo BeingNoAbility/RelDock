@@ -24,7 +24,7 @@ export const ReleaseInfoSchema = z.object({
   publishedAt: IsoDateTimeSchema,
   htmlUrl: z.string().url(),
   prerelease: z.boolean().default(false),
-  summary: z.string().max(2000).optional(),
+  summary: z.string().max(6000).optional(),
 });
 export type ReleaseInfo = z.infer<typeof ReleaseInfoSchema>;
 

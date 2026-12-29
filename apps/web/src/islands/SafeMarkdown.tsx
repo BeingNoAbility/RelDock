@@ -10,6 +10,13 @@ function renderInlines(nodes: readonly InlineNode[]): ComponentChildren {
         </strong>
       );
     }
+    if (node.type === 'em') {
+      return (
+        <em key={index} class="italic">
+          {node.value}
+        </em>
+      );
+    }
     if (node.type === 'code') {
       return (
         <code

@@ -27,6 +27,9 @@ const BLOCK_CLASS = {
                   if (node.type === 'strong') {
                     return <strong class="font-semibold text-[var(--color-ink)]">{node.text}</strong>;
                   }
+                  if (node.type === 'em') {
+                    return <em class="italic">{node.value}</em>;
+                  }
                   if (node.type === 'code') {
                     return (
                       <code class="rd-mono rounded bg-[var(--color-canvas)] px-1 py-0.5 text-[11px] text-[var(--color-ink)]">
@@ -59,6 +62,9 @@ const BLOCK_CLASS = {
           {block.inlines.map((node) => {
             if (node.type === 'strong') {
               return <strong class="font-semibold text-[var(--color-ink)]">{node.text}</strong>;
+            }
+            if (node.type === 'em') {
+              return <em class="italic">{node.value}</em>;
             }
             if (node.type === 'code') {
               return (

@@ -258,25 +258,30 @@ describe('parseSafeMarkdown AST', () => {
     });
   });
 
-  it('enforces MAX_MARKDOWN_INPUT=2000 truncation and linear <20ms runtime on adversarial inputs', () => {
-    expect(MAX_MARKDOWN_INPUT).toBe(2000);
+  it('enforces MAX_MARKDOWN_INPUT=6000 truncation and linear <20ms runtime on adversarial inputs', () => {
+    expect(MAX_MARKDOWN_INPUT).toBe(6000);
 
-    const oversized = `${'a'.repeat(1995)}1234567890`;
+    const oversized = `${'a'.repeat(5995)}1234567890`;
     const parsedOversized = parseSafeMarkdown(oversized);
     expect(parsedOversized).toHaveLength(1);
     const renderedLen =
       parsedOversized[0]?.type === 'paragraph'
-        ? parsedOversized[0].inlines.map((n) => (n.type === 'link' ? n.label : n.text)).join('').length
+        ? parsedOversized[0].inlines
+            .map((n) => (n.type === 'link' ? n.label : n.type === 'em' ? n.value : n.text))
+            .join('').length
         : 0;
     expect(renderedLen).toBe(MAX_MARKDOWN_INPUT);
 
     const adversarialInputs = [
-      '['.repeat(5000),
-      '**'.repeat(2000),
-      `${'['.repeat(1980)}](https://example.com)`,
-      '`'.repeat(4000),
+      '['.repeat(6000),
+      '**'.repeat(3000),
+      `${'['.repeat(5980)}](https://example.com)`,
+      '`'.repeat(6000),
       '![alt]('.repeat(1000),
       '[![alt](https://a.png)]('.repeat(500),
+      '_a '.repeat(2000),
+      '*a '.repeat(2000),
+      `https://user:pass@${'https://'.repeat(750)}`,
     ];
 
     for (const payload of adversarialInputs) {
@@ -286,6 +291,90 @@ describe('parseSafeMarkdown AST', () => {
       expect(elapsed).toBeLessThan(20);
       expect(Array.isArray(blocks)).toBe(true);
     }
+  });
+
+  it('linkifies bare https URLs with GitHub anti-phishing shortening and rejects bare http URLs', () => {
+    const line = [
+      'PR https://github.com/deskflow/deskflow/pull/9498,',
+      'issue (https://github.com/deskflow/deskflow/issues/123/),',
+      'diff https://github.com/deskflow/deskflow/compare/v1.20.0...v1.21.0.',
+      'Site https://github.com/Genymobile/scrcpy.',
+      'Phish https://evil.example/a/b/pull/9498',
+      'SubPhish https://github.com.evil.example/a/b/pull/9498',
+      'PortPhish https://github.com:8443/a/b/pull/9498',
+      'Plain http://github.com/deskflow/deskflow/pull/9498',
+      'Creds https://github.com@evil.example/a/b/pull/9498',
+    ].join(' ');
+
+    const inlines = parseInlines(line);
+    const links = inlines.filter((n) => n.type === 'link');
+    expect(links).toEqual([
+      {
+        type: 'link',
+        label: '#9498',
+        href: 'https://github.com/deskflow/deskflow/pull/9498',
+      },
+      {
+        type: 'link',
+        label: '#123',
+        href: 'https://github.com/deskflow/deskflow/issues/123/',
+      },
+      {
+        type: 'link',
+        label: 'v1.20.0...v1.21.0',
+        href: 'https://github.com/deskflow/deskflow/compare/v1.20.0...v1.21.0',
+      },
+      {
+        type: 'link',
+        label: 'https://github.com/Genymobile/scrcpy',
+        href: 'https://github.com/Genymobile/scrcpy',
+      },
+      {
+        type: 'link',
+        label: 'https://evil.example/a/b/pull/9498',
+        href: 'https://evil.example/a/b/pull/9498',
+      },
+      {
+        type: 'link',
+        label: 'https://github.com.evil.example/a/b/pull/9498',
+        href: 'https://github.com.evil.example/a/b/pull/9498',
+      },
+      {
+        type: 'link',
+        label: 'https://github.com:8443/a/b/pull/9498',
+        href: 'https://github.com:8443/a/b/pull/9498',
+      },
+    ]);
+    // Phishing domains must never display as #9498.
+    expect(links.filter((l) => l.label === '#9498')).toHaveLength(1);
+    // Trailing punctuation stays as plain text, and bare http:// + credentialed URLs stay unlinked.
+    const plain = inlines
+      .filter((n) => n.type === 'text')
+      .map((n) => n.text)
+      .join('');
+    expect(plain).toContain('http://github.com/deskflow/deskflow/pull/9498');
+    expect(plain).toContain('https://github.com@evil.example/a/b/pull/9498');
+    expect(plain).toContain('),');
+  });
+
+  it('parses word-boundary _italic_ and *italic* without corrupting snake_case identifiers', () => {
+    expect(parseInlines('_hello world_ and *star italic*!')).toEqual([
+      { type: 'em', value: 'hello world' },
+      { type: 'text', text: ' and ' },
+      { type: 'em', value: 'star italic' },
+      { type: 'text', text: '!' },
+    ]);
+
+    const snakeLine = 'Keep SO_REUSEPORT, gamepad_driver, a_b_c, __init__, 2*3*4, and a * b * c intact.';
+    expect(parseInlines(snakeLine)).toEqual([{ type: 'text', text: snakeLine }]);
+
+    expect(parseInlines('Use SO_REUSEPORT with _careful_ tuning and **bold** text.')).toEqual([
+      { type: 'text', text: 'Use SO_REUSEPORT with ' },
+      { type: 'em', value: 'careful' },
+      { type: 'text', text: ' tuning and ' },
+      { type: 'strong', text: 'bold' },
+      { type: 'text', text: ' text.' },
+    ]);
   });
 });
 
@@ -311,7 +400,7 @@ describe('SafeMarkdown Preact rendering', () => {
       '> [!IMPORTANT]',
       '> Verify `SHA-256` before installing.',
       '',
-      '- **Feature** with [Release Notes](https://github.com/org/repo/releases)',
+      '- **Feature** with [Release Notes](https://github.com/org/repo/releases) and _subtle note_ for https://github.com/deskflow/deskflow/pull/9498',
       '- Blocked [Bad Link](javascript:alert(1)) and ![Photo](https://example.com/a.png)',
       '',
       'Raw <img src=x onerror=alert(1)> payload.',
@@ -340,18 +429,25 @@ describe('SafeMarkdown Preact rendering', () => {
     expect(codes[0]?.className).toContain('rd-mono');
     expect(codes[0]?.textContent).toBe('SHA-256');
 
-    // List with strong & only the safe https link.
+    // List with strong, em & only the safe https links.
     const lists = root.findAll((el) => el.localName === 'ul');
     expect(lists).toHaveLength(1);
     expect(lists[0]?.className).toContain('list-disc');
     expect(root.findAll((el) => el.localName === 'li')).toHaveLength(2);
     expect(root.findAll((el) => el.localName === 'strong')[0]?.textContent).toBe('Feature');
+    const ems = root.findAll((el) => el.localName === 'em');
+    expect(ems).toHaveLength(1);
+    expect(ems[0]?.className).toContain('italic');
+    expect(ems[0]?.textContent).toBe('subtle note');
 
     const links = root.findAll((el) => el.localName === 'a');
-    expect(links).toHaveLength(1);
+    expect(links).toHaveLength(2);
     expect(links[0]?.getAttribute('href')).toBe('https://github.com/org/repo/releases');
     expect(links[0]?.getAttribute('target')).toBe('_blank');
     expect(links[0]?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(links[1]?.getAttribute('href')).toBe('https://github.com/deskflow/deskflow/pull/9498');
+    expect(links[1]?.textContent).toBe('#9498');
+    expect(links[1]?.getAttribute('rel')).toBe('noopener noreferrer');
 
     // Strict zero XSS / zero image / zero inline style guarantees.
     expect(root.findAll((el) => el.localName === 'img')).toHaveLength(0);

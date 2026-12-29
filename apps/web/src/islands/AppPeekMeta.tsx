@@ -95,7 +95,7 @@ export function AppPeekMeta({
             </span>
           </summary>
           <div class="space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
-            <div class="max-h-56 overflow-y-auto pr-1">
+            <div class="max-h-72 overflow-y-auto pr-1">
               <SafeMarkdown blocks={summaryBlocks} />
             </div>
             {model.releaseUrl && (
