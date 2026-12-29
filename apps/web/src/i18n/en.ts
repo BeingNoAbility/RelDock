@@ -50,6 +50,7 @@ export const enMessages: Messages = {
     searchPlaceholder: 'Search apps, tasks, or paste a GitHub repository URL…',
     allCategories: 'All',
     onlyCurrentDevice: 'Current device only',
+    onlyRecent: 'Updated (7d)',
     showingCount: (visible, total) => `Showing ${visible} of ${total} apps`,
     emptyTitle: 'No matching apps found',
     emptyHint: 'Try a different keyword or adjust the category and device filters.',
@@ -173,6 +174,13 @@ export const enMessages: Messages = {
     shareTitlePlaceholder: 'Optional list title (e.g. New laptop essentials)',
     copyShareLinkBtn: 'Copy share link',
     shareCopiedBtn: 'Link copied ✓',
+    showQrBtn: 'Show QR',
+    hideQrBtn: 'Hide QR',
+    qrAriaLabel: 'App list share QR code',
+    qrHint:
+      'Scan with another phone or tablet to open and import this app list directly. Generated locally in your browser—never sent to a server.',
+    qrTooLongHint:
+      'This share link is too long for a reliable QR code. Please use "Copy share link" or "Export JSON backup" below to sync across devices.',
     sharedBannerTitle: (title, count) =>
       title ? `Shared list "${title}" (${count} apps)` : `Shared list (${count} apps)`,
     sharedImportBtn: 'Import into My Apps',

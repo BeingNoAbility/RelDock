@@ -1,12 +1,14 @@
 import type { Locale } from '../i18n';
 import { bindSaveButtons } from '../lib/dom-actions';
 import { buildSubmissionIssueUrl, extractGithubRepoFromQuery } from '../lib/github-funnel';
+import { hydrateCardRecency } from '../lib/recency';
 import { getActiveTarget, STATE_CHANGE_EVENT } from '../lib/storage';
 
 interface FilterState {
   query: string;
   category: string;
   onlyCurrentDevice: boolean;
+  onlyRecent: boolean;
 }
 
 function getKnownRepos(cards: NodeListOf<HTMLElement>): Set<string> {
@@ -54,6 +56,9 @@ function matchesCard(
     return false;
   }
   if (state.onlyCurrentDevice && !targets.includes(activeTarget)) {
+    return false;
+  }
+  if (state.onlyRecent && card.dataset.recent !== '1') {
     return false;
   }
   return !normalizedQuery || haystack.includes(normalizedQuery);
@@ -128,11 +133,20 @@ function initHome(): void {
   bindSaveButtons();
   bindPeekTriggers();
   const cards = document.querySelectorAll<HTMLElement>('[data-app-card]');
+  const locale: Locale =
+    document.getElementById('rd-peek-root')?.dataset.locale === 'en' ? 'en' : 'zh';
+  hydrateCardRecency(cards, locale);
   const knownRepos = getKnownRepos(cards);
-  const state: FilterState = { query: '', category: 'all', onlyCurrentDevice: false };
+  const state: FilterState = {
+    query: '',
+    category: 'all',
+    onlyCurrentDevice: false,
+    onlyRecent: false,
+  };
 
   const searchInput = document.getElementById('rd-search') as HTMLInputElement | null;
   const deviceCheckbox = document.getElementById('rd-only-device') as HTMLInputElement | null;
+  const recentCheckbox = document.getElementById('rd-only-recent') as HTMLInputElement | null;
   const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-cat-btn]');
   const refresh = () => applyFilters(cards, state, knownRepos);
 
@@ -142,6 +156,10 @@ function initHome(): void {
   });
   deviceCheckbox?.addEventListener('change', () => {
     state.onlyCurrentDevice = deviceCheckbox.checked;
+    refresh();
+  });
+  recentCheckbox?.addEventListener('change', () => {
+    state.onlyRecent = recentCheckbox.checked;
     refresh();
   });
 

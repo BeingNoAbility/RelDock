@@ -1,9 +1,10 @@
 import { encodeShareStack } from '@reldock/exporters';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { getMessages, type Locale } from '../i18n';
 import { copyToClipboard, downloadTextFile } from '../lib/client-runtime';
 import type { StackCatalogApp } from '../lib/stack-catalog';
 import { setInstalledApps, type InstalledAppsMap } from '../lib/storage';
+import { StackQrPanel } from './StackQrPanel';
 
 interface StackSharePanelProps {
   locale: Locale;
@@ -38,24 +39,17 @@ function mergeImportedBackup(
 
 function exportBackupJson(installed: InstalledAppsMap): void {
   const payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), installed };
-  downloadTextFile(
-    'reldock-my-apps.json',
-    `${JSON.stringify(payload, null, 2)}\n`,
-    'application/json;charset=utf-8',
-  );
+  downloadTextFile('reldock-my-apps.json', `${JSON.stringify(payload, null, 2)}\n`, 'application/json;charset=utf-8');
 }
 
-function BackupControls({
-  locale,
-  catalogMap,
-  installed,
-  disabled,
-}: {
+interface BackupControlsProps {
   locale: Locale;
   catalogMap: ReadonlyMap<string, StackCatalogApp>;
   installed: InstalledAppsMap;
   disabled: boolean;
-}) {
+}
+
+function BackupControls({ locale, catalogMap, installed, disabled }: BackupControlsProps) {
   const t = getMessages(locale).stack;
   const [notice, setNotice] = useState('');
   const [isError, setIsError] = useState(false);
@@ -63,15 +57,11 @@ function BackupControls({
   const onImport = (event: Event) => {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) {
-      return;
-    }
+    if (!file) return;
     void file.text().then((raw) => {
       try {
         const res = mergeImportedBackup(raw, installed, catalogMap);
-        if (!res) {
-          throw new Error('invalid');
-        }
+        if (!res) throw new Error('invalid');
         setInstalledApps(res.merged);
         setIsError(false);
         setNotice(t.backupSuccess(res.count));
@@ -101,32 +91,64 @@ function BackupControls({
   );
 }
 
-export function StackSharePanel({ locale, catalog, installed, savedIds }: StackSharePanelProps) {
-  const t = getMessages(locale).stack;
+function buildShareLink(
+  savedIds: readonly string[],
+  title: string,
+  allowedIds: ReadonlySet<string>,
+): { url: string; error: string } {
+  if (savedIds.length === 0) return { url: '', error: '' };
+  try {
+    const encoded = encodeShareStack({ ids: savedIds, title: title.trim() || undefined }, allowedIds);
+    const originPath = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+    return { url: `${originPath}${encoded.hash}`, error: '' };
+  } catch (err) {
+    return { url: '', error: (err as Error).message };
+  }
+}
+
+function useShareControls(savedIds: readonly string[], allowedIds: ReadonlySet<string>) {
   const [title, setTitle] = useState('');
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [shareError, setShareError] = useState('');
-  const catalogMap = useMemo(() => new Map(catalog.map((a) => [a.id, a])), [catalog]);
-  const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
+  const share = useMemo(() => buildShareLink(savedIds, title, allowedIds), [savedIds, title, allowedIds]);
+
+  useEffect(() => {
+    if (savedIds.length === 0) setShowQr(false);
+  }, [savedIds.length]);
 
   const onCopyShare = () => {
-    if (savedIds.length === 0) {
-      return;
-    }
-    try {
-      const encoded = encodeShareStack({ ids: savedIds, title: title.trim() || undefined }, allowedIds);
-      const url = `${window.location.origin}${window.location.pathname}${encoded.hash}`;
-      setShareError('');
-      void copyToClipboard(url).then((ok) => {
-        if (ok) {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1800);
-        }
-      });
-    } catch (err) {
-      setShareError((err as Error).message);
-    }
+    if (savedIds.length === 0) return;
+    if (share.error) { setShareError(share.error); return; }
+    setShareError('');
+    void copyToClipboard(share.url).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
   };
+
+  const onToggleQr = () => {
+    if (savedIds.length === 0) return;
+    if (!showQr && share.error) { setShareError(share.error); return; }
+    setShareError('');
+    setShowQr((prev) => !prev);
+  };
+
+  return {
+    title, copied, showQr, shareUrl: share.url,
+    visibleError: shareError || (showQr ? share.error : ''),
+    onTitleInput: (next: string) => { setTitle(next); setShareError(''); },
+    onCopyShare, onToggleQr, closeQr: () => setShowQr(false),
+  };
+}
+
+export function StackSharePanel({ locale, catalog, installed, savedIds }: StackSharePanelProps) {
+  const t = getMessages(locale).stack;
+  const catalogMap = useMemo(() => new Map(catalog.map((a) => [a.id, a])), [catalog]);
+  const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
+  const ctrl = useShareControls(savedIds, allowedIds);
+  const empty = savedIds.length === 0;
 
   return (
     <section class="rd-card space-y-5 p-5">
@@ -139,18 +161,26 @@ export function StackSharePanel({ locale, catalog, installed, savedIds }: StackS
           <input
             type="text"
             maxLength={48}
-            value={title}
-            onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+            value={ctrl.title}
+            onInput={(e) => ctrl.onTitleInput((e.target as HTMLInputElement).value)}
             placeholder={t.shareTitlePlaceholder}
             class="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs text-[var(--color-ink)] focus:border-[var(--color-brand)] focus:outline-none"
           />
-          <button type="button" disabled={savedIds.length === 0} onClick={onCopyShare} class="rd-btn-primary text-xs disabled:opacity-50">
-            {copied ? t.shareCopiedBtn : t.copyShareLinkBtn}
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={empty} onClick={ctrl.onCopyShare} class="rd-btn-primary text-xs disabled:opacity-50">
+              {ctrl.copied ? t.shareCopiedBtn : t.copyShareLinkBtn}
+            </button>
+            <button type="button" disabled={empty} aria-expanded={ctrl.showQr ? 'true' : 'false'} onClick={ctrl.onToggleQr} class="rd-btn-secondary text-xs disabled:opacity-50">
+              {t.showQrBtn}
+            </button>
+          </div>
         </div>
-        {shareError && <p class="m-0 text-xs text-[var(--color-dot-red)]">{shareError}</p>}
+        {ctrl.visibleError && <p class="m-0 text-xs text-[var(--color-dot-red)]">{ctrl.visibleError}</p>}
+        {ctrl.showQr && !empty && ctrl.shareUrl && (
+          <StackQrPanel locale={locale} shareUrl={ctrl.shareUrl} onClose={ctrl.closeQr} />
+        )}
       </div>
-      <BackupControls locale={locale} catalogMap={catalogMap} installed={installed} disabled={savedIds.length === 0} />
+      <BackupControls locale={locale} catalogMap={catalogMap} installed={installed} disabled={empty} />
     </section>
   );
 }

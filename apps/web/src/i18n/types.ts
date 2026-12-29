@@ -39,6 +39,7 @@ export interface Messages {
     searchPlaceholder: string;
     allCategories: string;
     onlyCurrentDevice: string;
+    onlyRecent: string;
     showingCount: (visible: number, total: number) => string;
     emptyTitle: string;
     emptyHint: string;
@@ -145,6 +146,11 @@ export interface Messages {
     shareTitlePlaceholder: string;
     copyShareLinkBtn: string;
     shareCopiedBtn: string;
+    showQrBtn: string;
+    hideQrBtn: string;
+    qrAriaLabel: string;
+    qrHint: string;
+    qrTooLongHint: string;
     sharedBannerTitle: (title: string | undefined, count: number) => string;
     sharedImportBtn: string;
     sharedDismissBtn: string;

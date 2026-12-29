@@ -46,6 +46,7 @@ const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n
   data-repo={app.repo.toLowerCase()}
   data-categories={app.categories.join(' ')}
   data-targets={plan.supportedTargets.join(' ')}
+  data-published-at={app.release.publishedAt}
   data-search={searchIndex}
 >
   <a
@@ -97,7 +98,7 @@ const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n
       data-app-name={app.name}
       class="rd-mono text-xs text-[var(--color-muted)] hover:text-[var(--color-brand)]"
     >
-      {app.release.tag}
+      {app.release.tag}<span data-recent-label class="rd-recent-label rd-hidden"></span>
     </a>
 
     <div class="flex items-center gap-2">

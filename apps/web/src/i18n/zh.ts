@@ -49,6 +49,7 @@ export const zhMessages: Messages = {
     searchPlaceholder: '搜索软件名、用途，或粘贴 GitHub 仓库链接…',
     allCategories: '全部',
     onlyCurrentDevice: '仅看当前设备',
+    onlyRecent: '近期更新（7天内）',
     showingCount: (visible, total) => `显示 ${visible} / ${total} 款软件`,
     emptyTitle: '没有找到匹配的软件',
     emptyHint: '试试换个关键词，或切换上方分类与设备筛选。',
@@ -164,6 +165,12 @@ export const zhMessages: Messages = {
     shareTitlePlaceholder: '给这份清单起个名字（可选，例如：我的新电脑必备）',
     copyShareLinkBtn: '复制分享链接',
     shareCopiedBtn: '已复制链接 ✓',
+    showQrBtn: '扫码同步',
+    hideQrBtn: '收起二维码',
+    qrAriaLabel: '软件清单分享二维码',
+    qrHint: '用另一台手机或平板扫码，即可直接打开并导入这份软件清单。二维码纯本地生成，不经过任何服务器。',
+    qrTooLongHint:
+      '当前软件清单链接较长，二维码会过于密集难以扫描。建议直接点击「复制分享链接」或使用下方「导出 JSON 备份」完成跨设备同步。',
     sharedBannerTitle: (title, count) =>
       title ? `收到分享清单「${title}」（共 ${count} 款软件）` : `收到一份分享清单（共 ${count} 款软件）`,
     sharedImportBtn: '一键导入到我的软件',

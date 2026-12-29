@@ -58,19 +58,28 @@ function usePeekDialogState(request: PeekRequest | null, onClose: () => void) {
     if (!request) {
       return;
     }
+    const syncState = () => {
+      setTarget(getActiveTarget());
+      setInstalled(getInstalledApps());
+    };
+    syncState();
     document.body.classList.add('rd-modal-open');
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    const onState = () => { setTarget(getActiveTarget()); setInstalled(getInstalledApps()); };
     window.addEventListener('keydown', onKey);
-    window.addEventListener(STATE_CHANGE_EVENT, onState);
+    window.addEventListener(STATE_CHANGE_EVENT, syncState);
     return () => {
       document.body.classList.remove('rd-modal-open');
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener(STATE_CHANGE_EVENT, onState);
+      window.removeEventListener(STATE_CHANGE_EVENT, syncState);
     };
   }, [request, onClose]);
 
-  return { app, error, target, isSaved: Boolean(request && installed[request.id]) };
+  return {
+    app: request && app?.id === request.id ? app : null,
+    error,
+    target,
+    isSaved: Boolean(request && installed[request.id]),
+  };
 }
 
 function PeekHeader({
@@ -104,7 +113,12 @@ function PeekHeader({
               </span>
             )}
           </div>
-          {app && <div class="rd-mono text-xs text-[var(--color-muted)]">{app.release.tag}</div>}
+          {app && (
+            <div class="rd-mono text-xs text-[var(--color-muted)]">
+              {app.release.tag}
+              {model?.recentLabel && <span class="rd-recent-label" title={model.recentDateTitle ?? undefined}>{model.recentLabel}</span>}
+            </div>
+          )}
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-2">

@@ -7,6 +7,7 @@ import {
   type AndroidStoreLinks,
   type PackageManagerCommand,
 } from './native-commands';
+import { formatRecentTag } from './recency';
 import {
   resolveAssetForTarget,
   targetToOs,
@@ -89,6 +90,8 @@ export interface PeekViewModel {
   sha256: string | null;
   truncatedSha256: string;
   virusTotalUrl: string | null;
+  recentLabel: string | null;
+  recentDateTitle: string | null;
 }
 
 function resolveTrustDisplay(
@@ -113,12 +116,14 @@ export function resolvePeekModel(
   target: DeviceTarget,
   locale: Locale,
   basePath: string,
+  nowMs?: number,
 ): PeekViewModel {
   const currentOs = targetToOs(target);
   const resolved = resolveAssetForTarget(app, target);
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
   const iconRel = (app.iconPath ?? `icons/${app.id}.webp`).replace(/^\/+/, '');
   const sha256 = resolved?.asset.sha256 ?? null;
+  const recent = formatRecentTag(app.release.publishedAt, locale, nowMs);
 
   return {
     ...resolveTrustDisplay(app, locale),
@@ -131,5 +136,7 @@ export function resolvePeekModel(
     sha256,
     truncatedSha256: truncateSha256(sha256),
     virusTotalUrl: getVirusTotalUrl(sha256),
+    recentLabel: recent?.text ?? null,
+    recentDateTitle: recent?.dateTitle ?? null,
   };
 }

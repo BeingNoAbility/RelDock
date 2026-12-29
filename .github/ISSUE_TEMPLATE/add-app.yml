@@ -37,8 +37,9 @@ body:
   - type: input
     id: summary_zh
     attributes:
-      label: 一句话中文大白话简介（可选）
-      placeholder: 同一局域网下手机与电脑互传文件，无需账号。
+      label: One-Line Plain Chinese Summary (Optional)
+      description: Optional everyday Chinese summary for the /zh/ catalog. Leave blank if you prefer maintainers to translate it.
+      placeholder: "Chinese example: 同一局域网下手机与电脑互传文件，无需账号。"
     validations:
       required: false
 

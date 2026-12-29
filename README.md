@@ -1,24 +1,22 @@
+English | [简体中文](./README.zh-CN.md)
+
 # RelDock
 
-**Zero-cost, forkable cross-platform open-source app workbench** — track, verify, and ship your open-source apps across **Android, macOS, Windows, and Linux** on pure GitHub Pages (`USD 0.00 / month`).
-
-**严格零成本、可一键 Fork 的个人跨四端开源软件工作台** —— 统一管理 Android / macOS / Windows / Linux 精选开源软件的官方下载入口、供应链透明校验、开页更新雷达与跨端装机清单，纯 GitHub Actions + GitHub Pages 托管，月成本 **USD 0**。
+**Zero-cost, forkable cross-platform open-source app workbench** — track, verify, and ship curated open-source apps across **Android, macOS, Windows, and Linux** on pure GitHub Pages (`USD 0.00 / month`).
 
 ---
 
-## 3-Step Zero-Config Fork Guide · 3 分钟零配置自建指南
+## 3-Step Zero-Config Fork Guide
 
-No server, no database, no paid API, and **zero required repository secrets or variables** — GitHub Actions automatically derives your site URL and subpath (`/<repo>/` or `/` for `<owner>.github.io`).
+No backend server, no database, no paid API, and **zero required repository secrets or variables** — GitHub Actions automatically derives your Pages URL, base subpath (`/<repo>/`, or `/` for `<owner>.github.io`), and `<repo>:` browser storage namespace.
 
-无需服务器、数据库或付费 API，也**无需手工配置任何环境变量**：工作流会自动根据你的仓库名推导站点域名与子路径。
-
-### Step 1 · Fork this repository / 一键 Fork 本仓库
+### Step 1 · Fork this repository
 
 Click **Fork** at the top right of GitHub.
 
-### Step 2 · Edit `registry/apps.yaml` / 按 6 行极简模板维护你的软件清单
+### Step 2 · Edit `registry/apps.yaml`
 
-Keep the curated 44 apps or add/remove any OSI open-source app with official GitHub Releases — each entry only needs **6 minimal fields**:
+Keep the curated open-source apps or add and remove any OSI-licensed project that ships official installers on GitHub Releases. Each entry only needs **6 minimal fields**:
 
 ```yaml
 - id: localsend
@@ -27,36 +25,40 @@ Keep the curated 44 apps or add/remove any OSI open-source app with official Git
   categories: [file-transfer]
   i18n:
     en: "Send files over local Wi-Fi."
-    zh: "局域网跨设备传文件。"
+    zh: "Send files over local Wi-Fi." # Optional Chinese summary for /zh/
 ```
 
-Optional fields (`ecosystems`, `notes`, `licenseOverride`, `assetOverrides`) can be added when needed. See [`registry/apps.yaml`](./registry/apps.yaml) and [`registry/categories.yaml`](./registry/categories.yaml) for full examples.
+Optional fields (`homepage`, `iconUrl`, `ecosystems`, `notes`, `license`, `licenseOverride`, `assetOverrides`) can be added whenever needed. See [`registry/apps.yaml`](./registry/apps.yaml) and [`registry/categories.yaml`](./registry/categories.yaml) for full examples.
 
-### Step 3 · Enable GitHub Pages / 开启 GitHub Pages 自动部署
+### Step 3 · Enable GitHub Pages
 
 1. Open **Settings → Pages → Build and deployment**.
 2. Set **Source** to **GitHub Actions**.
 3. Open the **Actions** tab and run **Sync & Deploy RelDock** once (it also runs automatically every day at `02:00 UTC` and on every push to `main`).
-4. In ~3 minutes, your workbench is live at `https://<your-username>.github.io/<repo>/` (both `/zh/` and `/en/`).
+4. In ~3 minutes, your workbench is live at `https://<your-username>.github.io/<repo>/` (serving both `/en/` and `/zh/`).
 
 > **Custom domain (optional):** Set repository variables `RELDOCK_SITE` (e.g. `https://apps.example.com`) and `RELDOCK_BASE` (`/`) under **Settings → Secrets and variables → Actions → Variables**.
 
 ---
 
-## Key Highlights · 核心特性
+## Key Highlights
 
-- **Simple / Pro Progressive Mode（简单 / 专业双模式）**：默认大白话清爽卡片，一键原地展开 `SHA-256`、`brew`/`winget`/`scoop`/`flatpak` 一键命令、`obtainium://` 深链、跨源核验与默认关闭的自定义镜像校验下载命令（反 ClickFix）。
-- **Explicit `OS · Arch` Switcher（显式设备切换）**：绕过浏览器 UA 冻结，精准匹配 `Mac（苹果芯片）` / `Mac（Intel）` / `Windows` / `安卓手机` / `Linux` 唯一推荐安装包。
-- **Transparent 3-Tier Supply Chain Trust（三档客观信任卡）**：
-  - **Tier A (`Cross-Registry Verified`)**：GitHub 原生 `digest` 与 Homebrew Cask / Scoop 独立清单 SHA-256 精确吻合；
-  - **Tier B (`Provenance Verified`)**：GitHub Immutable Releases / Artifact Attestations / F-Droid / Flathub Verified；
-  - **Tier C (`Direct from Source`)**：不可变 `repository_id + owner_id` 锚定 + 异常发版冻结哨兵（防 Repojacking、同 Tag 哈希篡改、体积突增与版本倒退）。
-- **10ms Local Update Radar & My Stack（开页更新雷达与跨端装机单）**：单次拉取 `< 5 KB` gzip 的 `latest-versions.json` 在浏览器端 10ms 完成本地比对；支持一键导出 **UniGetUI `.ubundle` v2**（硬锁 `SkipHashCheck: false` 与 `CustomParameters: []`）、`Brewfile`、`winget-import.json`、`scoop`、`flatpak`、`Obtainium JSON`、`OPML` 与防钓鱼短 ID URL Hash 分享。
-- **Strict Static Security（纯静态安全护栏）**：严格 `<meta>` CSP（零 `'unsafe-inline'`）、`< 1 KB` 同源 `boot.js` 零首屏闪烁、`<repo>:` 同源存储隔离、CI 图标本地 `96×96` WebP 归一化（零外链图标与 SVG XSS）。
+- **Zero-Cost Pure GitHub Pages**: Built with Astro 5 true static site generation (SSG) and deployed via `actions/deploy-pages` — zero servers, zero databases, zero paid APIs, `USD 0.00 / month`.
+- **Simple / Pro Dual Mode**: Clean, jargon-free cards by default for everyday installs; toggle **Pro** in the header to reveal `SHA-256` checksums, native package manager commands (`brew`, `winget`, `scoop`, `flatpak`), `obtainium://` deep links with HTTPS fallbacks, cross-registry verification records, VirusTotal hash lookup links, and an off-by-default verified custom mirror command generator (anti-ClickFix).
+- **Explicit Device Switcher**: Always-visible `OS · Arch` switcher (`Mac (Apple Silicon)`, `Mac (Intel)`, `Windows`, `Windows (ARM)`, `Android`, `Linux`) that bypasses browser User-Agent freezing to highlight the single best-fit official installer.
+- **In-Place Home Detail Modal & All-Platform Downloads**: Click any catalog card on the home page to inspect downloads, install tips, save state, and Pro CLI/verification details in an in-place modal without losing scroll position, or open the full detail page for an **All Platforms** download overview across every supported OS and architecture.
+- **4-Tier Zero-Personal-Avatar Icon Pipeline**: CI resolves app icons in strict priority order — (1) curated allowlisted `iconUrl`, (2) official open stores (Flathub AppStream → F-Droid), (3) GitHub **Organization** avatars only (personal `User` avatars are strictly refused), and (4) deterministic low-saturation 2-letter monogram fallback — normalizing every icon into a local `96×96` WebP asset (zero runtime third-party image hotlinks, zero SVG XSS).
+- **My Apps Inline Instant Search & 10ms Version Radar**: Add apps directly inside **My Apps** with a keyboard-driven inline instant search card (`↑↓` / `Enter` / `Esc`); fetch a single `< 5 KB` gzip `latest-versions.json` to diff saved versions locally in ~10ms with zero GitHub API calls; share stacks via anti-phishing short-ID URL hashes, back up locally as JSON, and export cross-platform setups including **UniGetUI `.ubundle` v2** (hard-locked `SkipHashCheck: false` and `CustomParameters: []`), `Brewfile`, `winget-import.json`, `scoop`, `flatpak`, `Obtainium JSON`, and `OPML`.
+- **3-Tier Supply-Chain Transparency & Anomaly Freeze Sentinel**:
+  - **Tier A (`Cross-Registry Verified`)**: Upstream GitHub native `SHA-256` digest matches independent Homebrew Cask or Scoop manifests for the exact same version and release asset URL.
+  - **Tier B (`Provenance Verified`)**: Backed by GitHub Immutable Releases, Artifact Attestations (Sigstore), Flathub Verified, or F-Droid listings.
+  - **Tier C (`Direct from Source`)**: Anchored to immutable numeric `repository_id + owner_id` locks with continuous release monitoring.
+  - **Freeze Sentinel**: Automatically freezes updates and pauses download links if it detects `owner_id` or `repository_id` changes, repository renames, same-tag digest tampering, version or timestamp regression, core installer size jumps (`> 300%`), password-protected/encrypted archive hints, or cross-registry hash mismatches.
+- **Strict Zero-Inline CSP & Static Security**: Enforces a strict `<meta>` Content Security Policy (`script-src 'self'`, `style-src 'self'`, zero `'unsafe-inline'`), loads a `< 1 KB` same-origin `boot.js` before first paint for zero-FOUC rendering, namespaces `localStorage` keys with `<repo>:` to stay isolated on shared `*.github.io` origins, and locks the PWA manifest scope to `/<repo>/`.
 
 ---
 
-## Local Development · 本地开发与核验
+## Local Development & Verification
 
 Requires **Node.js >= 20** and **pnpm >= 9**.
 
@@ -68,28 +70,29 @@ pnpm install
 # Optional: set GITHUB_TOKEN for 5,000 req/hr API quota
 pnpm sync
 
-# Start local Astro dev server (/zh/ and /en/)
+# Start local Astro dev server (/en/ and /zh/)
 pnpm dev:web
 
 # Build static site (supports RELDOCK_BASE=/reldock/ RELDOCK_SITE=https://user.github.io)
 pnpm build:web
 
-# Run full verification suite (typecheck, anti-monolith ESLint, unit tests, Stage 1 & 2 gates)
+# Run full verification suite (typecheck, anti-monolith ESLint, unit tests, Stage 1 & Stage 2 gates)
 pnpm verify:all
 ```
 
-> **Local-only overlay:** `registry/local.private.yaml` is `.gitignore`d for personal local experiments and is never committed or deployed.
+> **Local-only overlay:** `registry/local.private.yaml` is `.gitignore`d for personal local experiments and is never committed or deployed to GitHub Pages.
 
 ---
 
-## Repository Map & Docs · 目录与文档索引
+## Repository Map & Docs
 
-- [`POLICY.md`](./POLICY.md) — Public inclusion guidelines & prohibited categories（公开收录准则与合规负面清单）
-- [`docs/DESIGN.md`](./docs/DESIGN.md) — Full product, security & engineering architecture design（完整架构设计方案 v2.2）
+- [`POLICY.md`](./POLICY.md) — Public inclusion policy, denylist, and takedown/security reporting
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — Full product, security, and engineering architecture design (Chinese)
 - [`registry/`](./registry/) — Curated `apps.yaml`, `categories.yaml`, and CI `denylist.yaml`
-- [`packages/schema/`](./packages/schema/) — Shared Zod data & static API contracts
-- [`packages/matcher/`](./packages/matcher/) — Deterministic Release asset lexical scorer & noise filter
-- [`packages/exporters/`](./packages/exporters/) — Browser-compatible `.ubundle`, `Brewfile`, WinGet, Scoop, Flatpak, Obtainium, OPML & URL Hash exporters
-- [`packages/pipeline/`](./packages/pipeline/) — GitHub sync, `repo_id + owner_id` lock sentinel, cross-registry SHA-256 verification & icon normalizer
-- [`apps/web/`](./apps/web/) — Astro 5 static bilingual site + lightweight Preact islands
-- [`.github/workflows/`](./.github/workflows/) — Read-only PR check (`pr-check.yml`) & daily GitHub Pages deployment (`sync-and-deploy.yml`)
+- [`packages/schema/`](./packages/schema/) — Shared Zod schemas for registry entries, lock state, and static API contracts
+- [`packages/matcher/`](./packages/matcher/) — Deterministic Release asset lexical scorer and noise filter
+- [`packages/exporters/`](./packages/exporters/) — Browser-compatible `.ubundle`, `Brewfile`, WinGet, Scoop, Flatpak, Obtainium, OPML, and short-ID URL hash exporters
+- [`packages/pipeline/`](./packages/pipeline/) — GitHub sync, `repository_id + owner_id` sentinel, cross-registry SHA-256 verification, and 4-tier icon normalizer
+- [`apps/web/`](./apps/web/) — Astro 5 static bilingual site (`/en/` and `/zh/`) with lightweight Preact islands
+- [`scripts/`](./scripts/) — Stage 1 and Stage 2 verification gates, compliance checks, and line-limit audits
+- [`.github/workflows/`](./.github/workflows/) — Isolated read-only PR check (`pr-check.yml`) and daily GitHub Pages deployment (`sync-and-deploy.yml`)
