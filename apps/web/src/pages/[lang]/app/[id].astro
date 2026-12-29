@@ -69,6 +69,11 @@ const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload 
                 {app.repo}
               </a>
             </div>
+            {app.alternativesTo && app.alternativesTo.length > 0 && (
+              <p class="m-0 pt-0.5 text-xs text-[var(--color-muted)]">
+                {t.detail.similarToPrefix}{app.alternativesTo.join(' · ')}
+              </p>
+            )}
           </div>
         </div>
         <button

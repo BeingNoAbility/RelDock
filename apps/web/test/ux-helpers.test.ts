@@ -2,7 +2,11 @@ import type { AppEntity } from '@reldock/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearAppDetailCache, fetchAppDetail, resolvePeekModel } from '../src/lib/peek-client';
 import { buildPlatformDownloadRows, formatPackageFormat } from '../src/lib/platform-downloads';
-import { filterQuickAddApps, type StackCatalogApp } from '../src/lib/stack-catalog';
+import {
+  filterQuickAddApps,
+  mergeCollectionApps,
+  type StackCatalogApp,
+} from '../src/lib/stack-catalog';
 
 const SAMPLE_CATALOG: StackCatalogApp[] = [
   {
@@ -150,6 +154,30 @@ describe('filterQuickAddApps', () => {
     expect(filterQuickAddApps(SAMPLE_CATALOG, '笔记').map((a) => a.id)).toEqual(['notesnook']);
   });
 
+  it('matches alternativesTo keywords like Postman -> Bruno and 向日葵 -> RustDesk', () => {
+    const catalogWithAlts: StackCatalogApp[] = [
+      ...SAMPLE_CATALOG,
+      {
+        ...SAMPLE_CATALOG[0],
+        id: 'bruno',
+        name: 'Bruno',
+        repo: 'usebruno/bruno',
+        i18n: { zh: '本地接口调试工具', en: 'Offline API testing tool' },
+        alternativesTo: ['Postman', 'Insomnia', 'Apifox'],
+      },
+      {
+        ...SAMPLE_CATALOG[0],
+        id: 'rustdesk',
+        name: 'RustDesk',
+        repo: 'rustdesk/rustdesk',
+        i18n: { zh: '跨平台远程桌面工具', en: 'Open-source remote desktop app' },
+        alternativesTo: ['TeamViewer', 'AnyDesk', '向日葵', 'ToDesk'],
+      },
+    ];
+    expect(filterQuickAddApps(catalogWithAlts, 'Postman').map((a) => a.id)).toEqual(['bruno']);
+    expect(filterQuickAddApps(catalogWithAlts, '向日葵').map((a) => a.id)).toEqual(['rustdesk']);
+  });
+
   it('caps results to the specified limit and prioritizes exact/prefix name matches', () => {
     const many = Array.from({ length: 10 }, (_, i) => ({
       ...SAMPLE_CATALOG[0],
@@ -160,6 +188,56 @@ describe('filterQuickAddApps', () => {
     const results = filterQuickAddApps(many, 'sync', 6);
     expect(results).toHaveLength(6);
     expect(results[0]?.id).toBe('app-7');
+  });
+});
+
+describe('mergeCollectionApps', () => {
+  it('skips frozen apps and preserves existing saved version tags without overwriting', () => {
+    const frozenApp: StackCatalogApp = {
+      ...SAMPLE_CATALOG[0],
+      id: 'frozen-app',
+      name: 'FrozenApp',
+      frozen: true,
+    };
+    const liveFrozenApp: StackCatalogApp = {
+      ...SAMPLE_CATALOG[1],
+      id: 'live-frozen',
+      name: 'LiveFrozen',
+      frozen: false,
+    };
+    const catalogById = new Map<string, StackCatalogApp>([
+      ['localsend', SAMPLE_CATALOG[0]],
+      ['notesnook', SAMPLE_CATALOG[1]],
+      ['frozen-app', frozenApp],
+      ['live-frozen', liveFrozenApp],
+    ]);
+    const existingInstalled = {
+      localsend: { tag: 'v1.15.0', savedAt: '2026-01-01T00:00:00Z' },
+    };
+    const latest = {
+      localsend: { tag: 'v1.20.0', publishedAt: '2026-12-20T00:00:00Z', url: 'https://github.com/localsend/localsend/releases/tag/v1.20.0' },
+      notesnook: { tag: 'v3.1.0', publishedAt: '2026-12-20T00:00:00Z', url: 'https://github.com/streetwriters/notesnook/releases/tag/v3.1.0' },
+      'live-frozen': { tag: 'v9.9.9', publishedAt: '2026-12-20T00:00:00Z', url: 'https://github.com/x/y/releases/tag/v9.9.9', frozen: true },
+    };
+
+    const res = mergeCollectionApps(
+      ['localsend', 'notesnook', 'frozen-app', 'live-frozen', 'missing-id'],
+      existingInstalled,
+      catalogById,
+      latest,
+      '2026-12-29T00:00:00Z',
+    );
+
+    expect(res.addedCount).toBe(1);
+    expect(res.alreadySavedCount).toBe(1);
+    expect(res.skippedFrozenCount).toBe(2);
+    // Existing old version tag MUST NOT be overwritten
+    expect(res.nextInstalled.localsend).toEqual({ tag: 'v1.15.0', savedAt: '2026-01-01T00:00:00Z' });
+    // Newly imported app uses latest tag
+    expect(res.nextInstalled.notesnook).toEqual({ tag: 'v3.1.0', savedAt: '2026-12-29T00:00:00Z' });
+    // Frozen apps MUST NOT be imported
+    expect(res.nextInstalled['frozen-app']).toBeUndefined();
+    expect(res.nextInstalled['live-frozen']).toBeUndefined();
   });
 });
 

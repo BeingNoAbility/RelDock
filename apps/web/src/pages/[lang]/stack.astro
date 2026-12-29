@@ -2,7 +2,7 @@
 import { getMessages, LOCALES, type Locale } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/paths';
-import { getAllApps } from '../../lib/snapshot';
+import { getAllApps, getCollections } from '../../lib/snapshot';
 import { buildStackCatalog } from '../../lib/stack-catalog';
 
 export function getStaticPaths() {
@@ -11,10 +11,16 @@ export function getStaticPaths() {
 
 const locale = Astro.params.lang as Locale;
 const t = getMessages(locale);
-const catalog = buildStackCatalog(getAllApps(), locale);
+const apps = getAllApps();
+const validIds = new Set(apps.map((app) => app.id));
+const collections = getCollections()
+  .map((col) => ({ ...col, apps: col.apps.filter((id) => validIds.has(id)) }))
+  .filter((col) => col.apps.length > 0);
+const catalog = buildStackCatalog(apps, locale);
 const payload = JSON.stringify({
   locale,
   catalog,
+  collections,
   catalogUrl: withBase(`${locale}/`),
 });
 ---

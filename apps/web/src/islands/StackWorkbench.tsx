@@ -1,9 +1,13 @@
 import { decodeShareStack, SHARE_HASH_PREFIX } from '@reldock/exporters';
-import type { LatestVersions } from '@reldock/schema';
+import type { CollectionEntry, LatestVersions } from '@reldock/schema';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Locale } from '../i18n';
+import { getMessages, type Locale } from '../i18n';
 import { fetchLatestVersions } from '../lib/client-runtime';
-import type { StackCatalogApp } from '../lib/stack-catalog';
+import {
+  mergeCollectionApps,
+  type CollectionImportOutcome,
+  type StackCatalogApp,
+} from '../lib/stack-catalog';
 import {
   getClientBasePath,
   getInstalledApps,
@@ -13,6 +17,7 @@ import {
   type InstalledAppsMap,
 } from '../lib/storage';
 import { QuickAddSearch } from './QuickAddSearch';
+import { StackCollectionsPanel, type CollectionFeedback } from './StackCollectionsPanel';
 import {
   SavedAppsList,
   SharedStackBanner,
@@ -26,6 +31,7 @@ import { StackSharePanel } from './StackSharePanel';
 export interface StackWorkbenchProps {
   locale: Locale;
   catalog: StackCatalogApp[];
+  collections?: CollectionEntry[];
   catalogUrl: string;
 }
 
@@ -81,9 +87,7 @@ function mergeSharedIds(
   return next;
 }
 
-export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchProps) {
-  const catalogById = useMemo(() => new Map(catalog.map((a) => [a.id, a])), [catalog]);
-  const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
+function useStackSyncState(allowedIds: ReadonlySet<string>) {
   const [installed, setInstalled] = useState<InstalledAppsMap>(() => getInstalledApps());
   const [latest, setLatest] = useState<LatestVersions | null>(null);
   const [fetchError, setFetchError] = useState(false);
@@ -103,12 +107,63 @@ export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchPr
     };
   }, [allowedIds]);
 
+  return { installed, latest, fetchError, shared, setShared };
+}
+
+function applyCollectionImport(
+  col: CollectionEntry,
+  locale: Locale,
+  installed: InstalledAppsMap,
+  catalogById: ReadonlyMap<string, StackCatalogApp>,
+  latest: LatestVersions | null,
+  setFeedback: (fb: CollectionFeedback) => void,
+): CollectionImportOutcome {
+  const res = mergeCollectionApps(col.apps, installed, catalogById, latest);
+  if (res.addedCount > 0) setInstalledApps(res.nextInstalled);
+  const message = getMessages(locale).stack.collectionsImportResult(
+    res.addedCount,
+    res.alreadySavedCount,
+    res.skippedFrozenCount,
+  );
+  setFeedback({ collectionId: col.id, message });
+  return {
+    addedCount: res.addedCount,
+    alreadySavedCount: res.alreadySavedCount,
+    skippedFrozenCount: res.skippedFrozenCount,
+  };
+}
+
+export function StackWorkbench({
+  locale,
+  catalog,
+  collections = [],
+  catalogUrl,
+}: StackWorkbenchProps) {
+  const catalogById = useMemo(() => new Map(catalog.map((a) => [a.id, a])), [catalog]);
+  const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
+  const { installed, latest, fetchError, shared, setShared } = useStackSyncState(allowedIds);
+  const [collectionFeedback, setCollectionFeedback] = useState<CollectionFeedback | null>(null);
+
   const rows = useMemo(() => buildRows(installed, catalogById, latest), [installed, catalogById, latest]);
   const selectedApps = rows.map((r) => r.app);
+  const hasSavedApps = rows.length > 0;
   const clearShared = () => {
     window.history.replaceState(null, '', window.location.pathname);
     setShared({ preview: null, invalid: false });
   };
+  const collectionsPanel = (
+    <StackCollectionsPanel
+      locale={locale}
+      collections={collections}
+      catalogById={catalogById}
+      installed={installed}
+      hasSavedApps={hasSavedApps}
+      feedback={collectionFeedback}
+      onImportCollection={(col) =>
+        applyCollectionImport(col, locale, installed, catalogById, latest, setCollectionFeedback)
+      }
+    />
+  );
 
   return (
     <div class="space-y-5">
@@ -118,9 +173,7 @@ export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchPr
         invalid={shared.invalid}
         catalogById={catalogById}
         onImport={() => {
-          if (shared.preview) {
-            setInstalledApps(mergeSharedIds(shared.preview.ids, installed, catalogById, latest));
-          }
+          if (shared.preview) setInstalledApps(mergeSharedIds(shared.preview.ids, installed, catalogById, latest));
           clearShared();
         }}
         onDismiss={clearShared}
@@ -131,12 +184,12 @@ export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchPr
         unsavedApps={catalog.filter((a) => !installed[a.id])}
         onAdd={(id) => {
           const chosen = catalogById.get(id);
-          if (chosen) {
-            markInstalledAppTag(chosen.id, latest?.[chosen.id]?.tag ?? chosen.latestTag);
-          }
+          if (chosen) markInstalledAppTag(chosen.id, latest?.[chosen.id]?.tag ?? chosen.latestTag);
         }}
       />
+      {!hasSavedApps && collectionsPanel}
       <SavedAppsList locale={locale} rows={rows} catalogUrl={catalogUrl} />
+      {hasSavedApps && collectionsPanel}
       <StackSharePanel locale={locale} catalog={catalog} installed={installed} savedIds={selectedApps.map((a) => a.id)} />
       <StackProExporters locale={locale} selectedApps={selectedApps} />
     </div>

@@ -2,6 +2,7 @@ import type {
   AppEntity,
   AppRegistryEntry,
   CategoryEntry,
+  CollectionEntry,
   CrossRegistryCheck,
   PlatformAssetGroup,
   RawReleaseAsset,
@@ -137,6 +138,7 @@ export interface SnapshotFile {
   schemaVersion: 1;
   generatedAt: string;
   categories: CategoryEntry[];
+  collections?: CollectionEntry[];
   apps: AppEntity[];
   stats: SnapshotStats;
 }

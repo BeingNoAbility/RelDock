@@ -100,4 +100,11 @@ describe('denylist-gate (compliance & ReDoS safety)', () => {
     expect(matchesKeywordSafe(huge, 'keygen')).toBe(false);
     expect(performance.now() - started).toBeLessThan(200);
   });
+
+  it('never scans alternativesTo in checkRegistryEntryDenylist to prevent false positives', () => {
+    const entryWithAlternatives = makeEntry({
+      alternativesTo: ['AirDrop', 'v2ray', 'crack'],
+    });
+    expect(checkRegistryEntryDenylist(entryWithAlternatives, DENYLIST)).toBeNull();
+  });
 });

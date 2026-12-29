@@ -28,7 +28,7 @@
     zh: "局域网跨设备传文件。"
 ```
 
-需要补充官网、自定义白名单图标、包管理器映射、平台避坑提示或文件名匹配规则时，可按需添加可选字段（`homepage`、`iconUrl`、`ecosystems`、`notes`、`license`、`licenseOverride`、`assetOverrides`）。完整示例见 [`registry/apps.yaml`](./registry/apps.yaml) 与 [`registry/categories.yaml`](./registry/categories.yaml)。
+需要补充常见平替检索词、官网、自定义白名单图标、包管理器映射、平台避坑提示或文件名匹配规则时，可按需添加可选字段（`alternativesTo`、`homepage`、`iconUrl`、`ecosystems`、`notes`、`license`、`licenseOverride`、`assetOverrides`）；也可按需维护可选的 [`registry/collections.yaml`](./registry/collections.yaml)，为「我的软件」页提供场景装机包一键导入（Fork 后可自由增删，缺失软件自动安全跳过）。完整示例见 [`registry/apps.yaml`](./registry/apps.yaml) 与 [`registry/categories.yaml`](./registry/categories.yaml)。
 
 ### 第 3 步 · 开启 GitHub Pages 自动部署
 

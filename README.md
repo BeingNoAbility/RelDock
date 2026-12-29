@@ -28,7 +28,7 @@ Keep the curated open-source apps or add and remove any OSI-licensed project tha
     zh: "Send files over local Wi-Fi." # Optional Chinese summary for /zh/
 ```
 
-Optional fields (`homepage`, `iconUrl`, `ecosystems`, `notes`, `license`, `licenseOverride`, `assetOverrides`) can be added whenever needed. See [`registry/apps.yaml`](./registry/apps.yaml) and [`registry/categories.yaml`](./registry/categories.yaml) for full examples.
+Optional fields (`alternativesTo`, `homepage`, `iconUrl`, `ecosystems`, `notes`, `license`, `licenseOverride`, `assetOverrides`) can be added whenever needed. You can also maintain an optional [`registry/collections.yaml`](./registry/collections.yaml) to offer one-click starter packs on the **My Apps** page (safe to edit or remove on forks). See [`registry/apps.yaml`](./registry/apps.yaml) and [`registry/categories.yaml`](./registry/categories.yaml) for full examples.
 
 ### Step 3 · Enable GitHub Pages
 

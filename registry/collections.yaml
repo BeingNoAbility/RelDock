@@ -1,0 +1,66 @@
+# Optional curated starter packs for "My Apps" batch import.
+# Forkers can freely delete this file or edit apps.yaml; missing app IDs are skipped safely.
+
+- id: new-pc-essentials
+  name:
+    zh: "新机基础包"
+    en: "New PC Essentials"
+  description:
+    zh: "新电脑到手一步配齐：局域网互传、解压缩、办公套件、浏览器、录屏剪辑与系统实用工具。"
+    en: "Everyday essentials for a fresh computer: LAN sharing, archiver, office suite, browser, screen recording, and system utilities."
+  apps:
+    - localsend
+    - peazip
+    - onlyoffice
+    - zen-browser
+    - obs-studio
+    - lossless-cut
+    - unigetui
+    - powertoys
+
+- id: cross-device-collab
+  name:
+    zh: "跨设备互联协作"
+    en: "Cross-Device Workflow"
+  description:
+    zh: "打通手机与多台电脑：免云传文件、目录双向同步、一套键鼠控多机、远程桌面与低延迟串流。"
+    en: "Connect phones and computers seamlessly: LAN file transfer, P2P folder sync, shared keyboard/mouse, remote desktop, and screen streaming."
+  apps:
+    - localsend
+    - syncthing
+    - deskflow
+    - rustdesk
+    - scrcpy
+    - sunshine
+
+- id: privacy-and-backup
+  name:
+    zh: "本地隐私与备份"
+    en: "Local Privacy & Backup"
+  description:
+    zh: "把密码、私人笔记、网盘加密、资料备份、自建相册与重要网页快照牢牢留在自己手里。"
+    en: "Keep passwords, private notes, cloud encryption, backups, photo libraries, and web archives under your own control."
+  apps:
+    - keepassxc
+    - cryptomator
+    - kopia
+    - notesnook
+    - immich
+    - archiveweb-page
+
+- id: android-open-starter
+  name:
+    zh: "开源安卓装机单"
+    en: "Open-Source Android Starter"
+  description:
+    zh: "适合日常安卓手机的精选开源组合（免 Root）：官方追更、互传、密码、两步验证、同步、阅读与音乐。"
+    en: "Curated root-free open-source essentials for Android: direct GitHub updates, LAN sharing, passwords, 2FA, sync, reading, and music."
+  apps:
+    - obtainium
+    - localsend
+    - keepassdx
+    - aegis
+    - syncthing-android
+    - koreader
+    - auxio
+    - immich

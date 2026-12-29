@@ -30,11 +30,13 @@ export function buildFrozenEntity(
   trust: AppEntity['trust'],
   syncedAt: string,
 ): AppEntity {
+  const alternativesTo = entry.alternativesTo ?? previous.alternativesTo;
   return AppEntitySchema.parse({
     ...previous,
     name: entry.name,
     categories: entry.categories,
     i18n: entry.i18n,
+    ...(alternativesTo?.length ? { alternativesTo } : {}),
     ecosystems: entry.ecosystems ?? previous.ecosystems,
     notes: entry.notes ?? previous.notes,
     trust,
@@ -64,6 +66,7 @@ export function buildFreshEntity(params: {
     name: entry.name,
     categories: entry.categories,
     i18n: entry.i18n,
+    ...(entry.alternativesTo?.length ? { alternativesTo: entry.alternativesTo } : {}),
     ...(homepage ? { homepage } : {}),
     license: resolveLicenseInfo(entry, repoMeta.licenseSpdxId),
     iconPath: icon.iconPath,

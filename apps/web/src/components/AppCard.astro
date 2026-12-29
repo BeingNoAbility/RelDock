@@ -37,7 +37,16 @@ const statusProLabel = app.trust.frozen
       : t.trust.tierCPro;
 
 const supportedOsNames = app.platforms.map((p) => t.osNames[p]).join(' / ');
-const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n.en}`.toLowerCase();
+const searchIndex = [
+  app.name,
+  app.id,
+  app.repo,
+  app.i18n.zh,
+  app.i18n.en,
+  ...(app.alternativesTo ?? []),
+]
+  .join(' ')
+  .toLowerCase();
 ---
 
 <article

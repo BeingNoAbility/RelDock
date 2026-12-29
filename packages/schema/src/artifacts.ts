@@ -8,7 +8,9 @@ import {
   TrustTierSchema,
 } from './primitives.js';
 import {
+  AlternativeNameSchema,
   CategoryEntrySchema,
+  CollectionEntrySchema,
   EcosystemLinksSchema,
   PlatformNotesSchema,
 } from './registry.js';
@@ -43,6 +45,7 @@ export const AppEntitySchema = z.object({
   name: z.string().trim().min(1).max(100),
   categories: z.array(AppIdSchema).min(1),
   i18n: LocalizedTextSchema,
+  alternativesTo: z.array(AlternativeNameSchema).max(5).optional(),
   homepage: z.string().url().optional(),
   license: LicenseInfoSchema,
   iconPath: z.string().trim().min(1).optional(),
@@ -63,6 +66,7 @@ export const CatalogMinEntrySchema = z.object({
   repo: RepoSlugSchema,
   categories: z.array(AppIdSchema).min(1),
   i18n: LocalizedTextSchema,
+  alternativesTo: z.array(AlternativeNameSchema).max(5).optional(),
   platforms: z.array(PlatformOsSchema),
   iconPath: z.string().trim().min(1).optional(),
   latestTag: z.string().trim().min(1),
@@ -77,6 +81,7 @@ export const CatalogMinSchema = z.object({
   schemaVersion: z.literal(1),
   generatedAt: IsoDateTimeSchema,
   categories: z.array(CategoryEntrySchema),
+  collections: z.array(CollectionEntrySchema).optional(),
   apps: z.array(CatalogMinEntrySchema),
 });
 export type CatalogMin = z.infer<typeof CatalogMinSchema>;

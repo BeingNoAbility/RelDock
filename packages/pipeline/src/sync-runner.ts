@@ -130,7 +130,9 @@ function collectOutputs(results: readonly SyncAppResult[]): {
 
 export async function runSyncPipeline(options: SyncPipelineOptions): Promise<SyncSummary> {
   const syncedAt = (options.now ? options.now() : new Date()).toISOString();
-  const { apps, categories, denylist } = loadRegistry(options.rootDir);
+  const { apps, categories, denylist, collections, warnings: registryWarnings } = loadRegistry(
+    options.rootDir,
+  );
   assertRegistryDenylistClean(apps, denylist);
 
   const previousLocks = loadRepoLocks(options.rootDir);
@@ -166,10 +168,18 @@ export async function runSyncPipeline(options: SyncPipelineOptions): Promise<Syn
     siteBaseUrl: options.siteBaseUrl,
     generatedAt: syncedAt,
     categories,
+    collections,
     entities: results.map((r) => r.entity),
     locks,
     stats: computeSnapshotStats(results),
   });
 
-  return { generatedAt: syncedAt, snapshot, emit, warnings, unusedOverridesByApp, rawAssetCounts };
+  return {
+    generatedAt: syncedAt,
+    snapshot,
+    emit,
+    warnings: [...registryWarnings, ...warnings],
+    unusedOverridesByApp,
+    rawAssetCounts,
+  };
 }

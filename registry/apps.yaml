@@ -12,6 +12,7 @@
   repo: localsend/localsend
   name: LocalSend
   categories: [file-transfer, productivity]
+  alternativesTo: [AirDrop, 隔空投送, SHAREit]
   i18n:
     en: "Send files and text between phones and computers over local Wi-Fi with no internet or account."
     zh: "同一局域网下手机与电脑互传文件和文字，不用登录账号，全平台 AirDrop 平替。"
@@ -35,6 +36,7 @@
   repo: rustdesk/rustdesk
   name: RustDesk
   categories: [file-transfer, utilities]
+  alternativesTo: [TeamViewer, AnyDesk, 向日葵, ToDesk]
   i18n:
     en: "Free remote desktop app to control another computer or share files across phones and desktops."
     zh: "免费开源的跨平台远程桌面与文件传输工具，随时远程协助或访问自己的电脑。"
@@ -52,6 +54,7 @@
   repo: AppFlowy-IO/AppFlowy
   name: AppFlowy
   categories: [notes-knowledge, productivity]
+  alternativesTo: [Notion]
   i18n:
     en: "All-in-one workspace for notes, task boards, and tables where you keep control of your data."
     zh: "集笔记、看板与表格于一体的开源个人工作台，数据可完全掌握在自己手里。"
@@ -69,6 +72,7 @@
   repo: logseq/logseq
   name: Logseq
   categories: [notes-knowledge]
+  alternativesTo: [Roam Research, Obsidian]
   i18n:
     en: "Local-first outliner and note app that links your daily notes and ideas together."
     zh: "支持双链与大纲整理的本地笔记软件，把零散灵感和每日记录连成个人知识库。"
@@ -87,6 +91,7 @@
   repo: siyuan-note/siyuan
   name: SiYuan
   categories: [notes-knowledge, productivity]
+  alternativesTo: [Notion, Obsidian, 印象笔记]
   i18n:
     en: "Offline-first personal notebook for organizing notes, outlines, and linked knowledge on your own devices."
     zh: "本地优先的开源笔记与个人知识库软件，支持离线写作、大纲整理与多端同步。"
@@ -103,6 +108,7 @@
   repo: super-productivity/super-productivity
   name: Super Productivity
   categories: [productivity]
+  alternativesTo: [Todoist, TickTick, 滴答清单]
   i18n:
     en: "To-do list, time tracker, and Pomodoro timer that keeps your daily schedule focused."
     zh: "集待办清单、时间记录与番茄钟于一体的效率工具，帮你专注安排每天的工作。"
@@ -117,6 +123,7 @@
   repo: readest/readest
   name: Readest
   categories: [reading-docs]
+  alternativesTo: [Kindle, Apple Books, 微信读书]
   i18n:
     en: "Clean, modern e-book reader for EPUB and PDF with highlights, translation, and cross-device sync."
     zh: "界面清爽的跨平台电子书阅读器，支持 EPUB/PDF 阅读、划线笔记、划词翻译与进度同步。"
@@ -143,6 +150,7 @@
   repo: syncthing/syncthing
   name: Syncthing
   categories: [sync-backup, file-transfer]
+  alternativesTo: [Resilio Sync, Dropbox, 坚果云]
   i18n:
     en: "Automatically sync folders directly between your own computers with no cloud server needed."
     zh: "无需第三方云盘，直接在你自己的多台电脑之间自动实时同步文件夹。"
@@ -162,6 +170,7 @@
   repo: kopia/kopia
   name: Kopia
   categories: [sync-backup, security-privacy]
+  alternativesTo: [Duplicati, Backblaze, Time Machine]
   i18n:
     en: "Fast encrypted backup tool that saves space and backs up folders to local drives or cloud storage."
     zh: "快速且省空间的加密备份工具，支持把电脑重要资料定时备份到移动硬盘或各类云存储。"
@@ -176,6 +185,7 @@
   repo: keepassxreboot/keepassxc
   name: KeePassXC
   categories: [security-privacy]
+  alternativesTo: [1Password, Bitwarden, LastPass]
   licenseOverride: "GPL-3.0-or-later"
   i18n:
     en: "Trusted offline password manager that stores all logins in an encrypted file you own."
@@ -194,6 +204,7 @@
   repo: cryptomator/cryptomator
   name: Cryptomator
   categories: [security-privacy, sync-backup]
+  alternativesTo: [VeraCrypt, Boxcryptor]
   i18n:
     en: "Encrypt your files locally before uploading them to iCloud, OneDrive, Google Drive, or any cloud."
     zh: "给网盘文件加一把本地安全锁，先在电脑上加密再同步到云盘，防隐私泄露。"
@@ -211,6 +222,7 @@
   repo: streetwriters/notesnook
   name: Notesnook
   categories: [notes-knowledge, security-privacy]
+  alternativesTo: [Evernote, 印象笔记, Apple Notes]
   i18n:
     en: "Easy-to-use private note app with end-to-end encryption across your desktop and mobile devices."
     zh: "上手简单的加密私人笔记，界面干净，跨设备同步也能守住隐私。"
@@ -229,6 +241,7 @@
   repo: xournalpp/xournalpp
   name: Xournal++
   categories: [notes-knowledge, reading-docs]
+  alternativesTo: [GoodNotes, Notability, OneNote]
   i18n:
     en: "Handwriting note-taking and PDF annotation app with stylus support and clean export."
     zh: "支持手写笔与 PDF 批注的开源记事本，适合上课记笔记、画草图和在文档上直接标注。"
@@ -246,6 +259,7 @@
   repo: ONLYOFFICE/DesktopEditors
   name: ONLYOFFICE Desktop
   categories: [productivity, reading-docs]
+  alternativesTo: [Microsoft Office, WPS Office]
   i18n:
     en: "Free offline office suite for Word, Excel, PowerPoint, and PDF files with high format compatibility."
     zh: "免费开源的本地办公套件，高度兼容 Word、Excel、PPT 和 PDF 文档的排版与编辑。"
@@ -259,6 +273,7 @@
   repo: kovidgoyal/calibre
   name: Calibre
   categories: [reading-docs]
+  alternativesTo: [Kindle, Adobe Digital Editions]
   i18n:
     en: "Complete e-book library manager to organize, convert, read, and transfer books to e-readers."
     zh: "全能开源电子书管理神器，支持整理书库、转换电子书格式以及传书到各类电纸书设备。"
@@ -276,6 +291,7 @@
   repo: torakiki/pdfsam
   name: PDFsam Basic
   categories: [reading-docs, productivity]
+  alternativesTo: [Adobe Acrobat, Smallpdf]
   i18n:
     en: "Simple offline tool to split, merge, extract, and rotate PDF pages without uploading files."
     zh: "免费离线的 PDF 拆分、合并、提取页面与旋转工具，所有文件都在本地处理更安心。"
@@ -288,6 +304,7 @@
   repo: zen-browser/desktop
   name: Zen Browser
   categories: [productivity, security-privacy]
+  alternativesTo: [Arc Browser, Chrome, Edge]
   i18n:
     en: "Calm, privacy-focused web browser with vertical tabs, split view, and clean workspaces."
     zh: "主打高颜值与隐私保护的开源浏览器，内置垂直标签页、分屏浏览与清爽工作区。"
@@ -301,6 +318,7 @@
   repo: obsproject/obs-studio
   name: OBS Studio
   categories: [media-audio, design-creative]
+  alternativesTo: [Bandicam, Loom, Streamlabs]
   i18n:
     en: "Industry-standard free app for smooth screen recording, tutorials, and live streaming."
     zh: "免费开源的专业录屏与直播软件，无水印、不限时长，适合录制教程、会议和游戏画面。"
@@ -318,6 +336,7 @@
   repo: mifi/lossless-cut
   name: LosslessCut
   categories: [media-audio, design-creative]
+  alternativesTo: [QuickTime, 剪映]
   i18n:
     en: "Cut, trim, and merge video or audio clips in seconds without losing original quality."
     zh: "秒级无损裁剪与拼接视频/音频的小神器，不用重新转码，画质零损失。"
@@ -337,6 +356,7 @@
   repo: mltframework/shotcut
   name: Shotcut
   categories: [design-creative, media-audio]
+  alternativesTo: [Premiere Pro, 剪映, iMovie]
   i18n:
     en: "Free multi-track video editor supporting 4K, filters, and broad formats with no watermarks."
     zh: "免费无水印的开源跨平台视频剪辑软件，支持多轨道编辑、滤镜调色与常见视频格式。"
@@ -350,6 +370,7 @@
   repo: jeffvli/feishin
   name: Feishin
   categories: [media-audio]
+  alternativesTo: [Spotify, Apple Music]
   i18n:
     en: "Modern desktop music player built for personal Navidrome, Subsonic, and Jellyfin libraries."
     zh: "颜值出众的开源桌面音乐播放器，专为连接自建 Navidrome、Jellyfin 等私人曲库打造。"
@@ -366,6 +387,7 @@
   repo: darktable-org/darktable
   name: darktable
   categories: [design-creative]
+  alternativesTo: [Adobe Lightroom]
   i18n:
     en: "Professional photo editor and library manager for camera RAW images (free Lightroom alternative)."
     zh: "免费无订阅的专业照片后期调色与图库管理软件，相机 RAW 修图好帮手。"
@@ -379,6 +401,7 @@
   repo: FreeCAD/FreeCAD
   name: FreeCAD
   categories: [design-creative]
+  alternativesTo: [AutoCAD, SolidWorks, Fusion 360]
   i18n:
     en: "Free 3D modeling app for designing 3D-printable parts, home projects, and mechanical models."
     zh: "免费开源的 3D 建模软件，适合画 3D 打印零件、家居尺寸图和机械模型。"
@@ -394,6 +417,7 @@
   repo: jgraph/drawio-desktop
   name: draw.io Desktop
   categories: [design-creative, productivity]
+  alternativesTo: [Microsoft Visio, ProcessOn, Lucidchart]
   i18n:
     en: "Offline diagram editor for flowcharts, mind maps, architecture sketches, and floor plans."
     zh: "完全离线的流程图、思维导图与架构图绘制工具，打开即画，支持导出图片和矢量图。"
@@ -407,6 +431,7 @@
   repo: usebruno/bruno
   name: Bruno
   categories: [developer-tools]
+  alternativesTo: [Postman, Insomnia, Apifox]
   i18n:
     en: "Fast, offline API testing tool that stores requests as plain local files with no cloud login."
     zh: "轻量高速的本地接口调试工具，不用登录云账号，接口配置直接存为本地文件。"
@@ -420,6 +445,7 @@
   repo: Eugeny/tabby
   name: Tabby
   categories: [developer-tools]
+  alternativesTo: [Xshell, iTerm2, FinalShell, MobaXterm]
   i18n:
     en: "Modern, customizable terminal app with tabs, split panes, and built-in SSH connection manager."
     zh: "界面美观的跨平台终端工具，自带多标签、分屏和远程服务器连接管理。"
@@ -432,6 +458,7 @@
   repo: dbeaver/dbeaver
   name: DBeaver Community
   categories: [developer-tools]
+  alternativesTo: [Navicat, DataGrip]
   i18n:
     en: "Visual database tool to browse, query, and export MySQL, PostgreSQL, SQLite, and more."
     zh: "免费好用的可视化数据库管理工具，一个软件搞定 MySQL、PostgreSQL、SQLite 等常见数据库。"
@@ -445,6 +472,7 @@
   repo: VSCodium/vscodium
   name: VSCodium
   categories: [developer-tools]
+  alternativesTo: [VS Code]
   i18n:
     en: "Clean, community-built edition of VS Code without Microsoft tracking or data collection."
     zh: "纯净无追踪的开源版 VS Code 代码编辑器，保留熟悉体验且不收集使用数据。"
@@ -458,6 +486,7 @@
   repo: ollama/ollama
   name: Ollama
   categories: [local-ai, developer-tools]
+  alternativesTo: [LM Studio, ChatGPT]
   i18n:
     en: "Run popular open-source AI models right on your own computer with one-click setup and full privacy."
     zh: "一键在自己电脑本地运行主流开源 AI 大模型，数据留在本地，断网也能用。"
@@ -474,6 +503,7 @@
   name: AnythingLLM
   iconUrl: https://raw.githubusercontent.com/Mintplex-Labs/anything-llm/master/frontend/src/media/logo/anything-llm-icon.png
   categories: [local-ai, notes-knowledge]
+  alternativesTo: [NotebookLM, ChatPDF]
   i18n:
     en: "Private desktop AI assistant that chats with your local PDFs, notes, and documents."
     zh: "把本地 PDF、笔记和文档变成私人 AI 问答助手，可配合本地模型离线使用。"
@@ -485,6 +515,7 @@
   repo: thewh1teagle/vibe
   name: Vibe
   categories: [local-ai, media-audio]
+  alternativesTo: [Whisper, 讯飞听见]
   i18n:
     en: "Offline speech-to-text app that turns audio and video recordings into accurate transcripts."
     zh: "完全离线运行的本地 AI 语音转文字软件，把会议录音或视频快速整理成带时间戳的文稿。"
@@ -515,6 +546,7 @@
   repo: peazip/PeaZip
   name: PeaZip
   categories: [utilities]
+  alternativesTo: [WinRAR, 7-Zip, Bandizip]
   i18n:
     en: "Free ad-free file archiver that opens and creates ZIP, RAR, 7Z, and 200+ compressed formats."
     zh: "免费无广告的开源解压缩工具，支持 ZIP、RAR、7Z 等两百多种格式，还能给压缩包加密。"
@@ -545,6 +577,7 @@
   repo: researchxxl/syncthing-android
   name: Syncthing-Fork
   categories: [sync-backup, file-transfer]
+  alternativesTo: [Resilio Sync, Dropbox, 坚果云]
   i18n:
     en: "Active Android companion for Syncthing to sync photos and folders directly with your computers."
     zh: "活跃维护的安卓版 Syncthing 同步工具，让手机照片和文档直接与电脑双向同步。"
@@ -559,6 +592,7 @@
   repo: Kunzisoft/KeePassDX
   name: KeePassDX
   categories: [security-privacy]
+  alternativesTo: [1Password, Bitwarden, LastPass]
   i18n:
     en: "Offline Android password manager with fingerprint unlock and autofill, compatible with KeePassXC."
     zh: "安卓端开源离线密码管理器，支持指纹解锁与自动填充，与电脑端 KeePassXC 密码库完全互通。"
@@ -569,6 +603,7 @@
   repo: beemdevelopment/Aegis
   name: Aegis Authenticator
   categories: [security-privacy]
+  alternativesTo: [Google Authenticator, Authy]
   i18n:
     en: "Encrypted, ad-free two-factor authentication (2FA) app for Android with easy local backups."
     zh: "免费开源的安卓两步验证（2FA）动态口令工具，支持本地加密备份与换机一键迁移。"
@@ -583,6 +618,7 @@
   repo: koreader/koreader
   name: KOReader
   categories: [reading-docs]
+  alternativesTo: [Kindle, 多看阅读]
   i18n:
     en: "Fast, distraction-free reader for PDF, EPUB, and comics with smart PDF reflow on Android and Linux."
     zh: "专为深度阅读打造的开源阅读器，PDF 重排切边能力极强，非常适合安卓手机、平板和墨水屏。"
@@ -594,6 +630,7 @@
   repo: OxygenCobalt/Auxio
   name: Auxio
   categories: [media-audio]
+  alternativesTo: [Poweramp, 椒盐音乐]
   i18n:
     en: "Fast, ad-free Android music player built purely for your offline local audio collection."
     zh: "干净无广告的安卓本地音乐播放器，专注流畅播放手机里的高音质本地曲库。"
@@ -632,6 +669,7 @@
   repo: iina/iina
   name: IINA
   categories: [media-audio]
+  alternativesTo: [PotPlayer, VLC, QuickTime]
   i18n:
     en: "Modern, native macOS video player that plays virtually any video format smoothly with subtitle support."
     zh: "专为 macOS 打造的现代开源视频播放器，界面原生美观，几乎通吃所有常见视频和字幕格式。"
@@ -642,6 +680,7 @@
   repo: exelban/stats
   name: Stats
   categories: [utilities]
+  alternativesTo: [iStat Menus]
   i18n:
     en: "Lightweight macOS menu bar monitor for CPU, memory, battery, fan speed, and network activity."
     zh: "轻量干净的 macOS 顶部菜单栏状态监控工具，一眼查看 CPU、内存、电池温度与实时网速。"
@@ -652,6 +691,7 @@
   repo: Genymobile/scrcpy
   name: scrcpy
   categories: [utilities, productivity]
+  alternativesTo: [Vysor, AirDroid, 虫洞]
   i18n:
     en: "Mirror and control your Android phone screen from your computer using mouse and keyboard over USB or Wi-Fi."
     zh: "把安卓手机画面高清投屏到电脑，直接用键盘鼠标操作手机，免费免 Root 且手机端无需装任何 App。"
@@ -673,6 +713,7 @@
   repo: immich-app/immich
   name: Immich
   categories: [sync-backup, media-audio]
+  alternativesTo: [Google Photos, iCloud Photos]
   i18n:
     en: "Android mobile app for backing up and browsing photos and videos on your own self-hosted Immich server."
     zh: "自建私人相册 Immich 的官方安卓手机客户端，自动备份相册照片和视频到你自己的服务器。"
@@ -687,6 +728,7 @@
   repo: SunshineStream/Sunshine
   name: Sunshine
   categories: [media-audio, utilities]
+  alternativesTo: [Parsec, GeForce Experience, 向日葵]
   i18n:
     en: "Turn your PC into a personal game and desktop streaming host for Moonlight on phones, tablets, and TVs."
     zh: "把你的电脑变成私人串流主机，配合手机、平板或电视上的 Moonlight，低延迟畅玩电脑游戏和远程看桌面。"
@@ -709,6 +751,7 @@
   repo: deskflow/deskflow
   name: Deskflow
   categories: [productivity, utilities]
+  alternativesTo: [Synergy, ShareMouse, 微软无界鼠标]
   i18n:
     en: "Share one keyboard, mouse, and clipboard seamlessly across multiple Windows, Mac, and Linux computers."
     zh: "一套键盘和鼠标跨电脑无缝操控，鼠标移到屏幕边缘就能切到另一台电脑，还支持共享剪贴板。"
@@ -737,6 +780,7 @@
   repo: c0re100/qBittorrent-Enhanced-Edition
   name: qBittorrent Enhanced
   categories: [file-transfer, utilities]
+  alternativesTo: [uTorrent, BitComet, 迅雷]
   licenseOverride: "GPL-3.0-or-later"
   i18n:
     en: "Open-source BitTorrent download client based on qBittorrent with automatic anti-leech peer filtering."
@@ -814,6 +858,7 @@
   repo: webrecorder/archiveweb.page
   name: ArchiveWeb.page
   categories: [reading-docs, productivity]
+  alternativesTo: [SingleFile, Wayback Machine]
   i18n:
     en: "Save complete, interactive snapshots of web pages offline so you can read and replay them anytime."
     zh: "把重要网页连同排版、图片和交互效果完整保存到本地，随时离线回看，不怕原网页失效。"
@@ -852,6 +897,7 @@
   repo: NeoApplications/Neo-Backup
   name: Neo Backup
   categories: [sync-backup, utilities]
+  alternativesTo: [Titanium Backup, 钛备份]
   i18n:
     en: "Open-source Android backup manager for rooted devices to back up and restore apps along with their data."
     zh: "专为已 Root 安卓手机打造的开源全量备份工具，可把应用本体连同本地数据一起完整备份与恢复。"
@@ -866,6 +912,7 @@
   repo: XayahSuSuSu/Android-DataBackup
   name: DataBackup
   categories: [sync-backup, utilities]
+  alternativesTo: [Titanium Backup, 钛备份]
   i18n:
     en: "Modern open-source backup tool for rooted Android devices supporting scheduled backups and cloud storage."
     zh: "界面现代的开源安卓数据备份工具（需 Root），支持应用与数据备份、定时任务及网盘同步。"

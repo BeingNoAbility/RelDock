@@ -267,4 +267,56 @@ describe('emit-artifacts (JSON, SVG badges, Atom XML, snapshot & lock state)', (
     expect(thirdParsed.updated_at).toBe('2026-04-03T12:00:00Z');
     expect(thirdParsed.repos.localsend?.last_tag).toBe('v1.18.0');
   });
+
+  it('emits alternativesTo and collections into catalog.min.json and snapshot.json without altering latest-versions.json', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'reldock-emit-evo-'));
+    tempDirs.push(rootDir);
+
+    const entityWithAlts: AppEntity = {
+      ...ENTITY,
+      alternativesTo: ['AirDrop', '隔空投送', 'SHAREit'],
+    };
+    const collections = [
+      {
+        id: 'new-pc-essentials',
+        name: { zh: '新机基础包', en: 'New PC Essentials' },
+        description: { zh: '新电脑必备开源软件。', en: 'Essentials for a new PC.' },
+        apps: ['localsend'],
+      },
+    ];
+
+    const { emit, snapshot } = emitAllArtifacts({
+      rootDir,
+      generatedAt: NOW,
+      categories: CATEGORIES,
+      collections,
+      entities: [entityWithAlts],
+      locks: { localsend: LOCK },
+      stats: {
+        total: 1, frozen: 0, tierA: 1, tierB: 0, tierC: 0,
+        crossRegistryVerified: 1, crossRegistryPending: 0, crossRegistryUnavailable: 0, crossRegistryMismatch: 0,
+        iconsFetched: 1, iconsFallback: 0, unusedOverrideCount: 0,
+      },
+    });
+
+    const catalog = CatalogMinSchema.parse(
+      JSON.parse(readFileSync(join(emit.apiDir, 'catalog.min.json'), 'utf8')),
+    );
+    expect(catalog.apps[0]?.alternativesTo).toEqual(['AirDrop', '隔空投送', 'SHAREit']);
+    expect(catalog.collections).toEqual(collections);
+
+    const appJson = AppEntitySchema.parse(
+      JSON.parse(readFileSync(join(emit.apiDir, 'apps', 'localsend.json'), 'utf8')),
+    );
+    expect(appJson.alternativesTo).toEqual(['AirDrop', '隔空投送', 'SHAREit']);
+    expect(snapshot.collections).toEqual(collections);
+
+    const latestRaw = JSON.parse(readFileSync(join(emit.apiDir, 'latest-versions.json'), 'utf8')) as Record<string, unknown>;
+    expect(Object.keys(latestRaw)).toEqual(['localsend']);
+    expect(Object.keys(latestRaw.localsend as Record<string, unknown>).sort()).toEqual([
+      'publishedAt',
+      'tag',
+      'url',
+    ]);
+  });
 });

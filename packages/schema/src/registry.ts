@@ -90,6 +90,17 @@ export const IconUrlSchema = z
     'iconUrl must use HTTPS on an allowlisted host (GitHub, Flathub, or F-Droid)',
   );
 
+export const AlternativeNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(40)
+  .refine(
+    (v) => !/[<>"'`]/.test(v),
+    'alternativesTo entries must be plain text without angle brackets or quotes',
+  );
+export type AlternativeName = z.infer<typeof AlternativeNameSchema>;
+
 export const AppRegistryEntrySchema = z
   .object({
     id: AppIdSchema,
@@ -97,6 +108,7 @@ export const AppRegistryEntrySchema = z
     name: z.string().trim().min(1).max(100),
     categories: z.array(AppIdSchema).min(1).max(6),
     i18n: LocalizedTextSchema,
+    alternativesTo: z.array(AlternativeNameSchema).max(5).optional(),
     homepage: z.string().url().optional(),
     iconUrl: IconUrlSchema.optional(),
     license: z.string().trim().min(1).max(64).optional(),
@@ -165,6 +177,25 @@ export const CategoriesSchema = z
     );
   });
 export type Categories = z.infer<typeof CategoriesSchema>;
+
+export const CollectionEntrySchema = z
+  .object({
+    id: AppIdSchema,
+    name: LocalizedTextSchema,
+    description: LocalizedTextSchema,
+    apps: z.array(AppIdSchema).min(1).max(20),
+  })
+  .strict();
+export type CollectionEntry = z.infer<typeof CollectionEntrySchema>;
+
+export const CollectionsSchema = z.array(CollectionEntrySchema).superRefine((items, ctx) => {
+  assertUniqueStrings(
+    items.map((item) => item.id),
+    ctx,
+    'id',
+  );
+});
+export type Collections = z.infer<typeof CollectionsSchema>;
 
 export const DenylistSchema = z
   .object({

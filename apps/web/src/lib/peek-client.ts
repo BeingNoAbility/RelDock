@@ -108,6 +108,7 @@ export interface PeekViewModel {
   releaseUrl: string | null;
   publishedDate: string;
   releaseSummary: string | null;
+  alternativesTo: string[];
 }
 
 function resolveTrustDisplay(
@@ -129,7 +130,7 @@ function resolveTrustDisplay(
 
 type PeekMetaFields = Pick<
   PeekViewModel,
-  'repoUrl' | 'homepageUrl' | 'releaseUrl' | 'publishedDate' | 'releaseSummary'
+  'repoUrl' | 'homepageUrl' | 'releaseUrl' | 'publishedDate' | 'releaseSummary' | 'alternativesTo'
 >;
 
 function resolvePeekMeta(app: AppEntity): PeekMetaFields {
@@ -140,6 +141,7 @@ function resolvePeekMeta(app: AppEntity): PeekMetaFields {
     releaseUrl: toSafeHttpsUrl(app.release.htmlUrl),
     publishedDate: extractIsoDate(app.release.publishedAt),
     releaseSummary: app.release.summary?.trim() || null,
+    alternativesTo: (app.alternativesTo ?? []).map((item) => item.trim()).filter(Boolean),
   };
 }
 

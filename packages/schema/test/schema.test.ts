@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AlternativeNameSchema,
   AppEntitySchema,
   AppRegistryEntrySchema,
   AppRegistryListSchema,
   CatalogMinSchema,
   CategoriesSchema,
+  CollectionEntrySchema,
+  CollectionsSchema,
   DenylistSchema,
   LatestVersionsSchema,
   ReleaseAssetMatchSchema,
@@ -281,5 +284,103 @@ describe('packages/schema contracts', () => {
         customUrl: 'https://evil.example/payload.ps1',
       }).success,
     ).toBe(false);
+  });
+
+  it('validates AlternativeNameSchema and alternativesTo bounds and XSS/quote rejection', () => {
+    expect(AlternativeNameSchema.parse('  Postman  ')).toBe('Postman');
+    expect(AlternativeNameSchema.parse('向日葵')).toBe('向日葵');
+
+    const badNames = [
+      '',
+      '   ',
+      'a'.repeat(41),
+      '<script>alert(1)</script>',
+      'AirDrop>',
+      'Postman"foo',
+      "Postman'foo",
+      'Postman`foo',
+    ];
+    for (const bad of badNames) {
+      expect(AlternativeNameSchema.safeParse(bad).success).toBe(false);
+    }
+
+    const baseEntry = {
+      id: 'bruno',
+      repo: 'usebruno/bruno',
+      name: 'Bruno',
+      categories: ['developer-tools'],
+      i18n: { en: 'Offline API client.', zh: '本地接口调试工具。' },
+    };
+    expect(
+      AppRegistryEntrySchema.parse({
+        ...baseEntry,
+        alternativesTo: ['Postman', 'Insomnia', 'Apifox', 'Hoppscotch', 'Paw'],
+      }).alternativesTo,
+    ).toHaveLength(5);
+
+    expect(
+      AppRegistryEntrySchema.safeParse({
+        ...baseEntry,
+        alternativesTo: ['One', 'Two', 'Three', 'Four', 'Five', 'Six'],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      AppRegistryEntrySchema.safeParse({
+        ...baseEntry,
+        alternativesTo: ['Postman', '<b>bad</b>'],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('validates CollectionsSchema (empty allowed, unique ids, strict fields, app count bounds)', () => {
+    expect(CollectionsSchema.parse([])).toEqual([]);
+
+    const pack = {
+      id: 'new-pc-essentials',
+      name: { zh: '新机基础包', en: 'New PC Essentials' },
+      description: { zh: '新电脑一步配齐常用开源工具。', en: 'Everyday open-source setup.' },
+      apps: ['localsend', 'peazip'],
+    };
+    expect(CollectionEntrySchema.parse(pack).apps).toEqual(['localsend', 'peazip']);
+    expect(CollectionsSchema.parse([pack])).toHaveLength(1);
+
+    // Duplicate collection id rejected
+    expect(CollectionsSchema.safeParse([pack, pack]).success).toBe(false);
+    // Strict mode rejects unknown keys
+    expect(CollectionEntrySchema.safeParse({ ...pack, extra: true }).success).toBe(false);
+    // Empty apps array or > 20 apps rejected
+    expect(CollectionEntrySchema.safeParse({ ...pack, apps: [] }).success).toBe(false);
+    expect(
+      CollectionEntrySchema.safeParse({
+        ...pack,
+        apps: Array.from({ length: 21 }, (_, i) => `app-${i}`),
+      }).success,
+    ).toBe(false);
+
+    // CatalogMinSchema accepts optional collections & alternativesTo
+    const catalog = CatalogMinSchema.parse({
+      schemaVersion: 1,
+      generatedAt: SAMPLE_TIME,
+      categories: [{ id: 'utilities', en: 'Utilities', zh: '实用工具' }],
+      collections: [pack],
+      apps: [
+        {
+          id: 'localsend',
+          name: 'LocalSend',
+          repo: 'localsend/localsend',
+          categories: ['utilities'],
+          i18n: { en: 'LAN transfer', zh: '局域网互传' },
+          alternativesTo: ['AirDrop', '隔空投送'],
+          platforms: ['macos'],
+          latestTag: 'v1.17.0',
+          publishedAt: SAMPLE_TIME,
+          trustTier: 'A',
+          frozen: false,
+        },
+      ],
+    });
+    expect(catalog.collections).toHaveLength(1);
+    expect(catalog.apps[0]?.alternativesTo).toEqual(['AirDrop', '隔空投送']);
   });
 });

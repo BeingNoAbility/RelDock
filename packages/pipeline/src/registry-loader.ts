@@ -5,11 +5,13 @@ import {
   AppEntitySchema,
   AppRegistryListSchema,
   CategoriesSchema,
+  CollectionsSchema,
   DenylistSchema,
   RepoLockStateSchema,
   type AppEntity,
   type AppRegistryEntry,
   type CategoryEntry,
+  type CollectionEntry,
   type Denylist,
   type RepoLockState,
 } from '@reldock/schema';
@@ -18,6 +20,8 @@ export interface LoadedRegistry {
   apps: AppRegistryEntry[];
   categories: CategoryEntry[];
   denylist: Denylist;
+  collections: CollectionEntry[];
+  warnings: string[];
 }
 
 function readYamlFile(filePath: string): unknown {
@@ -25,6 +29,46 @@ function readYamlFile(filePath: string): unknown {
     throw new Error(`Required registry file not found: ${filePath}`);
   }
   return YAML.parse(readFileSync(filePath, 'utf8'));
+}
+
+export function loadOptionalCollections(
+  registryDir: string,
+  validAppIds: ReadonlySet<string>,
+): { collections: CollectionEntry[]; warnings: string[] } {
+  const filePath = join(registryDir, 'collections.yaml');
+  if (!existsSync(filePath)) {
+    return { collections: [], warnings: [] };
+  }
+  const raw = YAML.parse(readFileSync(filePath, 'utf8'));
+  if (raw === null || raw === undefined) {
+    return { collections: [], warnings: [] };
+  }
+  const parsed = CollectionsSchema.parse(raw);
+  const collections: CollectionEntry[] = [];
+  const warnings: string[] = [];
+
+  for (const col of parsed) {
+    const validApps: string[] = [];
+    const seen = new Set<string>();
+    const missing: string[] = [];
+    for (const appId of col.apps) {
+      if (seen.has(appId)) continue;
+      seen.add(appId);
+      if (validAppIds.has(appId)) validApps.push(appId);
+      else missing.push(appId);
+    }
+    if (missing.length > 0) {
+      warnings.push(
+        `collections.yaml: "${col.id}" skipped missing app id(s): ${missing.join(', ')}`,
+      );
+    }
+    if (validApps.length === 0) {
+      warnings.push(`collections.yaml: "${col.id}" omitted because no referenced apps exist`);
+      continue;
+    }
+    collections.push({ ...col, apps: validApps });
+  }
+  return { collections, warnings };
 }
 
 export function loadRegistry(rootDir: string): LoadedRegistry {
@@ -41,7 +85,9 @@ export function loadRegistry(rootDir: string): LoadedRegistry {
       }
     }
   }
-  return { apps, categories, denylist };
+  const appIds = new Set(apps.map((a) => a.id));
+  const { collections, warnings } = loadOptionalCollections(registryDir, appIds);
+  return { apps, categories, denylist, collections, warnings };
 }
 
 export function loadRepoLocks(rootDir: string): RepoLockState | null {

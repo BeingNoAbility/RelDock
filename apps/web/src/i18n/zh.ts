@@ -99,6 +99,7 @@ export const zhMessages: Messages = {
     compatTag: '兼容版',
     releasedPrefix: '发布于',
     licensePrefix: '开源协议',
+    similarToPrefix: '类似：',
     recommendedTag: '推荐',
     techTableHeading: '安全核对与发布信息',
     fieldSha256: '当前安装包 SHA-256',
@@ -153,6 +154,27 @@ export const zhMessages: Messages = {
     quickAddClearLabel: '清空搜索',
     quickAddResultsLabel: '可添加的软件',
     quickAddHint: '↑↓ 切换 · Enter 添加 · Esc 清空',
+    collectionsHeading: '场景装机包 · 选一组快速起步',
+    collectionsCollapsedTitle: '场景装机包 · 一键批量导入',
+    collectionsSubheading: '按常见使用场景配好的精选开源组合，一键批量加入「我的软件」，不会覆盖已有版本记录。',
+    collectionsCountBadge: (count) => `${count} 款软件`,
+    collectionsImportBtn: '导入这组软件',
+    collectionsAlreadySavedBtn: '已全部收藏',
+    collectionsImportResult: (added, alreadySaved, skippedFrozen) => {
+      if (added > 0) {
+        const notes: string[] = [];
+        if (alreadySaved > 0) notes.push(`跳过 ${alreadySaved} 款已收藏`);
+        if (skippedFrozen > 0) notes.push(`跳过 ${skippedFrozen} 款暂停下载的异常软件`);
+        return notes.length > 0 ? `已导入 ${added} 款（${notes.join('，')}）` : `已导入 ${added} 款软件`;
+      }
+      if (skippedFrozen > 0 && alreadySaved === 0) {
+        return `未导入（已跳过 ${skippedFrozen} 款暂停下载的异常软件）`;
+      }
+      if (skippedFrozen > 0) {
+        return `其余已全部在你的软件中（已跳过 ${skippedFrozen} 款暂停下载的异常软件）`;
+      }
+      return '已全部在你的软件中';
+    },
     markUpdatedBtn: '标记已更新',
     removeBtn: '移除',
     upToDateTag: '已是最新',

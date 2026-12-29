@@ -56,6 +56,48 @@ function PeekSourceLinks({
   );
 }
 
+function PeekReleaseSummary({
+  blocks,
+  releaseUrl,
+  locale,
+}: {
+  blocks: ReturnType<typeof parseSafeMarkdown>;
+  releaseUrl: string | null;
+  locale: Locale;
+}) {
+  const t = getMessages(locale).peek;
+  if (blocks.length === 0) {
+    return null;
+  }
+  return (
+    <details class="rd-disclosure overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)]">
+      <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-[var(--color-ink)] transition-colors hover:bg-[#ECEFF3]">
+        <span>{t.releaseSummaryToggle}</span>
+        <span class="rd-chevron text-xs text-[var(--color-muted)]" aria-hidden="true">
+          ▸
+        </span>
+      </summary>
+      <div class="space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
+        <div class="max-h-72 overflow-y-auto pr-1">
+          <SafeMarkdown blocks={blocks} />
+        </div>
+        {releaseUrl && (
+          <div class="border-t border-[var(--color-border)] pt-2">
+            <a
+              href={releaseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand)] hover:underline"
+            >
+              {t.fullChangelogLink} ↗
+            </a>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function AppPeekMeta({
   app,
   model,
@@ -86,33 +128,14 @@ export function AppPeekMeta({
         )}
       </div>
 
-      {summaryBlocks.length > 0 && (
-        <details class="rd-disclosure overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)]">
-          <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-[var(--color-ink)] transition-colors hover:bg-[#ECEFF3]">
-            <span>{t.peek.releaseSummaryToggle}</span>
-            <span class="rd-chevron text-xs text-[var(--color-muted)]" aria-hidden="true">
-              ▸
-            </span>
-          </summary>
-          <div class="space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3">
-            <div class="max-h-72 overflow-y-auto pr-1">
-              <SafeMarkdown blocks={summaryBlocks} />
-            </div>
-            {model.releaseUrl && (
-              <div class="border-t border-[var(--color-border)] pt-2">
-                <a
-                  href={model.releaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand)] hover:underline"
-                >
-                  {t.peek.fullChangelogLink} ↗
-                </a>
-              </div>
-            )}
-          </div>
-        </details>
+      {model.alternativesTo.length > 0 && (
+        <p class="m-0 text-xs text-[var(--color-muted)]">
+          {t.detail.similarToPrefix}
+          {model.alternativesTo.join(' · ')}
+        </p>
       )}
+
+      <PeekReleaseSummary blocks={summaryBlocks} releaseUrl={model.releaseUrl} locale={locale} />
     </section>
   );
 }

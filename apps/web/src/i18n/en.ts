@@ -102,6 +102,7 @@ export const enMessages: Messages = {
     compatTag: 'Compatible',
     releasedPrefix: 'Released',
     licensePrefix: 'License',
+    similarToPrefix: 'Similar to: ',
     recommendedTag: 'Recommended',
     techTableHeading: 'Verification & release details',
     fieldSha256: 'Selected installer SHA-256',
@@ -162,6 +163,30 @@ export const enMessages: Messages = {
     quickAddClearLabel: 'Clear search',
     quickAddResultsLabel: 'Matching apps to add',
     quickAddHint: '↑↓ move · Enter add · Esc clear',
+    collectionsHeading: 'Starter Packs · Quick setup by scenario',
+    collectionsCollapsedTitle: 'Starter Packs · One-click batch import',
+    collectionsSubheading:
+      'Curated open-source bundles for common setups. Import in one click without overwriting your saved versions.',
+    collectionsCountBadge: (count) => (count === 1 ? '1 app' : `${count} apps`),
+    collectionsImportBtn: 'Import this pack',
+    collectionsAlreadySavedBtn: 'All saved',
+    collectionsImportResult: (added, alreadySaved, skippedFrozen) => {
+      if (added > 0) {
+        const notes: string[] = [];
+        if (alreadySaved > 0) notes.push(`${alreadySaved} already saved`);
+        if (skippedFrozen > 0) notes.push(`skipped ${skippedFrozen} paused`);
+        return notes.length > 0
+          ? `Imported ${added} (${notes.join(', ')})`
+          : `Imported ${added} ${added === 1 ? 'app' : 'apps'}`;
+      }
+      if (skippedFrozen > 0 && alreadySaved === 0) {
+        return `Nothing imported (skipped ${skippedFrozen} paused)`;
+      }
+      if (skippedFrozen > 0) {
+        return `Remaining apps are already saved (skipped ${skippedFrozen} paused)`;
+      }
+      return 'All apps in this pack are already saved';
+    },
     markUpdatedBtn: 'Mark updated',
     removeBtn: 'Remove',
     upToDateTag: 'Up to date',

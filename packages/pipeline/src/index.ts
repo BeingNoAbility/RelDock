@@ -92,6 +92,7 @@ export {
   type EmitArtifactsInput,
 } from './emit-artifacts.js';
 export {
+  loadOptionalCollections,
   loadPreviousSnapshotApps,
   loadRegistry,
   loadRepoLocks,

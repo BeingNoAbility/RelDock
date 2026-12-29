@@ -353,4 +353,35 @@ describe('AppPeekMeta rendering & XSS protection', () => {
     expect(root.findAll((el) => el.localName === 'img')).toHaveLength(0);
     expect(root.textContent).not.toContain('image');
   });
+
+  it('renders a subtle alternativesTo line in zh and en only when alternativesTo is non-empty', () => {
+    const root = setupMockDocument();
+    mountedRoot = root;
+    const withAlts: AppEntity = {
+      ...SAMPLE_ENTITY,
+      alternativesTo: ['Google Authenticator', 'Authy'],
+    };
+
+    const zhModel = resolvePeekModel(withAlts, 'android-arm64', 'zh', '/RelDock/');
+    expect(zhModel.alternativesTo).toEqual(['Google Authenticator', 'Authy']);
+    act(() => {
+      render(h(AppPeekMeta, { app: withAlts, model: zhModel, locale: 'zh' }), root as unknown as Element);
+    });
+    expect(root.textContent).toContain('类似：Google Authenticator · Authy');
+
+    const enModel = resolvePeekModel(withAlts, 'android-arm64', 'en', '/');
+    act(() => {
+      render(h(AppPeekMeta, { app: withAlts, model: enModel, locale: 'en' }), root as unknown as Element);
+    });
+    expect(root.textContent).toContain('Similar to: Google Authenticator · Authy');
+
+    const withoutAltsModel = resolvePeekModel(SAMPLE_ENTITY, 'android-arm64', 'zh', '/');
+    act(() => {
+      render(
+        h(AppPeekMeta, { app: SAMPLE_ENTITY, model: withoutAltsModel, locale: 'zh' }),
+        root as unknown as Element,
+      );
+    });
+    expect(root.textContent).not.toContain('类似：');
+  });
 });

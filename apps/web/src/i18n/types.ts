@@ -81,6 +81,7 @@ export interface Messages {
     compatTag: string;
     releasedPrefix: string;
     licensePrefix: string;
+    similarToPrefix: string;
     recommendedTag: string;
     techTableHeading: string;
     fieldSha256: string;
@@ -134,6 +135,13 @@ export interface Messages {
     quickAddClearLabel: string;
     quickAddResultsLabel: string;
     quickAddHint: string;
+    collectionsHeading: string;
+    collectionsCollapsedTitle: string;
+    collectionsSubheading: string;
+    collectionsCountBadge: (count: number) => string;
+    collectionsImportBtn: string;
+    collectionsAlreadySavedBtn: string;
+    collectionsImportResult: (added: number, alreadySaved: number, skippedFrozen: number) => string;
     markUpdatedBtn: string;
     removeBtn: string;
     upToDateTag: string;

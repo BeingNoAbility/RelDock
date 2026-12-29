@@ -1,3 +1,4 @@
+import type { CollectionEntry } from '@reldock/schema';
 import { render } from 'preact';
 import type { Locale } from '../i18n';
 import type { StackCatalogApp } from '../lib/stack-catalog';
@@ -16,12 +17,14 @@ function mountStack(): void {
     const parsed = JSON.parse(raw) as {
       locale: Locale;
       catalog: StackCatalogApp[];
+      collections?: CollectionEntry[];
       catalogUrl: string;
     };
     render(
       <StackWorkbench
         locale={parsed.locale}
         catalog={parsed.catalog}
+        collections={parsed.collections ?? []}
         catalogUrl={parsed.catalogUrl}
       />,
       root,

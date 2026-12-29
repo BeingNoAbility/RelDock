@@ -9,6 +9,7 @@ import {
   type AppEntity,
   type CatalogMin,
   type CategoryEntry,
+  type CollectionEntry,
   type LatestVersions,
   type RepoLockEntry,
   type RepoLockState,
@@ -27,6 +28,7 @@ export interface EmitArtifactsInput {
   siteBaseUrl?: string;
   generatedAt: string;
   categories: readonly CategoryEntry[];
+  collections?: readonly CollectionEntry[];
   entities: readonly AppEntity[];
   locks: Readonly<Record<string, RepoLockEntry>>;
   stats: SnapshotStats;
@@ -36,17 +38,20 @@ export function buildCatalogMin(
   entities: readonly AppEntity[],
   categories: readonly CategoryEntry[],
   generatedAt: string,
+  collections?: readonly CollectionEntry[],
 ): CatalogMin {
   return CatalogMinSchema.parse({
     schemaVersion: 1,
     generatedAt,
     categories: [...categories],
+    ...(collections?.length ? { collections: [...collections] } : {}),
     apps: entities.map((e) => ({
       id: e.id,
       name: e.name,
       repo: e.repo,
       categories: e.categories,
       i18n: e.i18n,
+      ...(e.alternativesTo?.length ? { alternativesTo: e.alternativesTo } : {}),
       platforms: e.platforms,
       ...(e.iconPath ? { iconPath: e.iconPath } : {}),
       latestTag: e.release.tag,
@@ -59,10 +64,7 @@ export function buildCatalogMin(
 }
 
 export function buildLatestVersions(entities: readonly AppEntity[]): LatestVersions {
-  const map: Record<
-    string,
-    { tag: string; publishedAt: string; url: string; frozen?: boolean }
-  > = {};
+  const map: Record<string, { tag: string; publishedAt: string; url: string; frozen?: boolean }> = {};
   for (const entity of entities) {
     map[entity.id] = {
       tag: entity.release.tag,
@@ -103,11 +105,7 @@ function writePerAppArtifacts(
     writeFileSync(join(dirs.feedsDir, feedFile), renderAppAtomFeed(entity, siteBaseUrl), 'utf8');
   }
 
-  writeFileSync(
-    join(dirs.feedsDir, 'all.xml'),
-    renderAllAtomFeed(entities, siteBaseUrl, generatedAt),
-    'utf8',
-  );
+  writeFileSync(join(dirs.feedsDir, 'all.xml'), renderAllAtomFeed(entities, siteBaseUrl, generatedAt), 'utf8');
   pruneStaleFiles(dirs.appsDir, validAppFiles);
   pruneStaleFiles(dirs.badgesDir, validBadgeFiles);
   pruneStaleFiles(dirs.feedsDir, validFeedFiles);
@@ -143,26 +141,15 @@ export function writeRepoLocksIfChanged(
     const unchanged = prevEntry && areLockMapsSubstantivelyEqual({ [id]: prevEntry }, { [id]: nextEntry });
     mergedRepos[id] = unchanged ? { ...nextEntry, locked_at: prevEntry.locked_at } : nextEntry;
   }
-  const state = RepoLockStateSchema.parse({
-    schema_version: 1,
-    updated_at: generatedAt,
-    repos: mergedRepos,
-  });
+  const state = RepoLockStateSchema.parse({ schema_version: 1, updated_at: generatedAt, repos: mergedRepos });
   writeFileSync(locksPath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
   return { written: true, state };
 }
 
-export function emitAllArtifacts(input: EmitArtifactsInput): {
-  emit: EmitSummary;
-  snapshot: SnapshotFile;
-} {
+export function emitAllArtifacts(input: EmitArtifactsInput): { emit: EmitSummary; snapshot: SnapshotFile } {
   const siteBaseUrl = resolveSiteBaseUrl({ siteBaseUrl: input.siteBaseUrl });
   const apiDir = join(input.rootDir, 'apps', 'web', 'public', 'api', 'v1');
-  const dirs = {
-    appsDir: join(apiDir, 'apps'),
-    badgesDir: join(apiDir, 'badges'),
-    feedsDir: join(apiDir, 'feeds'),
-  };
+  const dirs = { appsDir: join(apiDir, 'apps'), badgesDir: join(apiDir, 'badges'), feedsDir: join(apiDir, 'feeds') };
   const iconsDir = join(input.rootDir, 'apps', 'web', 'public', 'icons');
   const dataDir = join(input.rootDir, 'data');
 
@@ -171,7 +158,7 @@ export function emitAllArtifacts(input: EmitArtifactsInput): {
   }
 
   const validated = input.entities.map((entity) => AppEntitySchema.parse(entity));
-  const catalogMin = buildCatalogMin(validated, input.categories, input.generatedAt);
+  const catalogMin = buildCatalogMin(validated, input.categories, input.generatedAt, input.collections);
   const latestJson = JSON.stringify(buildLatestVersions(validated));
 
   writeFileSync(join(apiDir, 'catalog.min.json'), JSON.stringify(catalogMin), 'utf8');
@@ -185,6 +172,7 @@ export function emitAllArtifacts(input: EmitArtifactsInput): {
     schemaVersion: 1,
     generatedAt: input.generatedAt,
     categories: [...input.categories],
+    ...(input.collections?.length ? { collections: [...input.collections] } : {}),
     apps: validated,
     stats: input.stats,
   };
