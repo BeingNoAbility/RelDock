@@ -96,3 +96,9 @@ pnpm verify:all
 - [`apps/web/`](./apps/web/) — Astro 5 中英双语静态站点（`/zh/` 与 `/en/`）及轻量 Preact 交互岛
 - [`scripts/`](./scripts/) — Stage 1 / Stage 2 验证脚本、合规拦截自测与文件行数门禁审计
 - [`.github/workflows/`](./.github/workflows/) — 无特权只读 PR 检查（`pr-check.yml`）与每日 GitHub Pages 自动部署（`sync-and-deploy.yml`）
+
+---
+
+## 开源协议
+
+RelDock 本项目的源代码与元数据清单采用 [MIT 许可证](./LICENSE) 开源。本站所索引的各款第三方开源软件均继续遵循其各自上游项目的开源协议。

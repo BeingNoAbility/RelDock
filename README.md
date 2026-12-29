@@ -96,3 +96,9 @@ pnpm verify:all
 - [`apps/web/`](./apps/web/) — Astro 5 static bilingual site (`/en/` and `/zh/`) with lightweight Preact islands
 - [`scripts/`](./scripts/) — Stage 1 and Stage 2 verification gates, compliance checks, and line-limit audits
 - [`.github/workflows/`](./.github/workflows/) — Isolated read-only PR check (`pr-check.yml`) and daily GitHub Pages deployment (`sync-and-deploy.yml`)
+
+---
+
+## License
+
+RelDock's source code and curated registry metadata are licensed under the [MIT License](./LICENSE). All third-party open-source applications indexed by RelDock remain subject to their respective upstream licenses.
