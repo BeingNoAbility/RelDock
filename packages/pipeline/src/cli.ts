@@ -19,8 +19,12 @@ async function main(): Promise<void> {
   console.log(
     `[reldock:sync] Cross-registry: verified=${stats.crossRegistryVerified}, pending=${stats.crossRegistryPending}, unavailable=${stats.crossRegistryUnavailable}, mismatch=${stats.crossRegistryMismatch}`,
   );
+  const origins = stats.iconOrigins;
+  const originSuffix = origins
+    ? ` (iconUrl=${origins['icon-url']}, flathub=${origins.flathub}, fdroid=${origins.fdroid}, org=${origins['org-avatar']}, monogram=${origins['fallback-monogram']})`
+    : '';
   console.log(
-    `[reldock:sync] Icons: fetched=${stats.iconsFetched}, fallback=${stats.iconsFallback} | latest-versions.json=${summary.emit.latestVersionsBytes}B (gzip ${summary.emit.latestVersionsGzipBytes}B)`,
+    `[reldock:sync] Icons: fetched=${stats.iconsFetched}, fallback=${stats.iconsFallback}${originSuffix} | latest-versions.json=${summary.emit.latestVersionsBytes}B (gzip ${summary.emit.latestVersionsGzipBytes}B)`,
   );
   if (summary.warnings.length > 0) {
     console.log(`[reldock:sync] Warnings (${summary.warnings.length}):`);

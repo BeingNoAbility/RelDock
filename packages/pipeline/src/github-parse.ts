@@ -31,7 +31,7 @@ export interface RawGitHubRepo {
   topics?: string[];
   homepage?: string | null;
   archived?: boolean;
-  owner: { id: number; avatar_url: string };
+  owner: { id: number; type?: string; avatar_url: string };
   license?: { spdx_id?: string | null } | null;
 }
 
@@ -73,6 +73,7 @@ export function mapRepoMetadata(raw: RawGitHubRepo): GitHubRepoMetadata {
   return {
     id: raw.id,
     ownerId: raw.owner.id,
+    ownerType: raw.owner.type ?? 'User',
     ownerAvatarUrl: raw.owner.avatar_url,
     fullName: raw.full_name,
     description: raw.description ?? '',

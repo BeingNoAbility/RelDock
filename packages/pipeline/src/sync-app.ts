@@ -24,7 +24,7 @@ import {
   fetchLatestRelease,
   type GitHubClientOptions,
 } from './github-client.js';
-import { syncAppIcon } from './icon-normalizer.js';
+import { syncResolvedAppIcon } from './icon-sources.js';
 import { evaluateSentinel } from './sentinel.js';
 import { computeTrustSignals } from './trust.js';
 import type {
@@ -52,7 +52,7 @@ export interface SyncSingleAppContext {
 
 async function resolveAuxiliarySignals(
   entry: AppRegistryEntry,
-  avatarUrl: string,
+  repoMeta: GitHubRepoMetadata,
   primaryDigest: string | null,
   ctx: SyncSingleAppContext,
 ): Promise<{ hasAttestation: boolean; flathubVerified: boolean; icon: IconResult }> {
@@ -65,7 +65,7 @@ async function resolveAuxiliarySignals(
     ctx.skipFlathubVerify || !flathubId
       ? Promise.resolve(false)
       : fetchFlathubVerification(flathubId, ctx.fetchImpl),
-    syncAppIcon(entry.id, entry.name, avatarUrl, iconsDir, {
+    syncResolvedAppIcon({ entry, repoMeta }, iconsDir, {
       fetchImpl: ctx.fetchImpl,
       skipFetch: ctx.skipIcons,
     }),
@@ -187,10 +187,13 @@ export async function syncSingleApp(
   const primaryDigest = findPrimaryDigest(matchResult.matched);
   const { hasAttestation, flathubVerified, icon } = await resolveAuxiliarySignals(
     entry,
-    repoMeta.ownerAvatarUrl,
+    repoMeta,
     primaryDigest,
     ctx,
   );
+  if (icon.warnings) {
+    warnings.push(...icon.warnings.map((warn) => `${entry.id}: ${warn}`));
+  }
 
   return finalizeAppSync({
     entry,

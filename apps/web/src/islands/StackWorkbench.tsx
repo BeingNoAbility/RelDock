@@ -1,7 +1,7 @@
 import { decodeShareStack, SHARE_HASH_PREFIX } from '@reldock/exporters';
 import type { LatestVersions } from '@reldock/schema';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { getMessages, type Locale } from '../i18n';
+import type { Locale } from '../i18n';
 import { fetchLatestVersions } from '../lib/client-runtime';
 import type { StackCatalogApp } from '../lib/stack-catalog';
 import {
@@ -12,6 +12,7 @@ import {
   STATE_CHANGE_EVENT,
   type InstalledAppsMap,
 } from '../lib/storage';
+import { QuickAddSearch } from './QuickAddSearch';
 import {
   SavedAppsList,
   SharedStackBanner,
@@ -80,44 +81,6 @@ function mergeSharedIds(
   return next;
 }
 
-function QuickAddBar({
-  locale,
-  unsavedApps,
-  onAdd,
-}: {
-  locale: Locale;
-  unsavedApps: readonly StackCatalogApp[];
-  onAdd: (id: string) => void;
-}) {
-  const t = getMessages(locale).stack;
-  const [selection, setSelection] = useState('');
-  const onSubmit = (e: Event) => {
-    e.preventDefault();
-    if (!selection) {
-      return;
-    }
-    onAdd(selection);
-    setSelection('');
-  };
-  return (
-    <form onSubmit={onSubmit} class="rd-card flex flex-col gap-2.5 p-4 sm:flex-row sm:items-center">
-      <label for="rd-quick-add" class="shrink-0 text-xs font-medium text-[var(--color-muted)]">{t.quickAddLabel}</label>
-      <select
-        id="rd-quick-add"
-        value={selection}
-        onChange={(e) => setSelection((e.target as HTMLSelectElement).value)}
-        class="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs text-[var(--color-ink)] focus:border-[var(--color-brand)] focus:outline-none"
-      >
-        <option value="">{t.quickAddPlaceholder}</option>
-        {unsavedApps.map((app) => (
-          <option key={app.id} value={app.id}>{app.name} ({app.latestTag})</option>
-        ))}
-      </select>
-      <button type="submit" disabled={!selection} class="rd-btn-primary text-xs disabled:opacity-50">{t.quickAddBtn}</button>
-    </form>
-  );
-}
-
 export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchProps) {
   const catalogById = useMemo(() => new Map(catalog.map((a) => [a.id, a])), [catalog]);
   const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
@@ -163,7 +126,7 @@ export function StackWorkbench({ locale, catalog, catalogUrl }: StackWorkbenchPr
         onDismiss={clearShared}
       />
       <UpdateStatusBanner locale={locale} totalSaved={rows.length} updateCount={rows.filter((r) => r.hasUpdate).length} loading={!latest && !fetchError} fetchError={fetchError} />
-      <QuickAddBar
+      <QuickAddSearch
         locale={locale}
         unsavedApps={catalog.filter((a) => !installed[a.id])}
         onAdd={(id) => {

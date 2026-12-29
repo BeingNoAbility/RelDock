@@ -74,6 +74,12 @@ export interface Messages {
     fdroidLink: string;
     izzyLink: string;
     allPackagesHeading: string;
+    allPlatformsHeading: string;
+    allPlatformsSubheading: string;
+    currentDeviceBadge: string;
+    compatTag: string;
+    releasedPrefix: string;
+    licensePrefix: string;
     recommendedTag: string;
     techTableHeading: string;
     fieldSha256: string;
@@ -121,6 +127,12 @@ export interface Messages {
     quickAddLabel: string;
     quickAddPlaceholder: string;
     quickAddBtn: string;
+    quickAddNoMatch: string;
+    quickAddAllSaved: string;
+    quickAddAdded: (name: string) => string;
+    quickAddClearLabel: string;
+    quickAddResultsLabel: string;
+    quickAddHint: string;
     markUpdatedBtn: string;
     removeBtn: string;
     upToDateTag: string;
@@ -147,6 +159,17 @@ export interface Messages {
     downloadFileBtn: string;
     includedSummary: (included: number, skipped: number) => string;
     noEligibleApps: string;
+  };
+  peek: {
+    closeLabel: string;
+    openFullPage: string;
+    loading: string;
+    loadError: string;
+    supportedSystemsLabel: string;
+    proSectionHeading: string;
+    trustLabel: string;
+    repoLabel: string;
+    unsupportedCta: string;
   };
   footer: {
     note: string;

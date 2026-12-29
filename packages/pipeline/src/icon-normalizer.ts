@@ -1,34 +1,32 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import type { FetchLike, IconResult } from './types.js';
+import { ALLOWED_ICON_HOSTS, isAllowedIconUrl } from '@reldock/schema';
+import type { FetchLike, IconOrigin, IconResult } from './types.js';
+
+export { ALLOWED_ICON_HOSTS, isAllowedIconUrl };
 
 export const ICON_SIZE_PX = 96;
-const MAX_ICON_BYTES = 5 * 1024 * 1024;
-const ICON_FETCH_TIMEOUT_MS = 10_000;
+export const MAX_ICON_BYTES = 2 * 1024 * 1024;
+export const ICON_FETCH_TIMEOUT_MS = 5_000;
 
-const ALLOWED_ICON_HOSTS = new Set([
-  'avatars.githubusercontent.com',
-  'raw.githubusercontent.com',
-  'github.com',
-  'objects.githubusercontent.com',
-]);
-
-const SQUIRCLE_PALETTE: ReadonlyArray<{ bg: string; fg: string; border: string }> = [
-  { bg: '#E8EEF5', fg: '#2F5D8A', border: '#D1DFEC' },
-  { bg: '#EAF2EE', fg: '#2D6A4F', border: '#D2E5DB' },
-  { bg: '#F2EFEA', fg: '#6B5B3E', border: '#E4DDD2' },
-  { bg: '#EEF0F4', fg: '#3F4C5E', border: '#DCE0E8' },
-  { bg: '#F3ECEE', fg: '#7A4452', border: '#E6D6DB' },
-  { bg: '#ECEFF6', fg: '#41527A', border: '#D8DFEE' },
-  { bg: '#EDF3F3', fg: '#2F6568', border: '#D4E4E4' },
-  { bg: '#F1EFF5', fg: '#584B76', border: '#DFDAEA' },
+export const SQUIRCLE_PALETTE: ReadonlyArray<{ bg: string; fg: string; border: string }> = [
+  { bg: '#EDF1F6', fg: '#2B4663', border: '#DCE4EE' },
+  { bg: '#EDF3F0', fg: '#294E3F', border: '#DAE6DF' },
+  { bg: '#F3F0EB', fg: '#524634', border: '#E5DFD5' },
+  { bg: '#EFF1F4', fg: '#384352', border: '#DFE3E9' },
+  { bg: '#ECF2F2', fg: '#284D50', border: '#D9E5E5' },
+  { bg: '#F1F0F3', fg: '#464156', border: '#E2E0E8' },
 ];
 
 export interface IconSyncOptions {
   fetchImpl?: FetchLike;
   skipFetch?: boolean;
+  timeoutMs?: number;
+  origin?: Exclude<IconOrigin, 'fallback-monogram'>;
 }
+
+export type IconFetchResult = { ok: true; buffer: Buffer } | { ok: false; reason: string };
 
 function hashString(input: string): number {
   let hash = 2166136261;
@@ -39,8 +37,12 @@ function hashString(input: string): number {
   return Math.abs(hash);
 }
 
-function extractInitials(name: string): string {
-  const words = name.trim().split(/[\s_-]+/).filter(Boolean);
+export function extractInitials(name: string): string {
+  const words = name
+    .trim()
+    .split(/[\s_-]+/)
+    .map((part) => part.replace(/[^A-Za-z0-9]/g, ''))
+    .filter(Boolean);
   if (words.length >= 2) {
     return `${words[0]?.[0] ?? ''}${words[1]?.[0] ?? ''}`.toUpperCase();
   }
@@ -62,15 +64,6 @@ export function buildFallbackSquircleSvg(id: string, name: string): string {
     `<text x="48" y="49" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans,Arial,sans-serif" font-size="${fontSize}" font-weight="700" fill="${palette.fg}">${initials}</text>`,
     '</svg>',
   ].join('');
-}
-
-export function isAllowedIconUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    return parsed.protocol === 'https:' && ALLOWED_ICON_HOSTS.has(parsed.hostname.toLowerCase());
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -95,18 +88,17 @@ export async function normalizeBufferToWebp(input: Buffer): Promise<Buffer> {
   if (input.length === 0 || input.length > MAX_ICON_BYTES || looksLikeUnsafeSvg(input)) {
     throw new Error('Rejected invalid or unsafe icon buffer');
   }
+  const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
   return sharp(input, { failOn: 'error', limitInputPixels: 16_777_216 })
-    .resize(ICON_SIZE_PX, ICON_SIZE_PX, { fit: 'cover', position: 'centre' })
+    .ensureAlpha()
+    .resize(ICON_SIZE_PX, ICON_SIZE_PX, { fit: 'contain', position: 'centre', background: transparent })
     .webp({ quality: 82 })
     .toBuffer();
 }
 
 export async function renderFallbackIconWebp(id: string, name: string): Promise<Buffer> {
   const svg = buildFallbackSquircleSvg(id, name);
-  return sharp(Buffer.from(svg, 'utf8'))
-    .resize(ICON_SIZE_PX, ICON_SIZE_PX)
-    .webp({ quality: 86 })
-    .toBuffer();
+  return sharp(Buffer.from(svg, 'utf8')).resize(ICON_SIZE_PX, ICON_SIZE_PX).webp({ quality: 86 }).toBuffer();
 }
 
 function withAvatarSizeHint(rawUrl: string): string {
@@ -122,24 +114,42 @@ function withAvatarSizeHint(rawUrl: string): string {
   }
 }
 
-async function tryFetchIconBuffer(
-  avatarUrl: string,
-  fetchImpl: FetchLike,
-): Promise<Buffer | null> {
-  if (!isAllowedIconUrl(avatarUrl)) return null;
+export function describeIconFetchError(err: unknown, timeoutMs: number): string {
+  if (err instanceof Error && err.name === 'AbortError') return `timeout after ${timeoutMs}ms`;
+  return err instanceof Error ? err.message : String(err);
+}
+
+async function readCheckedIconResponse(res: Response): Promise<IconFetchResult> {
+  if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` };
+  if (res.url && !isAllowedIconUrl(res.url)) return { ok: false, reason: 'redirected to disallowed host' };
+  const declaredLen = Number.parseInt(res.headers.get('content-length') ?? '', 10);
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_ICON_BYTES) {
+    return { ok: false, reason: `exceeds ${MAX_ICON_BYTES} byte limit` };
+  }
+  const rawBuf = Buffer.from(await res.arrayBuffer());
+  if (rawBuf.length === 0 || rawBuf.length > MAX_ICON_BYTES) {
+    return { ok: false, reason: `invalid payload size (${rawBuf.length} bytes)` };
+  }
+  return { ok: true, buffer: await normalizeBufferToWebp(rawBuf) };
+}
+
+export async function fetchAndNormalizeIcon(
+  rawUrl: string,
+  opts: { fetchImpl?: FetchLike; timeoutMs?: number } = {},
+): Promise<IconFetchResult> {
+  if (!isAllowedIconUrl(rawUrl)) return { ok: false, reason: 'disallowed icon URL host or protocol' };
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const timeoutMs = opts.timeoutMs ?? ICON_FETCH_TIMEOUT_MS;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ICON_FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchImpl(withAvatarSizeHint(avatarUrl), {
+    const res = await fetchImpl(withAvatarSizeHint(rawUrl), {
       headers: { 'User-Agent': 'RelDock-Pipeline/0.1' },
       signal: controller.signal,
     });
-    if (!res.ok) return null;
-    if (res.url && !isAllowedIconUrl(res.url)) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return buf.length > 0 && buf.length <= MAX_ICON_BYTES ? buf : null;
-  } catch {
-    return null;
+    return await readCheckedIconResponse(res);
+  } catch (err) {
+    return { ok: false, reason: describeIconFetchError(err, timeoutMs) };
   } finally {
     clearTimeout(timer);
   }
@@ -148,34 +158,22 @@ async function tryFetchIconBuffer(
 export async function syncAppIcon(
   id: string,
   name: string,
-  avatarUrl: string | null | undefined,
+  iconUrl: string | null | undefined,
   iconsDir: string,
   opts: IconSyncOptions = {},
 ): Promise<IconResult> {
   mkdirSync(iconsDir, { recursive: true });
   const filePath = join(iconsDir, `${id}.webp`);
-  let output: Buffer | null = null;
-  let source: 'fetched' | 'fallback' = 'fallback';
-
-  if (!opts.skipFetch && avatarUrl) {
-    const rawBuf = await tryFetchIconBuffer(avatarUrl, opts.fetchImpl ?? fetch);
-    if (rawBuf) {
-      try {
-        output = await normalizeBufferToWebp(rawBuf);
-        source = 'fetched';
-      } catch {
-        output = null;
-      }
+  if (!opts.skipFetch && iconUrl) {
+    const fetched = await fetchAndNormalizeIcon(iconUrl, opts);
+    if (fetched.ok) {
+      writeFileSync(filePath, fetched.buffer);
+      return { iconPath: `icons/${id}.webp`, filePath, source: 'fetched', origin: opts.origin ?? 'org-avatar', bytes: fetched.buffer.length };
     }
   }
-
-  if (!output) {
-    output = await renderFallbackIconWebp(id, name);
-    source = 'fallback';
-  }
-
-  writeFileSync(filePath, output);
-  return { iconPath: `icons/${id}.webp`, filePath, source, bytes: output.length };
+  const fallback = await renderFallbackIconWebp(id, name);
+  writeFileSync(filePath, fallback);
+  return { iconPath: `icons/${id}.webp`, filePath, source: 'fallback', origin: 'fallback-monogram', bytes: fallback.length };
 }
 
 export async function inspectWebpIcon(filePath: string): Promise<{
@@ -187,11 +185,5 @@ export async function inspectWebpIcon(filePath: string): Promise<{
 }> {
   const buf = readFileSync(filePath);
   const meta = await sharp(buf).metadata();
-  return {
-    format: meta.format ?? 'unknown',
-    width: meta.width ?? 0,
-    height: meta.height ?? 0,
-    bytes: buf.length,
-    base64: buf.toString('base64'),
-  };
+  return { format: meta.format ?? 'unknown', width: meta.width ?? 0, height: meta.height ?? 0, bytes: buf.length, base64: buf.toString('base64') };
 }

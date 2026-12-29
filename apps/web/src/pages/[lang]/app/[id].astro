@@ -2,6 +2,7 @@
 import CommandBar from '../../../components/CommandBar.astro';
 import DetailTable from '../../../components/DetailTable.astro';
 import DisclosureRow from '../../../components/DisclosureRow.astro';
+import PlatformDownloadList from '../../../components/PlatformDownloadList.astro';
 import StatusDot from '../../../components/StatusDot.astro';
 import { formatBytes, formatDate, getMessages, LOCALES, type Locale } from '../../../i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -47,11 +48,21 @@ const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload 
               <StatusDot tone={model.statusTone} label={model.statusLabel} proLabel={model.statusProLabel} />
             </div>
             <p class="m-0 text-sm text-[var(--color-muted)]">{app.i18n[locale]}</p>
-            <div class="rd-mono flex flex-wrap items-center gap-2.5 pt-1 text-xs text-[var(--color-muted)]">
+            <div class="rd-mono flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 text-xs text-[var(--color-muted)]">
               <span>{app.release.tag}</span>
               <span>·</span>
-              <span>{formatDate(app.release.publishedAt, locale)}</span>
-              <span data-pro-only>· {app.repo}</span>
+              <span>{t.detail.releasedPrefix} {formatDate(app.release.publishedAt, locale)}</span>
+              <span>·</span>
+              <span>{app.license.spdxId}</span>
+              <span>·</span>
+              <a
+                href={`https://github.com/${app.repo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-[var(--color-brand)] hover:underline"
+              >
+                {app.repo}
+              </a>
             </div>
           </div>
         </div>
@@ -120,6 +131,8 @@ const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload 
         </a>
       </div>
     </section>
+
+    <PlatformDownloadList app={app} locale={locale} />
 
     {model.commands.length > 0 && (
       <section data-pro-only class="rd-card space-y-3 p-5">

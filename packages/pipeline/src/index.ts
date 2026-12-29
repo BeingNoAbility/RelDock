@@ -49,16 +49,32 @@ export {
 } from './cross-registry-verify.js';
 export { computeTrustSignals, type TrustInputs } from './trust.js';
 export {
+  ALLOWED_ICON_HOSTS,
+  ICON_FETCH_TIMEOUT_MS,
   ICON_SIZE_PX,
+  MAX_ICON_BYTES,
+  SQUIRCLE_PALETTE,
   buildFallbackSquircleSvg,
+  extractInitials,
+  fetchAndNormalizeIcon,
   inspectWebpIcon,
   isAllowedIconUrl,
   looksLikeUnsafeSvg,
   normalizeBufferToWebp,
   renderFallbackIconWebp,
   syncAppIcon,
+  type IconFetchResult,
   type IconSyncOptions,
 } from './icon-normalizer.js';
+export {
+  FDROID_REPO_BASE,
+  FLATHUB_APPSTREAM_BASE,
+  buildFdroidIconUrl,
+  fetchFlathubIconUrl,
+  syncResolvedAppIcon,
+  type IconResolveInput,
+  type IconResolveOptions,
+} from './icon-sources.js';
 export {
   DEFAULT_RELDOCK_BASE,
   DEFAULT_RELDOCK_SITE,

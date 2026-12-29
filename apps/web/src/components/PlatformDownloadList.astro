@@ -1,0 +1,80 @@
+---
+import type { AppEntity } from '@reldock/schema';
+import { formatBytes, getMessages, type Locale } from '../i18n';
+import { buildPlatformDownloadRows } from '../lib/platform-downloads';
+
+interface Props {
+  app: AppEntity;
+  locale: Locale;
+}
+
+const { app, locale } = Astro.props;
+const t = getMessages(locale);
+const rows = buildPlatformDownloadRows(app, locale);
+---
+
+{rows.length > 0 && (
+  <section class="rd-card overflow-hidden">
+    <div class="border-b border-[var(--color-border)] px-5 py-4">
+      <h2 class="m-0 text-sm font-semibold text-[var(--color-ink)]">
+        {t.detail.allPlatformsHeading}
+      </h2>
+      <p class="mt-0.5 mb-0 text-xs text-[var(--color-muted)]">
+        {t.detail.allPlatformsSubheading}
+      </p>
+    </div>
+
+    <ul class="m-0 list-none divide-y divide-[var(--color-border)] p-0">
+      {rows.map((row) => (
+        <li class="flex flex-col gap-2.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium text-[var(--color-ink)]">{row.label}</span>
+              <span
+                data-for-target={row.matchTargets.join(' ')}
+                class="rounded-[6px] bg-[#EEF3F8] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-brand)]"
+              >
+                {t.detail.currentDeviceBadge}
+              </span>
+              {row.isCompatFallback && (
+                <span class="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-1.5 py-0.5 text-[11px] text-[var(--color-muted)]">
+                  {t.detail.compatTag}
+                </span>
+              )}
+              <span data-pro-only class="rd-mono text-[11px] text-[var(--color-muted)]">
+                {row.proTag}
+              </span>
+            </div>
+
+            <div class="rd-mono flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
+              <span class="rounded border border-[var(--color-border)] bg-[var(--color-canvas)] px-1.5 py-0.5 text-[11px] text-[var(--color-ink)]">
+                {row.formatLabel}
+              </span>
+              <span>{formatBytes(row.asset.size)}</span>
+              <span class="hidden truncate sm:inline" title={row.asset.name}>
+                · {row.asset.name}
+              </span>
+            </div>
+          </div>
+
+          <div class="shrink-0">
+            {app.trust.frozen ? (
+              <span class="inline-flex items-center rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-1.5 text-xs text-[var(--color-dot-red)]">
+                {t.home.pausedBtn}
+              </span>
+            ) : (
+              <a
+                href={row.asset.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rd-btn-secondary text-xs hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+              >
+                {t.home.downloadBtn}
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

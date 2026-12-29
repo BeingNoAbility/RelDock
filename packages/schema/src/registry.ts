@@ -57,6 +57,39 @@ export const AssetOverridesSchema = z
   .strict();
 export type AssetOverrides = z.infer<typeof AssetOverridesSchema>;
 
+export const ALLOWED_ICON_HOSTS: ReadonlySet<string> = new Set([
+  'avatars.githubusercontent.com',
+  'raw.githubusercontent.com',
+  'github.com',
+  'objects.githubusercontent.com',
+  'dl.flathub.org',
+  'flathub.org',
+  'f-droid.org',
+]);
+
+export function isAllowedIconUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      !parsed.username &&
+      !parsed.password &&
+      ALLOWED_ICON_HOSTS.has(parsed.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const IconUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine(
+    isAllowedIconUrl,
+    'iconUrl must use HTTPS on an allowlisted host (GitHub, Flathub, or F-Droid)',
+  );
+
 export const AppRegistryEntrySchema = z
   .object({
     id: AppIdSchema,
@@ -65,6 +98,7 @@ export const AppRegistryEntrySchema = z
     categories: z.array(AppIdSchema).min(1).max(6),
     i18n: LocalizedTextSchema,
     homepage: z.string().url().optional(),
+    iconUrl: IconUrlSchema.optional(),
     license: z.string().trim().min(1).max(64).optional(),
     licenseOverride: z.string().trim().min(1).max(64).optional(),
     ecosystems: EcosystemLinksSchema.optional(),

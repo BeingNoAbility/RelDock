@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AppRegistryEntry, Denylist, RepoLockEntry } from '@reldock/schema';
 import { DenylistBlockedError, syncSingleApp, type FetchLike } from '../src/index.js';
@@ -191,5 +192,131 @@ describe('syncSingleApp end-to-end orchestration', () => {
         },
       ),
     ).rejects.toThrow(DenylistBlockedError);
+  });
+
+  it('refuses User personal avatars and uses Flathub icons during live syncSingleApp', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'reldock-sync-icons-'));
+    tempDirs.push(dir);
+    const pngBuf = await sharp({
+      create: { width: 96, height: 96, channels: 4, background: { r: 34, g: 139, b: 230, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+
+    const userAvatarCalls: string[] = [];
+    const userFetch: FetchLike = async (input) => {
+      const url = String(input);
+      if (url.includes('avatars.githubusercontent.com')) userAvatarCalls.push(url);
+      if (url.endsWith('/repos/exelban/stats')) {
+        return makeJsonResponse({
+          id: 888,
+          full_name: 'exelban/stats',
+          description: 'macOS system monitor',
+          topics: [],
+          owner: {
+            id: 999,
+            type: 'User',
+            avatar_url: 'https://avatars.githubusercontent.com/u/999?v=4',
+          },
+          license: { spdx_id: 'MIT' },
+        });
+      }
+      if (url.endsWith('/releases/latest')) {
+        return makeJsonResponse({
+          id: 111,
+          tag_name: 'v2.11.0',
+          published_at: NOW,
+          html_url: 'https://github.com/exelban/stats/releases/tag/v2.11.0',
+          assets: [
+            {
+              id: 1,
+              name: 'Stats.dmg',
+              browser_download_url: 'https://github.com/exelban/stats/releases/download/v2.11.0/Stats.dmg',
+              size: 12_000_000,
+              digest: `sha256:${SHA}`,
+            },
+          ],
+        });
+      }
+      return new Response(null, { status: 404 });
+    };
+
+    const userResult = await syncSingleApp(
+      {
+        id: 'stats',
+        repo: 'exelban/stats',
+        name: 'Stats',
+        categories: ['utilities'],
+        i18n: { en: 'Menu bar monitor.', zh: '菜单栏监控。' },
+      },
+      {
+        rootDir: dir,
+        denylist: DENYLIST,
+        crossRegistryIndex: { homebrewCasks: new Map(), scoopManifests: new Map() },
+        githubOpts: { fetchImpl: userFetch },
+        fetchImpl: userFetch,
+        skipAttestations: true,
+        syncedAt: NOW,
+      },
+    );
+    expect(userResult.icon.source).toBe('fallback');
+    expect(userResult.icon.origin).toBe('fallback-monogram');
+    expect(userAvatarCalls).toEqual([]);
+
+    const flathubFetch: FetchLike = async (input) => {
+      const url = String(input);
+      if (url.endsWith('/repos/keepassxreboot/keepassxc')) {
+        return makeJsonResponse({
+          id: 555,
+          full_name: 'keepassxreboot/keepassxc',
+          description: 'Offline password manager',
+          topics: [],
+          owner: {
+            id: 777,
+            type: 'Organization',
+            avatar_url: 'https://avatars.githubusercontent.com/u/777?v=4',
+          },
+          license: { spdx_id: 'GPL-3.0-or-later' },
+        });
+      }
+      if (url.endsWith('/releases/latest')) {
+        return makeJsonResponse({
+          id: 222,
+          tag_name: '2.7.10',
+          published_at: NOW,
+          html_url: 'https://github.com/keepassxreboot/keepassxc/releases/tag/2.7.10',
+          assets: [
+            {
+              id: 1,
+              name: 'KeePassXC-2.7.10-Win64.msi',
+              browser_download_url:
+                'https://github.com/keepassxreboot/keepassxc/releases/download/2.7.10/KeePassXC-2.7.10-Win64.msi',
+              size: 28_000_000,
+              digest: `sha256:${SHA}`,
+            },
+          ],
+        });
+      }
+      if (url.includes('/api/v2/verification/')) return makeJsonResponse({ verified: true });
+      if (url.includes('/api/v2/appstream/')) {
+        return makeJsonResponse({ icon: 'https://dl.flathub.org/media/keepassxc/icon.png' });
+      }
+      if (url === 'https://dl.flathub.org/media/keepassxc/icon.png') {
+        return new Response(new Uint8Array(pngBuf), { status: 200 });
+      }
+      return new Response(null, { status: 404 });
+    };
+
+    const orgFlathubResult = await syncSingleApp(ENTRY, {
+      rootDir: dir,
+      denylist: DENYLIST,
+      crossRegistryIndex: { homebrewCasks: new Map(), scoopManifests: new Map() },
+      githubOpts: { fetchImpl: flathubFetch },
+      fetchImpl: flathubFetch,
+      skipAttestations: true,
+      syncedAt: NOW,
+    });
+    expect(orgFlathubResult.icon.source).toBe('fetched');
+    expect(orgFlathubResult.icon.origin).toBe('flathub');
   });
 });

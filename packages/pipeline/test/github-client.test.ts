@@ -93,4 +93,56 @@ describe('github-client (403 rate-limit vs 403 forbidden vs 404 distinction)', (
       }),
     ).toBe(false);
   });
+
+  it('extracts ownerType (Organization vs User) and defaults fail-closed to User when absent', async () => {
+    const orgRepo = await fetchGitHubRepo('localsend/localsend', {
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            id: 101,
+            full_name: 'localsend/localsend',
+            owner: {
+              id: 202,
+              type: 'Organization',
+              avatar_url: 'https://avatars.githubusercontent.com/u/202?v=4',
+            },
+          }),
+          { status: 200 },
+        ),
+    });
+    expect(orgRepo.ownerType).toBe('Organization');
+
+    const userRepo = await fetchGitHubRepo('exelban/stats', {
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            id: 102,
+            full_name: 'exelban/stats',
+            owner: {
+              id: 203,
+              type: 'User',
+              avatar_url: 'https://avatars.githubusercontent.com/u/203?v=4',
+            },
+          }),
+          { status: 200 },
+        ),
+    });
+    expect(userRepo.ownerType).toBe('User');
+
+    const missingTypeRepo = await fetchGitHubRepo('mystery/app', {
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            id: 103,
+            full_name: 'mystery/app',
+            owner: {
+              id: 204,
+              avatar_url: 'https://avatars.githubusercontent.com/u/204?v=4',
+            },
+          }),
+          { status: 200 },
+        ),
+    });
+    expect(missingTypeRepo.ownerType).toBe('User');
+  });
 });

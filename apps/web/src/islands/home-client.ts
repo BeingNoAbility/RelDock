@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n';
 import { bindSaveButtons } from '../lib/dom-actions';
 import { buildSubmissionIssueUrl, extractGithubRepoFromQuery } from '../lib/github-funnel';
 import { getActiveTarget, STATE_CHANGE_EVENT } from '../lib/storage';
@@ -88,8 +89,44 @@ function applyFilters(
   emptyEl?.classList.toggle('rd-hidden', visible > 0 || funnelShown);
 }
 
+function isPlainPrimaryClick(event: MouseEvent): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+function bindPeekTriggers(): void {
+  const peekRoot = document.getElementById('rd-peek-root');
+  if (!peekRoot) {
+    return;
+  }
+  const locale: Locale = peekRoot.dataset.locale === 'en' ? 'en' : 'zh';
+  document.addEventListener('click', (event) => {
+    if (!isPlainPrimaryClick(event) || !(event.target instanceof Element)) {
+      return;
+    }
+    const trigger = event.target.closest<HTMLAnchorElement>('a[data-peek-app]');
+    const appId = trigger?.dataset.peekApp;
+    const detailUrl = trigger?.getAttribute('href');
+    if (!trigger || !appId || !detailUrl) {
+      return;
+    }
+    event.preventDefault();
+    const initialName = trigger.dataset.appName;
+    void import('./peek-mount').then((mod) => {
+      mod.openAppPeek({ id: appId, detailUrl, initialName }, locale, trigger);
+    });
+  });
+}
+
 function initHome(): void {
   bindSaveButtons();
+  bindPeekTriggers();
   const cards = document.querySelectorAll<HTMLElement>('[data-app-card]');
   const knownRepos = getKnownRepos(cards);
   const state: FilterState = { query: '', category: 'all', onlyCurrentDevice: false };

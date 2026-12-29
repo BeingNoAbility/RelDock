@@ -14,9 +14,12 @@ export type FetchLike = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+export type GitHubOwnerType = 'Organization' | 'User' | (string & {});
+
 export interface GitHubRepoMetadata {
   id: number;
   ownerId: number;
+  ownerType?: GitHubOwnerType;
   ownerAvatarUrl: string;
   fullName: string;
   description: string;
@@ -81,11 +84,28 @@ export interface SentinelResult {
   nextLockEntry: RepoLockEntry;
 }
 
+export type IconOrigin =
+  | 'icon-url'
+  | 'flathub'
+  | 'fdroid'
+  | 'org-avatar'
+  | 'fallback-monogram';
+
+export interface IconOriginCounts {
+  'icon-url': number;
+  flathub: number;
+  fdroid: number;
+  'org-avatar': number;
+  'fallback-monogram': number;
+}
+
 export interface IconResult {
   iconPath: string;
   filePath: string;
   source: 'fetched' | 'fallback';
+  origin: IconOrigin;
   bytes: number;
+  warnings?: string[];
 }
 
 export interface SyncAppResult {
@@ -109,6 +129,7 @@ export interface SnapshotStats {
   crossRegistryMismatch: number;
   iconsFetched: number;
   iconsFallback: number;
+  iconOrigins?: IconOriginCounts;
   unusedOverrideCount: number;
 }
 

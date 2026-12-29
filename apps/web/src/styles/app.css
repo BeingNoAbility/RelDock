@@ -57,6 +57,20 @@
   border-radius: var(--radius-card);
 }
 
+.rd-card-interactive {
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.rd-card-interactive:hover {
+  border-color: #CBD5E1;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.05);
+}
+
+.rd-card-interactive:focus-within {
+  border-color: var(--color-brand);
+}
+
 .rd-btn-primary {
   display: inline-flex;
   align-items: center;
@@ -157,6 +171,32 @@
   width: 60px;
   height: 60px;
   border-radius: 14px;
+}
+
+.rd-icon-tray-sm {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--color-border);
+  background-color: #FAFAFB;
+  overflow: hidden;
+}
+
+.rd-qa-option-active {
+  background-color: #EEF3F8;
+}
+
+.rd-modal-open {
+  overflow: hidden;
+}
+
+.rd-modal-backdrop {
+  background-color: rgba(24, 24, 27, 0.36);
+  backdrop-filter: blur(2px);
 }
 
 .rd-dot {

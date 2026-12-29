@@ -71,6 +71,13 @@ function accumulateCrossRegistryStats(stats: SnapshotStats, result: SyncAppResul
 }
 
 function computeSnapshotStats(results: readonly SyncAppResult[]): SnapshotStats {
+  const iconOrigins = {
+    'icon-url': 0,
+    flathub: 0,
+    fdroid: 0,
+    'org-avatar': 0,
+    'fallback-monogram': 0,
+  };
   const stats: SnapshotStats = {
     total: results.length,
     frozen: 0,
@@ -83,6 +90,7 @@ function computeSnapshotStats(results: readonly SyncAppResult[]): SnapshotStats 
     crossRegistryMismatch: 0,
     iconsFetched: 0,
     iconsFallback: 0,
+    iconOrigins,
     unusedOverrideCount: 0,
   };
   for (const res of results) {
@@ -92,6 +100,7 @@ function computeSnapshotStats(results: readonly SyncAppResult[]): SnapshotStats 
     else stats.tierC += 1;
     if (res.icon.source === 'fetched') stats.iconsFetched += 1;
     else stats.iconsFallback += 1;
+    iconOrigins[res.icon.origin] += 1;
     stats.unusedOverrideCount += res.unusedOverrides.length;
     accumulateCrossRegistryStats(stats, res);
   }

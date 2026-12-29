@@ -57,6 +57,31 @@ describe('packages/schema contracts', () => {
 
     const invalidRegex = { ...entry, assetOverrides: { android: '[unclosed(' } };
     expect(AppRegistryEntrySchema.safeParse(invalidRegex).success).toBe(false);
+
+    const validIconUrls = [
+      'https://raw.githubusercontent.com/microsoft/PowerToys/main/doc/images/icons/PowerToys%20icon/PNG/PowerToysAppList.targetsize-256.png',
+      'https://avatars.githubusercontent.com/u/112640262?v=4',
+      'https://github.com/localsend/localsend/raw/main/icon.png',
+      'https://objects.githubusercontent.com/some/icon.png',
+      'https://dl.flathub.org/media/org/localsend/icon.png',
+      'https://flathub.org/api/v2/appstream/org.localsend.localsend_app',
+      'https://f-droid.org/repo/org.localsend.localsend_app/en-US/icon.png',
+    ];
+    for (const iconUrl of validIconUrls) {
+      expect(AppRegistryEntrySchema.safeParse({ ...entry, iconUrl }).success).toBe(true);
+    }
+
+    const invalidIconUrls = [
+      'http://raw.githubusercontent.com/org/repo/main/icon.png',
+      'https://evil.example/icon.png',
+      'https://cdn.flathub.org/icon.png',
+      'https://sub.f-droid.org/repo/icon.png',
+      'https://user:pass@github.com/org/repo/icon.png',
+      'javascript:alert(1)',
+    ];
+    for (const iconUrl of invalidIconUrls) {
+      expect(AppRegistryEntrySchema.safeParse({ ...entry, iconUrl }).success).toBe(false);
+    }
   });
 
   it('validates CategoriesSchema and DenylistSchema', () => {

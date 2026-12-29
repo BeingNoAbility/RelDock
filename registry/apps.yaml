@@ -472,6 +472,7 @@
 - id: anything-llm
   repo: Mintplex-Labs/anything-llm
   name: AnythingLLM
+  iconUrl: https://raw.githubusercontent.com/Mintplex-Labs/anything-llm/master/frontend/src/media/logo/anything-llm-icon.png
   categories: [local-ai, notes-knowledge]
   i18n:
     en: "Private desktop AI assistant that chats with your local PDFs, notes, and documents."
@@ -497,6 +498,7 @@
 - id: unigetui
   repo: Devolutions/UniGetUI
   name: UniGetUI
+  iconUrl: https://raw.githubusercontent.com/Devolutions/UniGetUI/main/media/icon.png
   categories: [utilities, productivity]
   i18n:
     en: "Visual app manager to install, update, and back up your desktop apps in one place across Windows, Mac, and Linux."
@@ -617,6 +619,7 @@
 - id: powertoys
   repo: microsoft/PowerToys
   name: Microsoft PowerToys
+  iconUrl: https://raw.githubusercontent.com/microsoft/PowerToys/main/doc/images/icons/PowerToys%20icon/PNG/PowerToysAppList.targetsize-256.png
   categories: [utilities, productivity]
   i18n:
     en: "Official Microsoft open-source utility pack for Windows: window snapping, bulk rename, OCR, and quick launcher."
