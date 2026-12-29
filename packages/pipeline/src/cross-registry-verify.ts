@@ -1,0 +1,171 @@
+import {
+  CrossRegistryCheckSchema,
+  extractSha256FromDigest,
+  type AppRegistryEntry,
+  type CrossRegistryCheck,
+  type CrossRegistrySource,
+  type RawReleaseAsset,
+} from '@reldock/schema';
+import type { CrossRegistryIndex, CrossRegistryRecord } from './types.js';
+import { versionsMatch } from './version.js';
+
+function safeDecodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
+ * Normalizes a GitHub Release asset download URL for exact cross-registry matching.
+ * Strips Scoop `#/rename` fragments and enforces `https://github.com/<owner>/<repo>/releases/download/...`.
+ */
+export function normalizeGitHubDownloadUrl(rawUrl: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'github.com') {
+    return null;
+  }
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  if (segments.length < 6 || segments[2] !== 'releases' || segments[3] !== 'download') {
+    return null;
+  }
+  const owner = (segments[0] ?? '').toLowerCase();
+  const repo = (segments[1] ?? '').toLowerCase();
+  const rest = segments.slice(4).map(safeDecodeSegment).join('/');
+  return `https://github.com/${owner}/${repo}/releases/download/${rest}`;
+}
+
+export function normalizeExternalSha256(raw: string | null | undefined): string | null {
+  if (!raw) {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === 'no_check' || trimmed === ':no_check') {
+    return null;
+  }
+  const hex = trimmed.toLowerCase().startsWith('sha256:') ? trimmed.slice(7).trim() : trimmed;
+  return /^[a-fA-F0-9]{64}$/.test(hex) ? hex.toLowerCase() : null;
+}
+
+function buildAssetUrlMap(assets: readonly RawReleaseAsset[]): Map<string, RawReleaseAsset> {
+  const map = new Map<string, RawReleaseAsset>();
+  for (const asset of assets) {
+    const norm = normalizeGitHubDownloadUrl(asset.browserDownloadUrl);
+    if (norm) {
+      map.set(norm, asset);
+    }
+  }
+  return map;
+}
+
+/**
+ * Strict anti-false-positive verification (DESIGN.md §4.3):
+ * Compares SHA-256 ONLY when ALL 3 preconditions hold:
+ * 1. Normalized version matches;
+ * 2. Exact GitHub Release Asset download URL matches;
+ * 3. Both upstream SHA-256 and GitHub native digest are non-empty and non-`:no_check`.
+ */
+export function verifyAgainstRecord(
+  source: CrossRegistrySource,
+  record: CrossRegistryRecord,
+  releaseTag: string,
+  assets: readonly RawReleaseAsset[],
+  checkedAt: string,
+): CrossRegistryCheck {
+  if (!versionsMatch(releaseTag, record.version)) {
+    return CrossRegistryCheckSchema.parse({
+      source,
+      status: 'pending',
+      upstreamVersion: record.version,
+      upstreamSha256: null,
+      checkedAt,
+    });
+  }
+
+  const assetByUrl = buildAssetUrlMap(assets);
+  let verifiedSha: string | null = null;
+
+  for (const candidate of record.candidates) {
+    const normUrl = normalizeGitHubDownloadUrl(candidate.url);
+    if (!normUrl) {
+      continue;
+    }
+    const asset = assetByUrl.get(normUrl);
+    if (!asset) {
+      continue;
+    }
+    const upstreamSha = normalizeExternalSha256(candidate.sha256);
+    const githubSha = extractSha256FromDigest(asset.digest);
+    if (!upstreamSha || !githubSha) {
+      continue;
+    }
+    if (upstreamSha !== githubSha) {
+      return CrossRegistryCheckSchema.parse({
+        source,
+        status: 'mismatch',
+        upstreamVersion: record.version,
+        upstreamSha256: upstreamSha,
+        checkedAt,
+      });
+    }
+    verifiedSha = upstreamSha;
+  }
+
+  return CrossRegistryCheckSchema.parse({
+    source,
+    status: verifiedSha ? 'verified' : 'unavailable',
+    upstreamVersion: record.version,
+    upstreamSha256: verifiedSha,
+    checkedAt,
+  });
+}
+
+export function verifyCrossRegistry(
+  entry: AppRegistryEntry,
+  releaseTag: string,
+  assets: readonly RawReleaseAsset[],
+  index: CrossRegistryIndex,
+  checkedAt: string,
+): CrossRegistryCheck[] {
+  const checks: CrossRegistryCheck[] = [];
+
+  const caskToken = entry.ecosystems?.homebrewCask?.trim().toLowerCase();
+  if (caskToken) {
+    const record = index.homebrewCasks.get(caskToken);
+    if (record) {
+      checks.push(verifyAgainstRecord('homebrew-cask', record, releaseTag, assets, checkedAt));
+    } else {
+      checks.push(
+        CrossRegistryCheckSchema.parse({
+          source: 'homebrew-cask',
+          status: 'unavailable',
+          checkedAt,
+        }),
+      );
+    }
+  }
+
+  const scoopSpec = entry.ecosystems?.scoop?.trim().toLowerCase();
+  if (scoopSpec) {
+    const record = index.scoopManifests.get(scoopSpec);
+    if (record) {
+      checks.push(verifyAgainstRecord('scoop', record, releaseTag, assets, checkedAt));
+    } else {
+      checks.push(
+        CrossRegistryCheckSchema.parse({
+          source: 'scoop',
+          status: 'unavailable',
+          checkedAt,
+        }),
+      );
+    }
+  }
+
+  return checks;
+}

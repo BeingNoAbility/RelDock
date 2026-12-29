@@ -1,0 +1,76 @@
+name: Request a New Open-Source App
+description: Suggest an OSI-licensed open-source app with official GitHub Releases for RelDock.
+title: "[App Request] "
+labels: ["app-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an open-source app! Please confirm the repository follows [`POLICY.md`](../../blob/main/POLICY.md) (OSI license, official GitHub Releases installers, and not in the prohibited categories).
+
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub Repository (`owner/repo`)
+      description: Exact GitHub `owner/repo` slug of the official upstream repository.
+      placeholder: localsend/localsend
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: App Display Name
+      placeholder: LocalSend
+    validations:
+      required: true
+
+  - type: input
+    id: summary_en
+    attributes:
+      label: One-Line Plain English Summary
+      description: Explain what it does in everyday language without technical jargon.
+      placeholder: Send files and text between phones and computers over local Wi-Fi.
+    validations:
+      required: true
+
+  - type: input
+    id: summary_zh
+    attributes:
+      label: 一句话中文大白话简介（可选）
+      placeholder: 同一局域网下手机与电脑互传文件，无需账号。
+    validations:
+      required: false
+
+  - type: input
+    id: categories
+    attributes:
+      label: Categories
+      description: Choose 1–3 category IDs from `registry/categories.yaml` (e.g., `file-transfer, productivity`).
+      placeholder: file-transfer, productivity
+    validations:
+      required: false
+
+  - type: textarea
+    id: ecosystems
+    attributes:
+      label: Official Package Manager IDs (Optional)
+      description: List any verified Homebrew Cask, WinGet, Scoop, Flathub, or F-Droid IDs.
+      placeholder: |
+        homebrewCask: localsend
+        winget: LocalSend.LocalSend
+        scoop: extras/localsend
+        flathub: org.localsend.localsend_app
+        fdroid: org.localsend.localsend_app
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: policy_checks
+    attributes:
+      label: POLICY.md Compliance Checklist
+      options:
+        - label: This project uses an OSI-approved open-source license and publishes official installable binaries on GitHub Releases.
+          required: true
+        - label: This project is NOT a circumvention/proxy client, crack/piracy tool, grey scraper, or closed-source binary wrapper (`POLICY.md`).
+          required: true

@@ -1,0 +1,127 @@
+import { bindSaveButtons } from '../lib/dom-actions';
+import { buildSubmissionIssueUrl, extractGithubRepoFromQuery } from '../lib/github-funnel';
+import { getActiveTarget, STATE_CHANGE_EVENT } from '../lib/storage';
+
+interface FilterState {
+  query: string;
+  category: string;
+  onlyCurrentDevice: boolean;
+}
+
+function getKnownRepos(cards: NodeListOf<HTMLElement>): Set<string> {
+  const repos = new Set<string>();
+  for (const card of cards) {
+    if (card.dataset.repo) {
+      repos.add(card.dataset.repo.toLowerCase());
+    }
+  }
+  return repos;
+}
+
+function updateFunnelCard(query: string, knownRepos: ReadonlySet<string>): boolean {
+  const funnel = document.getElementById('rd-funnel');
+  const desc = document.getElementById('rd-funnel-desc');
+  const link = document.getElementById('rd-funnel-link') as HTMLAnchorElement | null;
+  if (!funnel || !desc || !link) {
+    return false;
+  }
+
+  const repo = extractGithubRepoFromQuery(query);
+  if (!repo || knownRepos.has(repo.toLowerCase())) {
+    funnel.classList.add('rd-hidden');
+    return false;
+  }
+
+  const projectRepo = funnel.dataset.projectRepo ?? 'beingnoability/reldock';
+  const descTpl = funnel.dataset.descTemplate ?? '{repo}';
+  desc.textContent = descTpl.replace('{repo}', repo);
+  link.href = buildSubmissionIssueUrl(repo, projectRepo);
+  funnel.classList.remove('rd-hidden');
+  return true;
+}
+
+function matchesCard(
+  card: HTMLElement,
+  state: FilterState,
+  normalizedQuery: string,
+  activeTarget: string,
+): boolean {
+  const cats = (card.dataset.categories ?? '').split(' ');
+  const targets = (card.dataset.targets ?? '').split(' ');
+  const haystack = card.dataset.search ?? '';
+  if (state.category !== 'all' && !cats.includes(state.category)) {
+    return false;
+  }
+  if (state.onlyCurrentDevice && !targets.includes(activeTarget)) {
+    return false;
+  }
+  return !normalizedQuery || haystack.includes(normalizedQuery);
+}
+
+function applyFilters(
+  cards: NodeListOf<HTMLElement>,
+  state: FilterState,
+  knownRepos: ReadonlySet<string>,
+): void {
+  const normalizedQuery = state.query.trim().toLowerCase();
+  const activeTarget = getActiveTarget();
+  let visible = 0;
+
+  for (const card of cards) {
+    const show = matchesCard(card, state, normalizedQuery, activeTarget);
+    card.classList.toggle('rd-hidden', !show);
+    if (show) {
+      visible += 1;
+    }
+  }
+
+  const countEl = document.getElementById('rd-count-label');
+  if (countEl) {
+    const tpl = countEl.dataset.template ?? '{visible} / {total}';
+    countEl.textContent = tpl
+      .replace('{visible}', String(visible))
+      .replace('{total}', String(cards.length));
+  }
+
+  const funnelShown = updateFunnelCard(state.query, knownRepos);
+  const emptyEl = document.getElementById('rd-empty-state');
+  emptyEl?.classList.toggle('rd-hidden', visible > 0 || funnelShown);
+}
+
+function initHome(): void {
+  bindSaveButtons();
+  const cards = document.querySelectorAll<HTMLElement>('[data-app-card]');
+  const knownRepos = getKnownRepos(cards);
+  const state: FilterState = { query: '', category: 'all', onlyCurrentDevice: false };
+
+  const searchInput = document.getElementById('rd-search') as HTMLInputElement | null;
+  const deviceCheckbox = document.getElementById('rd-only-device') as HTMLInputElement | null;
+  const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-cat-btn]');
+  const refresh = () => applyFilters(cards, state, knownRepos);
+
+  searchInput?.addEventListener('input', () => {
+    state.query = searchInput.value;
+    refresh();
+  });
+  deviceCheckbox?.addEventListener('change', () => {
+    state.onlyCurrentDevice = deviceCheckbox.checked;
+    refresh();
+  });
+
+  for (const btn of catButtons) {
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.catBtn ?? 'all';
+      for (const other of catButtons) {
+        const active = other === btn;
+        other.classList.toggle('rd-pill-active', active);
+        other.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      refresh();
+    });
+  }
+
+  window.addEventListener(STATE_CHANGE_EVENT, refresh);
+  refresh();
+}
+
+initHome();

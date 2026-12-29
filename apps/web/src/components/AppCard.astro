@@ -1,0 +1,136 @@
+---
+import type { AppEntity } from '@reldock/schema';
+import { getMessages, type Locale } from '../i18n';
+import { withBase } from '../lib/paths';
+import { buildTargetActionPlan } from '../lib/targets';
+import StatusDot from './StatusDot.astro';
+
+interface Props {
+  app: AppEntity;
+  locale: Locale;
+}
+
+const { app, locale } = Astro.props;
+const t = getMessages(locale);
+const detailUrl = withBase(`${locale}/app/${app.id}/`);
+const iconUrl = withBase(app.iconPath ?? `icons/${app.id}.webp`);
+const plan = buildTargetActionPlan(app);
+
+const statusTone = app.trust.frozen
+  ? 'red'
+  : app.trust.tier === 'C'
+    ? 'gray'
+    : 'green';
+
+const statusLabel = app.trust.frozen
+  ? t.trust.frozenSimple
+  : app.trust.tier === 'C'
+    ? t.trust.directSimple
+    : t.trust.verifiedSimple;
+
+const statusProLabel = app.trust.frozen
+  ? t.trust.frozenSimple
+  : app.trust.tier === 'A'
+    ? t.trust.tierAPro
+    : app.trust.tier === 'B'
+      ? t.trust.tierBPro
+      : t.trust.tierCPro;
+
+const supportedOsNames = app.platforms.map((p) => t.osNames[p]).join(' / ');
+const searchIndex = `${app.name} ${app.id} ${app.repo} ${app.i18n.zh} ${app.i18n.en}`.toLowerCase();
+---
+
+<article
+  class="rd-card flex flex-col justify-between gap-4 p-4 sm:p-5"
+  data-app-card={app.id}
+  data-repo={app.repo.toLowerCase()}
+  data-categories={app.categories.join(' ')}
+  data-targets={plan.supportedTargets.join(' ')}
+  data-search={searchIndex}
+>
+  <div class="flex items-start gap-3.5 min-w-0">
+    <a href={detailUrl} class="rd-icon-tray" aria-label={app.name}>
+      <img
+        src={iconUrl}
+        alt={`${app.name} icon`}
+        width="48"
+        height="48"
+        loading="lazy"
+        decoding="async"
+        class="h-10 w-10 object-contain"
+      />
+    </a>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+        <a
+          href={detailUrl}
+          class="truncate text-[15px] font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand)]"
+        >
+          {app.name}
+        </a>
+        <StatusDot tone={statusTone} label={statusLabel} proLabel={statusProLabel} />
+      </div>
+
+      <p
+        class="mt-1 truncate text-sm text-[var(--color-muted)]"
+        title={app.i18n[locale]}
+      >
+        {app.i18n[locale]}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
+    <a
+      href={detailUrl}
+      class="rd-mono text-xs text-[var(--color-muted)] hover:text-[var(--color-brand)]"
+    >
+      {app.release.tag}
+    </a>
+
+    <div class="flex items-center gap-2">
+      {app.trust.frozen ? (
+        <a href={detailUrl} class="rd-btn-secondary text-xs">
+          {t.home.pausedBtn}
+        </a>
+      ) : (
+        <>
+          {plan.groups.map((group) => (
+            <a
+              href={group.asset.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-for-target={group.targets.join(' ')}
+              class="rd-btn-primary text-xs"
+            >
+              {t.home.downloadBtn}
+            </a>
+          ))}
+          {plan.unsupportedTargets.length > 0 && (
+            <a
+              href={detailUrl}
+              data-for-target={plan.unsupportedTargets.join(' ')}
+              title={t.home.unsupportedHint(supportedOsNames)}
+              class="rd-btn-secondary text-xs text-[var(--color-muted)]"
+            >
+              {t.home.detailsBtn}
+            </a>
+          )}
+        </>
+      )}
+
+      <button
+        type="button"
+        data-save-btn={app.id}
+        data-app-tag={app.release.tag}
+        data-label-save={t.home.saveBtn}
+        data-label-saved={t.home.savedBtn}
+        class="rd-btn-secondary text-xs"
+        aria-pressed="false"
+      >
+        {t.home.saveBtn}
+      </button>
+    </div>
+  </div>
+</article>

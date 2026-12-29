@@ -1,0 +1,233 @@
+---
+import CommandBar from '../../../components/CommandBar.astro';
+import DetailTable from '../../../components/DetailTable.astro';
+import DisclosureRow from '../../../components/DisclosureRow.astro';
+import StatusDot from '../../../components/StatusDot.astro';
+import { formatBytes, formatDate, getMessages, LOCALES, type Locale } from '../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { buildDetailPageModel } from '../../../lib/detail-view';
+import { withBase } from '../../../lib/paths';
+import { getAllApps } from '../../../lib/snapshot';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((lang) =>
+    getAllApps().map((app) => ({ params: { lang, id: app.id }, props: { app } })),
+  );
+}
+
+const locale = Astro.params.lang as Locale;
+const { app } = Astro.props;
+const t = getMessages(locale);
+const model = buildDetailPageModel(app, locale, Astro.site);
+const iconUrl = withBase(app.iconPath ?? `icons/${app.id}.webp`);
+const mirrorJson = JSON.stringify({ locale, assetsByTarget: model.mirrorPayload });
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${app.name} ${app.release.tag} — ${t.siteName}`}
+  description={app.i18n[locale]}
+  pagePath={`app/${app.id}/`}
+  activeNav="catalog"
+>
+  <article id="rd-app-detail" class="mx-auto max-w-4xl space-y-5">
+    <a href={withBase(`${locale}/`)} class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-brand)]">
+      ← {t.detail.backToCatalog}
+    </a>
+
+    <section class="rd-card space-y-5 p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex items-start gap-4">
+          <div class="rd-icon-tray rd-icon-tray-lg">
+            <img src={iconUrl} alt={`${app.name} icon`} width="60" height="60" class="h-12 w-12 object-contain" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="m-0 text-xl font-semibold text-[var(--color-ink)]">{app.name}</h1>
+              <StatusDot tone={model.statusTone} label={model.statusLabel} proLabel={model.statusProLabel} />
+            </div>
+            <p class="m-0 text-sm text-[var(--color-muted)]">{app.i18n[locale]}</p>
+            <div class="rd-mono flex flex-wrap items-center gap-2.5 pt-1 text-xs text-[var(--color-muted)]">
+              <span>{app.release.tag}</span>
+              <span>·</span>
+              <span>{formatDate(app.release.publishedAt, locale)}</span>
+              <span data-pro-only>· {app.repo}</span>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-save-btn={app.id}
+          data-app-tag={app.release.tag}
+          data-label-save={t.home.saveBtn}
+          data-label-saved={t.home.savedBtn}
+          class="rd-btn-secondary shrink-0 text-xs"
+          aria-pressed="false"
+        >
+          {t.home.saveBtn}
+        </button>
+      </div>
+
+      <div class="border-t border-[var(--color-border)] pt-5">
+        {app.trust.frozen ? (
+          <div class="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 text-sm text-[var(--color-dot-red)]">
+            {t.detail.pausedNotice}
+          </div>
+        ) : (
+          <>
+            {model.plan.groups.map((group) => (
+              <div data-for-target-block={group.targets.join(' ')} class="space-y-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <a href={group.asset.downloadUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-primary px-5 py-2.5 text-sm">
+                    {t.detail.downloadInstaller}
+                  </a>
+                  <span class="rd-mono text-xs text-[var(--color-muted)]">
+                    {group.asset.name} ({formatBytes(group.asset.size)})
+                  </span>
+                </div>
+                {group.isCompatFallback && (
+                  <p class="m-0 text-xs text-[var(--color-muted)]">{t.detail.compatFallbackNote(group.asset.arch)}</p>
+                )}
+              </div>
+            ))}
+            {model.plan.unsupportedTargets.length > 0 && (
+              <div data-for-target-block={model.plan.unsupportedTargets.join(' ')} class="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 text-xs text-[var(--color-muted)]">
+                {t.detail.unsupportedNotice}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {model.notes.map((note) => (
+        <div data-for-os={note.os} class="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-3 text-xs text-[var(--color-ink)]">
+          <span class="font-semibold">{t.detail.installTipHeading}{locale === 'zh' ? '：' : ': '}</span>
+          <span class="text-[var(--color-muted)]">{note.text}</span>
+        </div>
+      ))}
+
+      <div class="flex flex-wrap items-center gap-4 border-t border-[var(--color-border)] pt-4 text-xs">
+        <a href={`https://github.com/${app.repo}`} target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--color-brand)] hover:underline">
+          {t.detail.viewOnGithub} ↗
+        </a>
+        {app.homepage && (
+          <a href={app.homepage} target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline">
+            {t.detail.officialWebsite} ↗
+          </a>
+        )}
+        <a href={app.release.htmlUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline">
+          {t.detail.releaseNotesLink} ↗
+        </a>
+      </div>
+    </section>
+
+    {model.commands.length > 0 && (
+      <section data-pro-only class="rd-card space-y-3 p-5">
+        <div>
+          <h2 class="m-0 text-sm font-semibold text-[var(--color-ink)]">{t.detail.pkgManagersHeading}</h2>
+          <p class="mt-0.5 mb-0 text-xs text-[var(--color-muted)]">{t.detail.pkgManagersHint}</p>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          {model.commands.map((cmd) => (
+            <CommandBar label={cmd.label} command={cmd.command} copyLabel={t.detail.copyBtn} copiedLabel={t.detail.copiedBtn} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {model.androidInfo && (
+      <section data-pro-only class="rd-card space-y-3 p-5">
+        <h2 class="m-0 text-sm font-semibold text-[var(--color-ink)]">{t.detail.androidSectionHeading}</h2>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href={model.androidInfo.obtainium.deepLink} class="rd-btn-primary text-xs">{t.detail.obtainiumOpenBtn}</a>
+          {model.androidInfo.fdroidUrl && (
+            <a href={model.androidInfo.fdroidUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary text-xs">{t.detail.fdroidLink} ↗</a>
+          )}
+          {model.androidInfo.izzyUrl && (
+            <a href={model.androidInfo.izzyUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary text-xs">{t.detail.izzyLink} ↗</a>
+          )}
+        </div>
+        <p class="m-0 text-xs text-[var(--color-muted)]">
+          {t.detail.obtainiumFallbackNote}{' '}
+          <a href={model.androidInfo.obtainium.httpsFallbackUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--color-brand)] hover:underline">{t.detail.releaseNotesLink} ↗</a>
+          {' · '}
+          <a href={model.androidInfo.obtainium.obtainiumInstallUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--color-brand)] hover:underline">{t.detail.obtainiumInstallLink} ↗</a>
+        </p>
+      </section>
+    )}
+
+    <section data-pro-only class="space-y-3">
+      <h2 class="m-0 px-1 text-sm font-semibold text-[var(--color-ink)]">{t.detail.techTableHeading}</h2>
+      <DetailTable rows={model.techRows}>
+        {model.checksumRows.map((row) => (
+          <div slot="top" data-for-target-block={row.targetsAttr}>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[200px_1fr] sm:items-start sm:gap-4">
+              <dt class="text-xs font-medium text-[var(--color-muted)]">{t.detail.fieldSha256}</dt>
+              <dd class="min-w-0 text-xs text-[var(--color-ink)]">
+                {row.sha256 ? (
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="rd-mono" title={row.sha256}>{row.truncated}</span>
+                    <button type="button" data-copy-text={row.sha256} data-copy-label={t.detail.copyBtn} data-copied-label={t.detail.copiedBtn} class="rd-btn-secondary px-2 py-0.5 text-[11px]">{t.detail.copyBtn}</button>
+                    {row.virusTotalUrl && (
+                      <a href={row.virusTotalUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--color-brand)] hover:underline">{t.detail.virusTotalLink} ↗</a>
+                    )}
+                  </div>
+                ) : (
+                  <span class="text-[var(--color-muted)]">{t.detail.noDigestAvailable}</span>
+                )}
+              </dd>
+            </div>
+          </div>
+        ))}
+        <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[200px_1fr] sm:items-center sm:gap-4">
+          <dt class="text-xs font-medium text-[var(--color-muted)]">{t.detail.svgBadgeLabel}</dt>
+          <dd class="min-w-0"><img src={model.badgeUrl} alt={`${app.name} status badge`} height="20" loading="lazy" class="h-5 w-auto" /></dd>
+        </div>
+      </DetailTable>
+    </section>
+
+    <DisclosureRow summary={t.detail.allPackagesHeading} badge={String(app.assets.length)} proOnly={true}>
+      <div class="space-y-4">
+        {model.packageGroups.map((group) => (
+          <div class="space-y-1.5">
+            <div class="rd-mono text-xs font-semibold text-[var(--color-muted)]">{group.heading}</div>
+            <ul class="m-0 list-none space-y-1.5 p-0">
+              {group.assets.map((asset) => (
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <a href={asset.downloadUrl} target="_blank" rel="noopener noreferrer" class="rd-mono break-all font-medium text-[var(--color-brand)] hover:underline">{asset.name}</a>
+                    <span class="rd-mono ml-2 text-[11px] text-[var(--color-muted)]">{formatBytes(asset.size)} · {asset.format}</span>
+                    {asset.recommended && <span class="ml-2 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[10px] text-[var(--color-ink)]">{t.detail.recommendedTag}</span>}
+                  </div>
+                  {asset.sha256 && <button type="button" data-copy-text={asset.sha256} data-copy-label="SHA-256" data-copied-label={t.detail.copiedBtn} class="rd-btn-secondary px-2 py-0.5 text-[11px]">SHA-256</button>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </DisclosureRow>
+
+    {app.release.summary && (
+      <DisclosureRow summary={t.detail.releaseSummaryHeading} proOnly={true}>
+        <pre class="m-0 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[var(--color-muted)]">{app.release.summary}</pre>
+      </DisclosureRow>
+    )}
+
+    {!app.trust.frozen && (
+      <DisclosureRow summary={t.detail.byoMirrorHeading} proOnly={true}>
+        <div id="rd-byo-mirror-root" data-payload={mirrorJson}></div>
+      </DisclosureRow>
+    )}
+
+    <div data-simple-only class="pt-1 text-center">
+      <button type="button" id="rd-local-tech-btn" aria-expanded="false" data-show-label={t.detail.showTechDetails} data-hide-label={t.detail.hideTechDetails} class="text-xs text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-brand)] hover:underline">
+        {t.detail.showTechDetails}
+      </button>
+    </div>
+  </article>
+
+  <script>
+    import '../../../islands/detail-client';
+  </script>
+</BaseLayout>

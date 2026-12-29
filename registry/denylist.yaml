@@ -1,0 +1,176 @@
+# Automated CI compliance denylist for RelDock public registry (see POLICY.md).
+# Any match against repository name, description, topics, or registry metadata blocks CI.
+# Rules are carefully scoped to avoid false positives on lawful tools such as
+# LocalSend, Syncthing, RustDesk, KeePassXC, Cryptomator, and Tabby.
+
+blockedKeywords:
+  # 1. Censorship-circumvention / proxy clients, cores, and node subscriptions
+  - v2ray
+  - v2rayn
+  - v2rayng
+  - xray-core
+  - vmess
+  - vless
+  - shadowsocks
+  - shadowsocksr
+  - trojan-gfw
+  - trojan-go
+  - trojan-proxy
+  - sing-box
+  - mihomo
+  - clash-meta
+  - clash-verge
+  - clash verge
+  - clash-nyanpasu
+  - clash for windows
+  - clashx
+  - flclash
+  - openclash
+  - nekoray
+  - nekobox
+  - hiddify
+  - hysteria2
+  - naiveproxy
+  - shadowrocket
+  - subconverter
+  - sub-store
+  - gfwlist
+  - circumvent censorship
+  - 科学上网
+  - 翻墙
+  - 梯子
+  - 机场订阅
+  - 节点订阅
+  - 免费节点
+  - 代理客户端
+  - 代理订阅
+
+  # 2. Cracks, piracy, license bypass, and activation tools
+  - kms-activator
+  - kms activator
+  - kmsauto
+  - kms_vl_all
+  - windows activator
+  - office activator
+  - massgrave
+  - hwidgen
+  - license keygen
+  - serial keygen
+  - keygen
+  - crack patch
+  - license crack
+  - software crack
+  - cracked version
+  - license bypass
+  - drm bypass
+  - drm removal
+  - pirated
+  - warez
+  - 破解版
+  - 破解补丁
+  - 注册机
+  - 激活工具
+  - 盗版激活
+  - 免激活版
+  - 绿化破解
+  - 去广告破解
+
+  # 3. Gray-area scrapers, anti-bot/paywall bypass, malware, and abuse tools
+  - credential stealer
+  - info stealer
+  - infostealer
+  - token grabber
+  - keylogger
+  - remote access trojan
+  - ransomware
+  - exploit framework
+  - account cracker
+  - brute force cracker
+  - captcha bypass
+  - captcha solver
+  - anti-bot bypass
+  - cloudflare bypass
+  - paywall bypass
+  - vip视频解析
+  - 付费解锁
+  - 爬虫采集
+  - 灰产
+  - 薅羊毛
+  - 抢票脚本
+  - 外挂
+  - 内存修改器
+  - 盗号木马
+
+blockedTopics:
+  # 1. Censorship-circumvention / proxy / subscription topics
+  - v2ray
+  - xray
+  - vmess
+  - vless
+  - shadowsocks
+  - shadowsocksr
+  - trojan-gfw
+  - trojan-go
+  - sing-box
+  - mihomo
+  - clash
+  - clash-meta
+  - clash-verge
+  - hysteria
+  - hysteria2
+  - naiveproxy
+  - gfw
+  - circumvention
+  - proxy-client
+  - vpn-client
+  - subconverter
+  - free-nodes
+
+  # 2. Cracks / piracy / activation topics
+  - crack
+  - cracked
+  - keygen
+  - kms
+  - kms-activator
+  - windows-activator
+  - office-activator
+  - piracy
+  - warez
+  - drm-bypass
+  - license-bypass
+
+  # 3. Gray-area scrapers / bypass / malware / cheat topics
+  - paywall-bypass
+  - captcha-bypass
+  - cloudflare-bypass
+  - scraper-bot
+  - stealer
+  - infostealer
+  - keylogger
+  - ransomware
+  - rat
+  - exploit
+  - game-cheat
+  - aimbot
+  - wallhack
+
+blockedRepos:
+  # Representative disallowed proxy / circumvention clients & cores
+  - 2dust/v2rayn
+  - 2dust/v2rayng
+  - clash-verge-rev/clash-verge-rev
+  - libnyanpasu/clash-nyanpasu
+  - chen08209/flclash
+  - hiddify/hiddify-app
+  - matsureday/nekoray
+  - sagernet/sing-box
+  - metacubex/mihomo
+  - xtls/xray-core
+  - shadowsocks/shadowsocks-windows
+  - shadowsocks/shadowsocks-android
+  - tindy2013/subconverter
+  # Representative disallowed activation / bypass repositories
+  - massgravel/microsoft-activation-scripts
+  - abbodi1406/kms_vl_all_aio
+  # Representative disallowed gray-area bypass repositories
+  - iamadamdev/bypass-paywalls-chrome

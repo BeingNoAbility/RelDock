@@ -1,0 +1,44 @@
+---
+import { getMessages, LOCALES, type Locale } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+import { getAllApps } from '../../lib/snapshot';
+import { buildStackCatalog } from '../../lib/stack-catalog';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const t = getMessages(locale);
+const catalog = buildStackCatalog(getAllApps(), locale);
+const payload = JSON.stringify({
+  locale,
+  catalog,
+  catalogUrl: withBase(`${locale}/`),
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.stack.title}
+  description={t.stack.description}
+  pagePath="stack/"
+  activeNav="stack"
+  showDeviceSwitcher={false}
+>
+  <div class="mx-auto max-w-4xl space-y-5">
+    <header class="space-y-1">
+      <h1 class="m-0 text-xl font-semibold text-[var(--color-ink)]">{t.stack.heading}</h1>
+      <p class="m-0 text-sm text-[var(--color-muted)]">{t.stack.subheading}</p>
+    </header>
+
+    <div id="rd-stack-root" data-payload={payload}>
+      <div class="rd-card p-6 text-xs text-[var(--color-muted)]">{t.stack.checkingUpdates}</div>
+    </div>
+  </div>
+
+  <script>
+    import '../../islands/stack-mount';
+  </script>
+</BaseLayout>

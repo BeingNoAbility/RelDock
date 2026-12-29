@@ -1,0 +1,31 @@
+---
+interface Props {
+  summary: string;
+  badge?: string;
+  open?: boolean;
+  proOnly?: boolean;
+}
+
+const { summary, badge, open = false, proOnly = false } = Astro.props;
+---
+
+<details
+  class="rd-disclosure rd-card overflow-hidden"
+  open={open}
+  data-pro-only={proOnly ? '' : undefined}
+>
+  <summary class="flex items-center justify-between gap-3 px-5 py-3.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-canvas)]">
+    <span class="flex items-center gap-2">
+      <span class="rd-chevron text-xs text-[var(--color-muted)]" aria-hidden="true">▸</span>
+      <span>{summary}</span>
+    </span>
+    {badge && (
+      <span class="rd-mono rounded-full border border-[var(--color-border)] bg-[var(--color-canvas)] px-2 py-0.5 text-[11px] text-[var(--color-muted)]">
+        {badge}
+      </span>
+    )}
+  </summary>
+  <div class="border-t border-[var(--color-border)] px-5 py-4">
+    <slot />
+  </div>
+</details>

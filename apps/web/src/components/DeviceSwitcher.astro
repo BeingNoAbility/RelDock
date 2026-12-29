@@ -1,0 +1,47 @@
+---
+import { getMessages, type Locale } from '../i18n';
+import { DEVICE_TARGETS } from '../lib/targets';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+---
+
+<div class="w-full">
+  <div
+    class="flex flex-wrap items-center gap-1.5"
+    role="group"
+    aria-label={t.nav.deviceLabel}
+  >
+    <span class="mr-1 text-xs font-medium text-[var(--color-muted)]">{t.nav.deviceLabel}</span>
+    {DEVICE_TARGETS.map((target) => (
+      <button
+        type="button"
+        data-target-btn={target}
+        class="rd-pill"
+      >
+        <span>{t.targets[target].simple}</span>
+        <span data-pro-only class="rd-mono text-[11px] opacity-80">
+          {t.targets[target].proTag}
+        </span>
+      </button>
+    ))}
+  </div>
+
+  <div
+    id="rd-device-confirm"
+    class="rd-hidden mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-1.5 text-xs text-[var(--color-muted)]"
+  >
+    <span>{t.nav.deviceConfirmHint}</span>
+    <button
+      type="button"
+      id="rd-device-confirm-btn"
+      class="font-medium text-[var(--color-brand)] hover:underline"
+    >
+      {t.nav.deviceConfirmBtn}
+    </button>
+  </div>
+</div>

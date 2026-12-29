@@ -1,0 +1,646 @@
+# RelDock Curated Open-Source App Registry (44 live-verified apps)
+# Minimal entry example for forkers (just 6 fields needed):
+#   - id: localsend
+#     repo: localsend/localsend
+#     name: LocalSend
+#     categories: [file-transfer]
+#     i18n:
+#       en: "Send files over local Wi-Fi."
+#       zh: "局域网跨设备传文件。"
+
+- id: localsend
+  repo: localsend/localsend
+  name: LocalSend
+  categories: [file-transfer, productivity]
+  i18n:
+    en: "Send files and text between phones and computers over local Wi-Fi with no internet or account."
+    zh: "同一局域网下手机与电脑互传文件和文字，不用登录账号，全平台 AirDrop 平替。"
+  ecosystems:
+    homebrewCask: localsend
+    winget: LocalSend.LocalSend
+    scoop: extras/localsend
+    flathub: org.localsend.localsend_app
+    fdroid: org.localsend.localsend_app
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+    linux:
+      en: "If the portable package won't open on newer Ubuntu, install the Flathub or system package (.deb) version instead."
+      zh: "若新版 Ubuntu 双击便携包打不开，建议改用软件商店（Flathub）或系统安装包版本。"
+  assetOverrides:
+    windows-arm64: "^LocalSend-[0-9.]+-windows-arm-64\\.zip$"
+
+- id: rustdesk
+  repo: rustdesk/rustdesk
+  name: RustDesk
+  categories: [file-transfer, utilities]
+  i18n:
+    en: "Free remote desktop app to control another computer or share files across phones and desktops."
+    zh: "免费开源的跨平台远程桌面与文件传输工具，随时远程协助或访问自己的电脑。"
+  ecosystems:
+    homebrewCask: rustdesk
+    scoop: extras/rustdesk
+    flathub: com.rustdesk.RustDesk
+    fdroid: com.carriez.flutter_hbb
+  notes:
+    macos:
+      en: "Allow Screen Recording and Accessibility permissions in System Settings on first launch so remote control works."
+      zh: "首次使用需在「系统设置 → 隐私与安全性」中开启录屏与辅助功能权限，远程控制才能生效。"
+
+- id: appflowy
+  repo: AppFlowy-IO/AppFlowy
+  name: AppFlowy
+  categories: [notes-knowledge, productivity]
+  i18n:
+    en: "All-in-one workspace for notes, task boards, and tables where you keep control of your data."
+    zh: "集笔记、看板与表格于一体的开源个人工作台，数据可完全掌握在自己手里。"
+  ecosystems:
+    homebrewCask: appflowy
+    winget: AppFlowy.AppFlowy
+    scoop: extras/appflowy
+    flathub: io.appflowy.AppFlowy
+  notes:
+    linux:
+      en: "If the portable package won't open on newer Ubuntu, install the Flathub version instead."
+      zh: "若新版 Ubuntu 双击便携包打不开，建议改用软件商店（Flathub）版本。"
+
+- id: logseq
+  repo: logseq/logseq
+  name: Logseq
+  categories: [notes-knowledge]
+  i18n:
+    en: "Local-first outliner and note app that links your daily notes and ideas together."
+    zh: "支持双链与大纲整理的本地笔记软件，把零散灵感和每日记录连成个人知识库。"
+  ecosystems:
+    homebrewCask: logseq
+    winget: Logseq.Logseq
+    scoop: extras/logseq
+    flathub: com.logseq.Logseq
+    fdroid: com.logseq.app
+  notes:
+    linux:
+      en: "If the portable package won't open on newer Ubuntu, install the Flathub version instead."
+      zh: "若新版 Ubuntu 双击便携包打不开，建议改用软件商店（Flathub）版本。"
+
+- id: siyuan
+  repo: siyuan-note/siyuan
+  name: SiYuan
+  categories: [notes-knowledge, productivity]
+  i18n:
+    en: "Offline-first personal notebook for organizing notes, outlines, and linked knowledge on your own devices."
+    zh: "本地优先的开源笔记与个人知识库软件，支持离线写作、大纲整理与多端同步。"
+  ecosystems:
+    homebrewCask: siyuan
+    winget: B3log.SiYuan
+    flathub: org.b3log.siyuan
+  notes:
+    windows:
+      en: "If Windows shows a blue security warning on first run, click 'More info' and then 'Run anyway'."
+      zh: "若 Windows 弹出蓝色安全提示，点击「更多信息」再点「仍要运行」即可。"
+
+- id: super-productivity
+  repo: super-productivity/super-productivity
+  name: Super Productivity
+  categories: [productivity]
+  i18n:
+    en: "To-do list, time tracker, and Pomodoro timer that keeps your daily schedule focused."
+    zh: "集待办清单、时间记录与番茄钟于一体的效率工具，帮你专注安排每天的工作。"
+  ecosystems:
+    homebrewCask: super-productivity
+    winget: JohannesMillan.superProductivity
+    scoop: extras/super-productivity
+    flathub: com.super_productivity.SuperProductivity
+    fdroid: com.superproductivity.superproductivity
+
+- id: readest
+  repo: readest/readest
+  name: Readest
+  categories: [reading-docs]
+  i18n:
+    en: "Clean, modern e-book reader for EPUB and PDF with highlights, translation, and cross-device sync."
+    zh: "界面清爽的跨平台电子书阅读器，支持 EPUB/PDF 阅读、划线笔记、划词翻译与进度同步。"
+  ecosystems:
+    homebrewCask: readest
+    scoop: extras/readest
+    flathub: com.bilingify.readest
+
+- id: komi-store
+  repo: komi-store/komi-store
+  name: Komi Store
+  categories: [utilities]
+  i18n:
+    en: "App store browser for discovering and installing open-source apps straight from GitHub Releases."
+    zh: "面向普通用户的开源软件商店，直接从 GitHub 官方发布页浏览和安装各类开源软件。"
+  ecosystems:
+    fdroid: zed.rainxch.githubstore
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: syncthing
+  repo: syncthing/syncthing
+  name: Syncthing
+  categories: [sync-backup, file-transfer]
+  i18n:
+    en: "Automatically sync folders directly between your own computers with no cloud server needed."
+    zh: "无需第三方云盘，直接在你自己的多台电脑之间自动实时同步文件夹。"
+  ecosystems:
+    homebrewCask: syncthing-app
+    winget: Syncthing.Syncthing
+    scoop: main/syncthing
+  notes:
+    macos:
+      en: "For a menu-bar app on Mac, install the Homebrew version instead of the bare archive."
+      zh: "Mac 上想要顶部菜单栏图标体验，推荐使用 Homebrew 安装桌面版。"
+    windows:
+      en: "After starting, open http://127.0.0.1:8384 in your browser to pick which folders to sync."
+      zh: "运行后在浏览器打开本地管理页（127.0.0.1:8384），即可轻松选择要同步的文件夹。"
+
+- id: kopia
+  repo: kopia/kopia
+  name: Kopia
+  categories: [sync-backup, security-privacy]
+  i18n:
+    en: "Fast encrypted backup tool that saves space and backs up folders to local drives or cloud storage."
+    zh: "快速且省空间的加密备份工具，支持把电脑重要资料定时备份到移动硬盘或各类云存储。"
+  ecosystems:
+    homebrewCask: kopiaui
+    winget: Kopia.KopiaUI
+    scoop: extras/kopiaui
+  assetOverrides:
+    linux-x64: "^KopiaUI-[0-9.]+\\.AppImage$"
+
+- id: keepassxc
+  repo: keepassxreboot/keepassxc
+  name: KeePassXC
+  categories: [security-privacy]
+  licenseOverride: "GPL-3.0-or-later"
+  i18n:
+    en: "Trusted offline password manager that stores all logins in an encrypted file you own."
+    zh: "口碑极佳的本地离线密码管理器，把所有账号密码加密保存在你自己手里，不依赖云端。"
+  ecosystems:
+    homebrewCask: keepassxc
+    winget: KeePassXCTeam.KeePassXC
+    scoop: extras/keepassxc
+    flathub: org.keepassxc.KeePassXC
+  notes:
+    android:
+      en: "Pair with KeePassDX on Android to open the exact same encrypted password file on your phone."
+      zh: "安卓手机搭配 KeePassDX，即可打开并共用同一份加密密码文件。"
+
+- id: cryptomator
+  repo: cryptomator/cryptomator
+  name: Cryptomator
+  categories: [security-privacy, sync-backup]
+  i18n:
+    en: "Encrypt your files locally before uploading them to iCloud, OneDrive, Google Drive, or any cloud."
+    zh: "给网盘文件加一把本地安全锁，先在电脑上加密再同步到云盘，防隐私泄露。"
+  ecosystems:
+    homebrewCask: cryptomator
+    winget: Cryptomator.Cryptomator
+    scoop: extras/cryptomator
+    flathub: org.cryptomator.Cryptomator
+  notes:
+    macos:
+      en: "Use the built-in drive mounting option in Settings if you prefer not to install extra system drivers."
+      zh: "在设置里可直接使用内置方式挂载加密文件夹，无需额外安装系统驱动。"
+
+- id: notesnook
+  repo: streetwriters/notesnook
+  name: Notesnook
+  categories: [notes-knowledge, security-privacy]
+  i18n:
+    en: "Easy-to-use private note app with end-to-end encryption across your desktop and mobile devices."
+    zh: "上手简单的加密私人笔记，界面干净，跨设备同步也能守住隐私。"
+  ecosystems:
+    homebrewCask: notesnook
+    winget: Streetwriters.Notesnook
+    scoop: extras/notesnook
+    flathub: com.notesnook.Notesnook
+    fdroid: com.streetwriters.notesnook
+  notes:
+    android:
+      en: "Desktop installers are available here; Android users can install directly from F-Droid."
+      zh: "此处提供电脑端安装包，安卓手机可直接通过 F-Droid 安装。"
+
+- id: xournalpp
+  repo: xournalpp/xournalpp
+  name: Xournal++
+  categories: [notes-knowledge, reading-docs]
+  i18n:
+    en: "Handwriting note-taking and PDF annotation app with stylus support and clean export."
+    zh: "支持手写笔与 PDF 批注的开源记事本，适合上课记笔记、画草图和在文档上直接标注。"
+  ecosystems:
+    homebrewCask: xournal++
+    winget: Xournal++.Xournal++
+    scoop: extras/xournalpp
+    flathub: com.github.xournalpp.xournalpp
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: onlyoffice
+  repo: ONLYOFFICE/DesktopEditors
+  name: ONLYOFFICE Desktop
+  categories: [productivity, reading-docs]
+  i18n:
+    en: "Free offline office suite for Word, Excel, PowerPoint, and PDF files with high format compatibility."
+    zh: "免费开源的本地办公套件，高度兼容 Word、Excel、PPT 和 PDF 文档的排版与编辑。"
+  ecosystems:
+    homebrewCask: onlyoffice
+    winget: ONLYOFFICE.DesktopEditors
+    scoop: extras/onlyoffice-desktopeditors
+    flathub: org.onlyoffice.desktopeditors
+
+- id: calibre
+  repo: kovidgoyal/calibre
+  name: Calibre
+  categories: [reading-docs]
+  i18n:
+    en: "Complete e-book library manager to organize, convert, read, and transfer books to e-readers."
+    zh: "全能开源电子书管理神器，支持整理书库、转换电子书格式以及传书到各类电纸书设备。"
+  ecosystems:
+    homebrewCask: calibre
+    winget: calibre.calibre
+    scoop: extras/calibre
+    flathub: com.calibre_ebook.calibre
+  notes:
+    linux:
+      en: "Installing from Flathub is the easiest way on Linux desktops."
+      zh: "Linux 桌面用户推荐直接通过软件商店（Flathub）一键安装。"
+
+- id: pdfsam
+  repo: torakiki/pdfsam
+  name: PDFsam Basic
+  categories: [reading-docs, productivity]
+  i18n:
+    en: "Simple offline tool to split, merge, extract, and rotate PDF pages without uploading files."
+    zh: "免费离线的 PDF 拆分、合并、提取页面与旋转工具，所有文件都在本地处理更安心。"
+  ecosystems:
+    homebrewCask: pdfsam-basic
+    winget: PDFsam.PDFsam
+    scoop: extras/pdfsam
+
+- id: zen-browser
+  repo: zen-browser/desktop
+  name: Zen Browser
+  categories: [productivity, security-privacy]
+  i18n:
+    en: "Calm, privacy-focused web browser with vertical tabs, split view, and clean workspaces."
+    zh: "主打高颜值与隐私保护的开源浏览器，内置垂直标签页、分屏浏览与清爽工作区。"
+  ecosystems:
+    homebrewCask: zen
+    winget: Zen-Team.Zen-Browser
+    scoop: extras/zen-browser
+    flathub: app.zen_browser.zen
+
+- id: obs-studio
+  repo: obsproject/obs-studio
+  name: OBS Studio
+  categories: [media-audio, design-creative]
+  i18n:
+    en: "Industry-standard free app for smooth screen recording, tutorials, and live streaming."
+    zh: "免费开源的专业录屏与直播软件，无水印、不限时长，适合录制教程、会议和游戏画面。"
+  ecosystems:
+    homebrewCask: obs
+    winget: OBSProject.OBSStudio
+    scoop: extras/obs-studio
+    flathub: com.obsproject.Studio
+  notes:
+    macos:
+      en: "Grant Screen Recording permission in System Settings on first launch so OBS can capture your screen."
+      zh: "首次录屏需在「系统设置 → 隐私与安全性」中开启录屏权限。"
+
+- id: lossless-cut
+  repo: mifi/lossless-cut
+  name: LosslessCut
+  categories: [media-audio, design-creative]
+  i18n:
+    en: "Cut, trim, and merge video or audio clips in seconds without losing original quality."
+    zh: "秒级无损裁剪与拼接视频/音频的小神器，不用重新转码，画质零损失。"
+  ecosystems:
+    homebrewCask: losslesscut
+    scoop: extras/losslesscut
+    flathub: no.mifi.losslesscut
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+    windows:
+      en: "Unzip the downloaded folder and open LosslessCut directly—no installation needed."
+      zh: "下载后解压文件夹即可直接双击运行，无需安装。"
+
+- id: shotcut
+  repo: mltframework/shotcut
+  name: Shotcut
+  categories: [design-creative, media-audio]
+  i18n:
+    en: "Free multi-track video editor supporting 4K, filters, and broad formats with no watermarks."
+    zh: "免费无水印的开源跨平台视频剪辑软件，支持多轨道编辑、滤镜调色与常见视频格式。"
+  ecosystems:
+    homebrewCask: shotcut
+    winget: Meltytech.Shotcut
+    scoop: extras/shotcut
+    flathub: org.shotcut.Shotcut
+
+- id: feishin
+  repo: jeffvli/feishin
+  name: Feishin
+  categories: [media-audio]
+  i18n:
+    en: "Modern desktop music player built for personal Navidrome, Subsonic, and Jellyfin libraries."
+    zh: "颜值出众的开源桌面音乐播放器，专为连接自建 Navidrome、Jellyfin 等私人曲库打造。"
+  ecosystems:
+    winget: jeffvli.Feishin
+    scoop: extras/feishin
+    flathub: org.jeffvli.feishin
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: darktable
+  repo: darktable-org/darktable
+  name: darktable
+  categories: [design-creative]
+  i18n:
+    en: "Professional photo editor and library manager for camera RAW images (free Lightroom alternative)."
+    zh: "免费无订阅的专业照片后期调色与图库管理软件，相机 RAW 修图好帮手。"
+  ecosystems:
+    homebrewCask: darktable
+    winget: darktable.darktable
+    scoop: extras/darktable
+    flathub: org.darktable.Darktable
+
+- id: freecad
+  repo: FreeCAD/FreeCAD
+  name: FreeCAD
+  categories: [design-creative]
+  i18n:
+    en: "Free 3D modeling app for designing 3D-printable parts, home projects, and mechanical models."
+    zh: "免费开源的 3D 建模软件，适合画 3D 打印零件、家居尺寸图和机械模型。"
+  ecosystems:
+    homebrewCask: freecad
+    winget: FreeCAD.FreeCAD
+    scoop: extras/freecad
+    flathub: org.freecad.FreeCAD
+  assetOverrides:
+    macos-arm64: "^FreeCAD_.*-macOS15-arm64\\.dmg$"
+
+- id: drawio-desktop
+  repo: jgraph/drawio-desktop
+  name: draw.io Desktop
+  categories: [design-creative, productivity]
+  i18n:
+    en: "Offline diagram editor for flowcharts, mind maps, architecture sketches, and floor plans."
+    zh: "完全离线的流程图、思维导图与架构图绘制工具，打开即画，支持导出图片和矢量图。"
+  ecosystems:
+    homebrewCask: drawio
+    winget: JGraph.Draw
+    scoop: extras/draw.io
+    flathub: com.jgraph.drawio.desktop
+
+- id: bruno
+  repo: usebruno/bruno
+  name: Bruno
+  categories: [developer-tools]
+  i18n:
+    en: "Fast, offline API testing tool that stores requests as plain local files with no cloud login."
+    zh: "轻量高速的本地接口调试工具，不用登录云账号，接口配置直接存为本地文件。"
+  ecosystems:
+    homebrewCask: bruno
+    winget: Bruno.Bruno
+    scoop: extras/bruno
+    flathub: com.usebruno.Bruno
+
+- id: tabby
+  repo: Eugeny/tabby
+  name: Tabby
+  categories: [developer-tools]
+  i18n:
+    en: "Modern, customizable terminal app with tabs, split panes, and built-in SSH connection manager."
+    zh: "界面美观的跨平台终端工具，自带多标签、分屏和远程服务器连接管理。"
+  ecosystems:
+    homebrewCask: tabby
+    winget: Eugeny.Tabby
+    scoop: extras/tabby
+
+- id: dbeaver
+  repo: dbeaver/dbeaver
+  name: DBeaver Community
+  categories: [developer-tools]
+  i18n:
+    en: "Visual database tool to browse, query, and export MySQL, PostgreSQL, SQLite, and more."
+    zh: "免费好用的可视化数据库管理工具，一个软件搞定 MySQL、PostgreSQL、SQLite 等常见数据库。"
+  ecosystems:
+    homebrewCask: dbeaver-community
+    winget: DBeaver.DBeaver.Community
+    scoop: extras/dbeaver
+    flathub: io.dbeaver.DBeaverCommunity
+
+- id: vscodium
+  repo: VSCodium/vscodium
+  name: VSCodium
+  categories: [developer-tools]
+  i18n:
+    en: "Clean, community-built edition of VS Code without Microsoft tracking or data collection."
+    zh: "纯净无追踪的开源版 VS Code 代码编辑器，保留熟悉体验且不收集使用数据。"
+  ecosystems:
+    homebrewCask: vscodium
+    winget: VSCodium.VSCodium
+    scoop: extras/vscodium
+    flathub: com.vscodium.codium
+
+- id: ollama
+  repo: ollama/ollama
+  name: Ollama
+  categories: [local-ai, developer-tools]
+  i18n:
+    en: "Run popular open-source AI models right on your own computer with one-click setup and full privacy."
+    zh: "一键在自己电脑本地运行主流开源 AI 大模型，数据留在本地，断网也能用。"
+  ecosystems:
+    homebrewCask: ollama-app
+    winget: Ollama.Ollama
+    scoop: main/ollama
+  assetOverrides:
+    linux-x64: "^ollama-linux-amd64\\.tar\\.zst$"
+    linux-arm64: "^ollama-linux-arm64\\.tar\\.zst$"
+
+- id: anything-llm
+  repo: Mintplex-Labs/anything-llm
+  name: AnythingLLM
+  categories: [local-ai, notes-knowledge]
+  i18n:
+    en: "Private desktop AI assistant that chats with your local PDFs, notes, and documents."
+    zh: "把本地 PDF、笔记和文档变成私人 AI 问答助手，可配合本地模型离线使用。"
+  ecosystems:
+    homebrewCask: anythingllm
+    scoop: extras/anythingllm
+
+- id: vibe
+  repo: thewh1teagle/vibe
+  name: Vibe
+  categories: [local-ai, media-audio]
+  i18n:
+    en: "Offline speech-to-text app that turns audio and video recordings into accurate transcripts."
+    zh: "完全离线运行的本地 AI 语音转文字软件，把会议录音或视频快速整理成带时间戳的文稿。"
+  ecosystems:
+    winget: Thewh1teagle.vibe
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: unigetui
+  repo: Devolutions/UniGetUI
+  name: UniGetUI
+  categories: [utilities, productivity]
+  i18n:
+    en: "Visual app manager to install, update, and back up your desktop apps in one place across Windows, Mac, and Linux."
+    zh: "跨平台桌面软件大管家，用清爽界面一键批量安装、更新和备份你的常用软件。"
+  ecosystems:
+    winget: MartiCliment.UniGetUI
+    scoop: extras/unigetui
+  notes:
+    windows:
+      en: "Import a RelDock bundle file here to restore all your favorite apps on a new PC in one click."
+      zh: "可直接导入本站导出的装机单，换新电脑时一键装回所有常用软件。"
+
+- id: peazip
+  repo: peazip/PeaZip
+  name: PeaZip
+  categories: [utilities]
+  i18n:
+    en: "Free ad-free file archiver that opens and creates ZIP, RAR, 7Z, and 200+ compressed formats."
+    zh: "免费无广告的开源解压缩工具，支持 ZIP、RAR、7Z 等两百多种格式，还能给压缩包加密。"
+  ecosystems:
+    winget: Giorgiotani.Peazip
+    scoop: extras/peazip
+    flathub: io.github.peazip.PeaZip
+  notes:
+    macos:
+      en: "If macOS blocks the first launch, open System Settings -> Privacy & Security and click 'Open Anyway'."
+      zh: "首次打开若提示无法验证，请前往「系统设置 → 隐私与安全性」点击「仍要打开」。"
+
+- id: obtainium
+  repo: ImranR98/Obtainium
+  name: Obtainium
+  categories: [utilities]
+  i18n:
+    en: "Track and update Android apps straight from their official GitHub Releases without an app store."
+    zh: "安卓端直追开源软件更新的神器，直接从作者官方 GitHub 发布页检测并更新安装包。"
+  ecosystems:
+    fdroid: dev.imranr.obtainium.fdroid
+  notes:
+    android:
+      en: "Import your RelDock Android list directly into Obtainium to get automatic update alerts."
+      zh: "支持直接导入本站导出的安卓软件清单，以后自动检测更新。"
+
+- id: syncthing-android
+  repo: researchxxl/syncthing-android
+  name: Syncthing-Fork
+  categories: [sync-backup, file-transfer]
+  i18n:
+    en: "Active Android companion for Syncthing to sync photos and folders directly with your computers."
+    zh: "活跃维护的安卓版 Syncthing 同步工具，让手机照片和文档直接与电脑双向同步。"
+  ecosystems:
+    fdroid: com.github.catfriend1.syncthingfork
+  notes:
+    android:
+      en: "Allow unrestricted background battery usage in phone settings so syncing stays reliable."
+      zh: "如需后台持续同步，建议在手机电池设置中允许它不受限制地后台运行。"
+
+- id: keepassdx
+  repo: Kunzisoft/KeePassDX
+  name: KeePassDX
+  categories: [security-privacy]
+  i18n:
+    en: "Offline Android password manager with fingerprint unlock and autofill, compatible with KeePassXC."
+    zh: "安卓端开源离线密码管理器，支持指纹解锁与自动填充，与电脑端 KeePassXC 密码库完全互通。"
+  ecosystems:
+    fdroid: com.kunzisoft.keepass.libre
+
+- id: aegis
+  repo: beemdevelopment/Aegis
+  name: Aegis Authenticator
+  categories: [security-privacy]
+  i18n:
+    en: "Encrypted, ad-free two-factor authentication (2FA) app for Android with easy local backups."
+    zh: "免费开源的安卓两步验证（2FA）动态口令工具，支持本地加密备份与换机一键迁移。"
+  ecosystems:
+    fdroid: com.beemdevelopment.aegis
+  notes:
+    android:
+      en: "Turn on automatic encrypted backups in Settings so you never lose your codes when switching phones."
+      zh: "建议在设置里开启自动加密备份，换手机时可直接导入，不怕丢失验证码。"
+
+- id: koreader
+  repo: koreader/koreader
+  name: KOReader
+  categories: [reading-docs]
+  i18n:
+    en: "Fast, distraction-free reader for PDF, EPUB, and comics with smart PDF reflow on Android and Linux."
+    zh: "专为深度阅读打造的开源阅读器，PDF 重排切边能力极强，非常适合安卓手机、平板和墨水屏。"
+  ecosystems:
+    flathub: rocks.koreader.KOReader
+    fdroid: org.koreader.launcher.fdroid
+
+- id: auxio
+  repo: OxygenCobalt/Auxio
+  name: Auxio
+  categories: [media-audio]
+  i18n:
+    en: "Fast, ad-free Android music player built purely for your offline local audio collection."
+    zh: "干净无广告的安卓本地音乐播放器，专注流畅播放手机里的高音质本地曲库。"
+  ecosystems:
+    fdroid: org.oxycblt.auxio
+  notes:
+    android:
+      en: "Allow audio library access on first launch so Auxio can scan your local music folder."
+      zh: "首次打开授予读取本地音频权限，即可自动扫描手机里的音乐。"
+
+- id: pocketpal-ai
+  repo: a-ghorbani/pocketpal-ai
+  name: PocketPal AI
+  categories: [local-ai]
+  i18n:
+    en: "Chat with local AI models directly on your Android phone—completely offline and private."
+    zh: "在安卓手机本地直接和 AI 离线对话，不用联网也不上传隐私。"
+  notes:
+    android:
+      en: "Start with a smaller lightweight model inside the app for smooth, fast replies on your phone."
+      zh: "首次使用建议先在应用内下载体积较小的轻量模型，手机运行更流畅省电。"
+
+- id: powertoys
+  repo: microsoft/PowerToys
+  name: Microsoft PowerToys
+  categories: [utilities, productivity]
+  i18n:
+    en: "Official Microsoft open-source utility pack for Windows: window snapping, bulk rename, OCR, and quick launcher."
+    zh: "微软官方开源的 Windows 增强工具箱，内置窗口分屏、批量重命名、屏幕取字和全局快捷启动。"
+  ecosystems:
+    winget: Microsoft.PowerToys
+    scoop: extras/powertoys
+
+- id: iina
+  repo: iina/iina
+  name: IINA
+  categories: [media-audio]
+  i18n:
+    en: "Modern, native macOS video player that plays virtually any video format smoothly with subtitle support."
+    zh: "专为 macOS 打造的现代开源视频播放器，界面原生美观，几乎通吃所有常见视频和字幕格式。"
+  ecosystems:
+    homebrewCask: iina
+
+- id: stats
+  repo: exelban/stats
+  name: Stats
+  categories: [utilities]
+  i18n:
+    en: "Lightweight macOS menu bar monitor for CPU, memory, battery, fan speed, and network activity."
+    zh: "轻量干净的 macOS 顶部菜单栏状态监控工具，一眼查看 CPU、内存、电池温度与实时网速。"
+  ecosystems:
+    homebrewCask: stats

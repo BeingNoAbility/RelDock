@@ -1,0 +1,52 @@
+---
+import type { DetailTableRow } from '../lib/detail-view';
+
+interface Props {
+  rows: DetailTableRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+<div class="overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+  <dl class="divide-y divide-[var(--color-border)] text-sm">
+    <slot name="top" />
+    {rows.map((row) => (
+      <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[200px_1fr] sm:items-start sm:gap-4">
+        <dt class="text-xs font-medium text-[var(--color-muted)]">{row.label}</dt>
+        <dd class="min-w-0 text-xs text-[var(--color-ink)]">
+          <div class="flex flex-wrap items-center gap-2">
+            {row.value && (
+              <span class={row.mono ? 'rd-mono break-all' : ''}>{row.value}</span>
+            )}
+            {row.href && row.linkText && (
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-[var(--color-brand)] hover:underline"
+              >
+                {row.linkText} ↗
+              </a>
+            )}
+            {row.copyValue && row.copyLabel && (
+              <button
+                type="button"
+                data-copy-text={row.copyValue}
+                data-copy-label={row.copyLabel}
+                data-copied-label={row.copiedLabel ?? row.copyLabel}
+                class="rd-btn-secondary px-2 py-0.5 text-[11px]"
+              >
+                {row.copyLabel}
+              </button>
+            )}
+          </div>
+          {row.note && (
+            <p class="mt-1 text-[11px] text-[var(--color-muted)]">{row.note}</p>
+          )}
+        </dd>
+      </div>
+    ))}
+    <slot />
+  </dl>
+</div>

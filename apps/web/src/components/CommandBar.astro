@@ -1,0 +1,26 @@
+---
+interface Props {
+  label: string;
+  command: string;
+  copyLabel: string;
+  copiedLabel: string;
+}
+
+const { label, command, copyLabel, copiedLabel } = Astro.props;
+---
+
+<div class="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-3">
+  <div class="mb-1.5 flex items-center justify-between gap-2">
+    <span class="text-xs font-medium text-[var(--color-muted)]">{label}</span>
+    <button
+      type="button"
+      data-copy-text={command}
+      data-copy-label={copyLabel}
+      data-copied-label={copiedLabel}
+      class="rd-btn-secondary px-2.5 py-1 text-xs"
+    >
+      {copyLabel}
+    </button>
+  </div>
+  <pre class="rd-mono m-0 overflow-x-auto text-xs leading-relaxed text-[var(--color-ink)]"><code>{command}</code></pre>
+</div>

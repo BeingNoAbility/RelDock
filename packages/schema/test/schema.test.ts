@@ -1,0 +1,252 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AppEntitySchema,
+  AppRegistryEntrySchema,
+  AppRegistryListSchema,
+  CatalogMinSchema,
+  CategoriesSchema,
+  DenylistSchema,
+  LatestVersionsSchema,
+  ReleaseAssetMatchSchema,
+  RepoLockStateSchema,
+  ShareStackPayloadSchema,
+  TrustSignalsSchema,
+  UbundleV2Schema,
+  extractSha256FromDigest,
+} from '../src/index.js';
+
+const SAMPLE_SHA256 = 'a'.repeat(64);
+const SAMPLE_DIGEST = `sha256:${SAMPLE_SHA256}`;
+const SAMPLE_TIME = '2026-03-01T12:00:00Z';
+
+describe('packages/schema contracts', () => {
+  it('extracts lowercase sha256 from GitHub digest strings', () => {
+    expect(extractSha256FromDigest(`sha256:${'A'.repeat(64)}`)).toBe(SAMPLE_SHA256);
+    expect(extractSha256FromDigest(null)).toBeNull();
+    expect(extractSha256FromDigest('invalid')).toBeNull();
+  });
+
+  it('validates AppRegistryEntrySchema and enforces unique id/repo in lists', () => {
+    const entry = {
+      id: 'localsend',
+      repo: 'localsend/localsend',
+      name: 'LocalSend',
+      categories: ['file-transfer', 'productivity'],
+      i18n: {
+        en: 'Free, open-source AirDrop alternative over local Wi-Fi.',
+        zh: '免费开源的跨平台局域网文件互传工具。',
+      },
+      ecosystems: {
+        homebrewCask: 'localsend',
+        winget: 'LocalSend.LocalSend',
+        scoop: 'extras/localsend',
+        flathub: 'org.localsend.localsend_app',
+        fdroid: 'org.localsend.localsend_app',
+      },
+      licenseOverride: 'MIT',
+      notes: {
+        macos: '未公证时可在系统设置 -> 隐私与安全性中放行。',
+      },
+      assetOverrides: {
+        android: '.*arm64.*\\.apk$',
+      },
+    };
+
+    expect(AppRegistryEntrySchema.parse(entry).id).toBe('localsend');
+    expect(AppRegistryListSchema.safeParse([entry, entry]).success).toBe(false);
+
+    const invalidRegex = { ...entry, assetOverrides: { android: '[unclosed(' } };
+    expect(AppRegistryEntrySchema.safeParse(invalidRegex).success).toBe(false);
+  });
+
+  it('validates CategoriesSchema and DenylistSchema', () => {
+    const categories = [
+      { id: 'file-transfer', en: 'File Transfer', zh: '文件互传' },
+      { id: 'productivity', en: 'Productivity', zh: '效率办公' },
+    ];
+    expect(CategoriesSchema.parse(categories)).toHaveLength(2);
+    expect(CategoriesSchema.safeParse([categories[0], categories[0]]).success).toBe(false);
+
+    const denylist = {
+      blockedKeywords: ['v2ray', 'clash', 'crack', 'keygen'],
+      blockedTopics: ['proxy-client', 'piracy'],
+      blockedRepos: ['example/bad-repo'],
+    };
+    expect(DenylistSchema.parse(denylist).blockedKeywords).toContain('v2ray');
+  });
+
+  it('validates ReleaseAssetMatchSchema, TrustSignalsSchema, AppEntitySchema, CatalogMinSchema, LatestVersionsSchema', () => {
+    const asset = ReleaseAssetMatchSchema.parse({
+      name: 'LocalSend-1.17.0-macos.dmg',
+      downloadUrl: 'https://github.com/localsend/localsend/releases/download/v1.17.0/LocalSend-1.17.0-macos.dmg',
+      size: 25_000_000,
+      os: 'macos',
+      arch: 'universal',
+      format: 'dmg',
+      installMode: 'installer',
+      score: 0.9,
+      recommended: true,
+      matchedBy: 'heuristic',
+      sha256: SAMPLE_SHA256,
+      digest: SAMPLE_DIGEST,
+      reasons: ['format:dmg(+0.55)', 'arch:inferred-universal(+0.30)'],
+    });
+
+    const trust = TrustSignalsSchema.parse({
+      tier: 'A',
+      label: 'cross-registry-verified',
+      repoPinned: true,
+      hasDigest: true,
+      immutableRelease: true,
+      hasAttestation: true,
+      flathubVerified: true,
+      fdroidListed: true,
+      crossRegistry: [
+        {
+          source: 'homebrew-cask',
+          status: 'verified',
+          upstreamVersion: '1.17.0',
+          upstreamSha256: SAMPLE_SHA256,
+          checkedAt: SAMPLE_TIME,
+        },
+      ],
+      frozen: false,
+      freezeReasons: [],
+    });
+
+    const appEntity = AppEntitySchema.parse({
+      schemaVersion: 1,
+      id: 'localsend',
+      repo: 'localsend/localsend',
+      repoDatabaseId: 526417811,
+      ownerId: 112640262,
+      name: 'LocalSend',
+      categories: ['file-transfer'],
+      i18n: { en: 'Local Wi-Fi transfer', zh: '局域网互传' },
+      license: { spdxId: 'MIT', osiApproved: true },
+      platforms: ['macos'],
+      ecosystems: { homebrewCask: 'localsend' },
+      notes: {},
+      release: {
+        tag: 'v1.17.0',
+        publishedAt: SAMPLE_TIME,
+        htmlUrl: 'https://github.com/localsend/localsend/releases/tag/v1.17.0',
+      },
+      assets: [asset],
+      assetGroups: [{ os: 'macos', arch: 'universal', recommended: asset, alternatives: [] }],
+      trust,
+      syncedAt: SAMPLE_TIME,
+    });
+    expect(appEntity.repoDatabaseId).toBe(526417811);
+
+    const catalogMin = CatalogMinSchema.parse({
+      schemaVersion: 1,
+      generatedAt: SAMPLE_TIME,
+      categories: [{ id: 'file-transfer', en: 'File Transfer', zh: '文件互传' }],
+      apps: [
+        {
+          id: 'localsend',
+          name: 'LocalSend',
+          repo: 'localsend/localsend',
+          categories: ['file-transfer'],
+          i18n: { en: 'Local Wi-Fi transfer', zh: '局域网互传' },
+          platforms: ['macos'],
+          latestTag: 'v1.17.0',
+          publishedAt: SAMPLE_TIME,
+          trustTier: 'A',
+          frozen: false,
+        },
+      ],
+    });
+    expect(catalogMin.apps).toHaveLength(1);
+
+    const latestVersions = LatestVersionsSchema.parse({
+      localsend: {
+        tag: 'v1.17.0',
+        publishedAt: SAMPLE_TIME,
+        url: 'https://github.com/localsend/localsend/releases/tag/v1.17.0',
+      },
+    });
+    expect(latestVersions.localsend?.tag).toBe('v1.17.0');
+  });
+
+  it('validates RepoLockStateSchema with immutable repository_id + owner_id pinning', () => {
+    const lock = RepoLockStateSchema.parse({
+      schema_version: 1,
+      updated_at: SAMPLE_TIME,
+      repos: {
+        localsend: {
+          repository_id: 526417811,
+          owner_id: 112640262,
+          repo: 'localsend/localsend',
+          last_tag: 'v1.17.0',
+          last_published_at: SAMPLE_TIME,
+          asset_digests: { 'LocalSend-1.17.0-macos.dmg': SAMPLE_DIGEST },
+          asset_sizes: { 'LocalSend-1.17.0-macos.dmg': 25_000_000 },
+          frozen: false,
+          freeze_reasons: [],
+          locked_at: SAMPLE_TIME,
+        },
+      },
+    });
+    expect(lock.repos.localsend?.owner_id).toBe(112640262);
+  });
+
+  it('hard-locks UbundleV2Schema against SkipHashCheck=true and CustomParameters injection', () => {
+    const safeBundle = {
+      export_version: 2,
+      packages: [
+        {
+          Id: 'LocalSend.LocalSend',
+          Name: 'LocalSend',
+          Version: '1.17.0',
+          Source: 'winget',
+          ManagerName: 'Winget',
+          InstallationOptions: {
+            SkipHashCheck: false,
+            CustomParameters: [],
+          },
+        },
+      ],
+      incompatible_packages_info: '',
+      incompatible_packages: [],
+    };
+    expect(UbundleV2Schema.parse(safeBundle).export_version).toBe(2);
+
+    const unsafeSkipHash = structuredClone(safeBundle);
+    (unsafeSkipHash.packages[0]!.InstallationOptions as Record<string, unknown>).SkipHashCheck = true;
+    expect(UbundleV2Schema.safeParse(unsafeSkipHash).success).toBe(false);
+
+    const unsafeParams = structuredClone(safeBundle);
+    (unsafeParams.packages[0]!.InstallationOptions as Record<string, unknown>).CustomParameters = [
+      '--override',
+      'calc.exe',
+    ];
+    expect(UbundleV2Schema.safeParse(unsafeParams).success).toBe(false);
+
+    const unsafeVersion = { ...safeBundle, export_version: 1 };
+    expect(UbundleV2Schema.safeParse(unsafeVersion).success).toBe(false);
+  });
+
+  it('enforces ShareStackPayloadSchema safety against HTML or unknown keys', () => {
+    expect(
+      ShareStackPayloadSchema.parse({ v: 1, title: 'My Dev Setup', ids: ['localsend', 'zed'] }).ids,
+    ).toEqual(['localsend', 'zed']);
+
+    expect(
+      ShareStackPayloadSchema.safeParse({
+        v: 1,
+        title: '<script>alert(1)</script>',
+        ids: ['localsend'],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      ShareStackPayloadSchema.safeParse({
+        v: 1,
+        ids: ['localsend'],
+        customUrl: 'https://evil.example/payload.ps1',
+      }).success,
+    ).toBe(false);
+  });
+});

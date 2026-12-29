@@ -1,0 +1,23 @@
+---
+interface Props {
+  tone: 'green' | 'amber' | 'gray' | 'red';
+  label: string;
+  proLabel?: string;
+  className?: string;
+}
+
+const { tone, label, proLabel, className = '' } = Astro.props;
+const dotClass = `rd-dot rd-dot-${tone}`;
+---
+
+<span class={`inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)] ${className}`}>
+  <span class={dotClass} aria-hidden="true"></span>
+  {proLabel ? (
+    <>
+      <span data-simple-only>{label}</span>
+      <span data-pro-only>{proLabel}</span>
+    </>
+  ) : (
+    <span>{label}</span>
+  )}
+</span>

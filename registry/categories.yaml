@@ -1,0 +1,44 @@
+# Consumer-friendly categories for RelDock (bilingual, jargon-free)
+- id: file-transfer
+  en: File Transfer
+  zh: 文件互传
+
+- id: sync-backup
+  en: Sync & Backup
+  zh: 跨端同步
+
+- id: notes-knowledge
+  en: Notes & Knowledge
+  zh: 笔记知识
+
+- id: reading-docs
+  en: Reading & Docs
+  zh: 文档阅读
+
+- id: media-audio
+  en: Media & Audio
+  zh: 影音播放
+
+- id: design-creative
+  en: Design & Creative
+  zh: 图像创作
+
+- id: security-privacy
+  en: Passwords & Privacy
+  zh: 密码隐私
+
+- id: productivity
+  en: Productivity
+  zh: 效率办公
+
+- id: developer-tools
+  en: Developer Tools
+  zh: 开发工具
+
+- id: local-ai
+  en: Local AI
+  zh: 本地 AI
+
+- id: utilities
+  en: System Utilities
+  zh: 实用工具

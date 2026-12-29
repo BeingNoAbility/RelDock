@@ -1,0 +1,45 @@
+---
+import { withBase, withSite } from '../lib/paths';
+import '../styles/app.css';
+
+const zhHref = withBase('zh/');
+const enHref = withBase('en/');
+const zhCanonical = withSite('zh/', Astro.site);
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta http-equiv="refresh" content={`0;url=${zhHref}`} />
+    <title>RelDock</title>
+    <link rel="canonical" href={zhCanonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase('icon.svg')} />
+    <link rel="manifest" href={withBase('manifest.webmanifest')} />
+  </head>
+  <body class="flex min-h-screen items-center justify-center p-6">
+    <main class="rd-card max-w-md space-y-3 p-6 text-center">
+      <h1 class="m-0 text-lg font-semibold text-[var(--color-ink)]">RelDock</h1>
+      <p class="m-0 text-xs text-[var(--color-muted)]">
+        正在前往简体中文工作台… / Redirecting to workspace…
+      </p>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <a href={zhHref} class="rd-btn-primary text-xs">进入中文版</a>
+        <a href={enHref} class="rd-btn-secondary text-xs">Open English</a>
+      </div>
+    </main>
+  </body>
+</html>

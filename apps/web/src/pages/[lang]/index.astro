@@ -1,0 +1,127 @@
+---
+import AppCard from '../../components/AppCard.astro';
+import { getMessages, LOCALES, type Locale } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjectRepo } from '../../lib/paths';
+import { getAllApps, getCategories } from '../../lib/snapshot';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const t = getMessages(locale);
+const apps = getAllApps();
+const categories = getCategories();
+const projectRepo = getProjectRepo();
+
+const countTemplate =
+  locale === 'zh' ? '显示 {visible} / {total} 款软件' : 'Showing {visible} of {total} apps';
+const funnelDescTemplate =
+  locale === 'zh'
+    ? '可以一键提交 {repo} 的收录申请，表单已自动填好仓库信息。'
+    : 'Request to add {repo} with a pre-filled GitHub Issue form.';
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.home.title}
+  description={t.home.description}
+  pagePath=""
+  activeNav="catalog"
+>
+  <section class="mb-6 space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative flex-1">
+        <label for="rd-search" class="sr-only">{t.home.searchPlaceholder}</label>
+        <input
+          id="rd-search"
+          type="search"
+          autocomplete="off"
+          placeholder={t.home.searchPlaceholder}
+          class="w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-brand)] focus:outline-none"
+        />
+      </div>
+
+      <div class="flex items-center justify-between gap-4 sm:justify-end">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-muted)] select-none">
+          <input
+            id="rd-only-device"
+            type="checkbox"
+            class="h-4 w-4 rounded border-[var(--color-border)] accent-[var(--color-brand)]"
+          />
+          <span>{t.home.onlyCurrentDevice}</span>
+        </label>
+
+        <span
+          id="rd-count-label"
+          data-template={countTemplate}
+          class="rd-mono text-xs text-[var(--color-muted)]"
+        >
+          {t.home.showingCount(apps.length, apps.length)}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Categories">
+      <button
+        type="button"
+        data-cat-btn="all"
+        aria-pressed="true"
+        class="rd-pill rd-pill-active"
+      >
+        {t.home.allCategories}
+      </button>
+      {categories.map((cat) => (
+        <button
+          type="button"
+          data-cat-btn={cat.id}
+          aria-pressed="false"
+          class="rd-pill"
+        >
+          {locale === 'zh' ? cat.zh : cat.en}
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section
+    id="rd-funnel"
+    data-project-repo={projectRepo}
+    data-desc-template={funnelDescTemplate}
+    class="rd-hidden rd-card mb-6 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center"
+  >
+    <div class="space-y-1">
+      <h2 class="m-0 text-sm font-semibold text-[var(--color-ink)]">{t.home.funnelTitle}</h2>
+      <p id="rd-funnel-desc" class="m-0 text-xs text-[var(--color-muted)]"></p>
+    </div>
+    <a
+      id="rd-funnel-link"
+      href={`https://github.com/${projectRepo}/issues/new`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="rd-btn-primary shrink-0 text-xs"
+    >
+      {t.home.funnelBtn} ↗
+    </a>
+  </section>
+
+  <section
+    id="rd-catalog-grid"
+    class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+    aria-label={t.nav.catalog}
+  >
+    {apps.map((app) => (
+      <AppCard app={app} locale={locale} />
+    ))}
+  </section>
+
+  <section id="rd-empty-state" class="rd-hidden rd-card mt-6 p-10 text-center">
+    <p class="m-0 text-sm font-medium text-[var(--color-ink)]">{t.home.emptyTitle}</p>
+    <p class="mt-1.5 mb-0 text-xs text-[var(--color-muted)]">{t.home.emptyHint}</p>
+  </section>
+
+  <script>
+    import '../../islands/home-client';
+  </script>
+</BaseLayout>
