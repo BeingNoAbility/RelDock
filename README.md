@@ -1,8 +1,14 @@
 English | [简体中文](./README.zh-CN.md)
 
-# RelDock
+<p align="center">
+  <img src="./apps/web/public/icon.svg" width="84" height="84" alt="RelDock Logo" />
+</p>
 
-**Zero-cost, forkable cross-platform open-source app workbench** — track, verify, and ship curated open-source apps across **Android, macOS, Windows, and Linux** on pure GitHub Pages (`USD 0.00 / month`).
+<h1 align="center">RelDock</h1>
+
+<p align="center">
+  <strong>Zero-cost, forkable cross-platform open-source app workbench</strong> — track, verify, and ship curated open-source apps across <strong>Android, macOS, Windows, and Linux</strong> on pure GitHub Pages (<code>USD 0.00 / month</code>).
+</p>
 
 ---
 

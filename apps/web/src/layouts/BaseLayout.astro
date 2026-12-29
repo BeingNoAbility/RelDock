@@ -30,6 +30,7 @@ const siteOrigin = getSiteOrigin(Astro.site);
 const storagePrefix = getStoragePrefix();
 
 const canonicalUrl = withSite(`${locale}/${cleanPagePath}`, Astro.site);
+const ogImageUrl = withSite('og-image.png', Astro.site);
 const altHref = withBase(`${altLocale}/${cleanPagePath}`);
 const zhCanonical = withSite(`zh/${cleanPagePath}`, Astro.site);
 const enCanonical = withSite(`en/${cleanPagePath}`, Astro.site);
@@ -66,6 +67,16 @@ const csp = [
     <link rel="alternate" hreflang="x-default" href={zhCanonical} />
     <link rel="manifest" href={withBase('manifest.webmanifest')} />
     <link rel="icon" type="image/svg+xml" href={withBase('icon.svg')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase('icon-192.png')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('apple-touch-icon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link
       rel="alternate"
       type="application/atom+xml"

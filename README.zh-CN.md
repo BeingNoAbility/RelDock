@@ -1,8 +1,14 @@
 [English](./README.md) | 简体中文
 
-# RelDock
+<p align="center">
+  <img src="./apps/web/public/icon.svg" width="84" height="84" alt="RelDock Logo" />
+</p>
 
-**严格零成本、可一键 Fork 的跨平台开源软件工作台** —— 基于纯 GitHub Actions 与 GitHub Pages，统一管理 **Android、macOS、Windows、Linux** 四端精选开源软件的官方下载入口、供应链透明校验、本地版本雷达与换机装机清单，月成本 **USD 0.00**。
+<h1 align="center">RelDock</h1>
+
+<p align="center">
+  <strong>严格零成本、可一键 Fork 的跨平台开源软件工作台</strong> —— 基于纯 GitHub Actions 与 GitHub Pages，统一管理 <strong>Android、macOS、Windows、Linux</strong> 四端精选开源软件的官方下载入口、供应链透明校验、本地版本雷达与换机装机清单，月成本 <strong>USD 0.00</strong>。
+</p>
 
 ---
 
