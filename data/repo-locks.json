@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T10:52:28.043Z",
+  "updated_at": "2026-12-30T08:47:30.049Z",
   "repos": {
     "aegis": {
       "repository_id": 65757761,
@@ -990,34 +990,34 @@
       "repository_id": 13233158,
       "owner_id": 7725691,
       "repo": "obsproject/obs-studio",
-      "last_tag": "33.0.3",
-      "last_published_at": "2026-11-22T02:06:35Z",
+      "last_tag": "33.1.0",
+      "last_published_at": "2026-12-29T23:13:14Z",
       "asset_digests": {
-        "OBS-Studio-33.0.3-macOS-Apple-dSYMs.tar.xz": "sha256:df085a33a9fbc20a66ef15896d06bdd8dcbc3104a241f1646041cfb60882d1d9",
-        "OBS-Studio-33.0.3-macOS-Apple.dmg": "sha256:92212873b6f84c54285203cac3f846590ac00dfad76b312cf266100ff5edf0c8",
-        "OBS-Studio-33.0.3-macOS-Intel-dSYMs.tar.xz": "sha256:058fecb411607520a3ae0e7c25fd26d593ad2f687e34f17c7da8b24abae12e69",
-        "OBS-Studio-33.0.3-macOS-Intel.dmg": "sha256:45269723d1265563524cb3d635fe090a0b0e1104e3a2eb02ee5355bd16742903",
-        "OBS-Studio-33.0.3-Ubuntu-26.04-x86_64-dbsym.ddeb": "sha256:ec40979911d648826acd5ee1beb26db143b63516a65ed18bf063c437e2d96f5e",
-        "OBS-Studio-33.0.3-Ubuntu-26.04-x86_64.deb": "sha256:5056f517efafcf720047fb3848e5c04398ddbd9caea548f5e2024ed32c97689a",
-        "OBS-Studio-33.0.3-Windows-arm64.zip": "sha256:be4796536a182f2c04c719b6edd7aa704ea4c083d5e511913d380ccfea00facf",
-        "OBS-Studio-33.0.3-Windows-x64-Installer.exe": "sha256:700be33c01468c2a1e43820bbcc49ba914f570f0f82250022bb680fba43b2a67",
-        "OBS-Studio-33.0.3-Windows-x64.zip": "sha256:18a68c325adbda6f6082d5281021a8d1e35a6432842800618e8690b71925c107"
+        "OBS-Studio-33.1.0-macOS-Apple-dSYMs.tar.xz": "sha256:a6cda1ca1f60c948f465af83d04237362d2737175d56730fb9d5300134c6acc9",
+        "OBS-Studio-33.1.0-macOS-Apple.dmg": "sha256:c881f919b9f5e44f5021828828f519ee7d08f4a1b3bf86a42c5495f306aa33a2",
+        "OBS-Studio-33.1.0-macOS-Intel-dSYMs.tar.xz": "sha256:3ef1b4b5a2866b0730cb8403b0dfe99f9da3be8718faba76e13b185855c2306e",
+        "OBS-Studio-33.1.0-macOS-Intel.dmg": "sha256:44f0ffbff2dab3c8f77360498943d6fcb7c608a9f501298dc10e55727794dfa3",
+        "OBS-Studio-33.1.0-Ubuntu-26.04-x86_64-dbsym.ddeb": "sha256:7479c301b6cb16859453e53457b504383fa6c89695c94032bdb99ab96d3ba5d9",
+        "OBS-Studio-33.1.0-Ubuntu-26.04-x86_64.deb": "sha256:39f6de18a2729d8b38f4a61ca764091aadeb482b75d23c8b7922bc949e6f7b7a",
+        "OBS-Studio-33.1.0-Windows-arm64.zip": "sha256:3a026c3446782092f916feedebadbe3304a9615a66f178c57e818085e6854b09",
+        "OBS-Studio-33.1.0-Windows-x64-Installer.exe": "sha256:dd4ad6c5de5ed5ed0883d96b7eb537dae3184b99e873c8d705895b7530d1171d",
+        "OBS-Studio-33.1.0-Windows-x64.zip": "sha256:1b2d33a68e3177683ea16e317952d6174628b396e4470c2ecbec28ba7bd87824"
       },
       "asset_sizes": {
-        "target:linux:x64": 159285850,
-        "target:macos:arm64": 209590030,
-        "target:macos:x64": 221815078,
-        "target:windows:arm64": 210119591,
-        "target:windows:x64": 193809816,
-        "OBS-Studio-33.0.3-macOS-Apple.dmg": 209590030,
-        "OBS-Studio-33.0.3-macOS-Intel.dmg": 221815078,
-        "OBS-Studio-33.0.3-Ubuntu-26.04-x86_64.deb": 159285850,
-        "OBS-Studio-33.0.3-Windows-arm64.zip": 210119591,
-        "OBS-Studio-33.0.3-Windows-x64-Installer.exe": 193809816
+        "target:linux:x64": 159574206,
+        "target:macos:arm64": 209749838,
+        "target:macos:x64": 221952406,
+        "target:windows:arm64": 210385929,
+        "target:windows:x64": 194166512,
+        "OBS-Studio-33.1.0-macOS-Apple.dmg": 209749838,
+        "OBS-Studio-33.1.0-macOS-Intel.dmg": 221952406,
+        "OBS-Studio-33.1.0-Ubuntu-26.04-x86_64.deb": 159574206,
+        "OBS-Studio-33.1.0-Windows-arm64.zip": 210385929,
+        "OBS-Studio-33.1.0-Windows-x64-Installer.exe": 194166512
       },
       "frozen": false,
       "freeze_reasons": [],
-      "locked_at": "2026-12-29T07:10:56.594Z"
+      "locked_at": "2026-12-30T08:47:30.049Z"
     },
     "obtainium": {
       "repository_id": 523534328,
