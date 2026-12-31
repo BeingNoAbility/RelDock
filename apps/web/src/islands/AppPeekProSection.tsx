@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { getMessages, type Locale } from '../i18n';
+import { getDeeplinkMessages } from '../i18n/deeplinks';
 import { copyToClipboard } from '../lib/client-runtime';
+import type { ExternalAppLink } from '../lib/external-links';
 import type { PackageManagerCommand } from '../lib/native-commands';
 import type { PeekViewModel } from '../lib/peek-client';
 
@@ -51,6 +53,56 @@ function ProCommandsList({
   );
 }
 
+function ProExternalLinksList({
+  links,
+  locale,
+}: {
+  links: readonly ExternalAppLink[];
+  locale: Locale;
+}) {
+  if (links.length === 0) {
+    return null;
+  }
+  const d = getDeeplinkMessages(locale);
+  return (
+    <div class="space-y-2">
+      <div class="text-[11px] font-medium text-[var(--color-muted)]">{d.heading}</div>
+      <div class="space-y-1.5">
+        {links.map((link) => (
+          <div
+            key={`${link.os}-${link.id}`}
+            class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-2"
+          >
+            <a
+              href={link.uri}
+              class="rd-btn-secondary px-2.5 py-1 text-xs hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+            >
+              {d.openInTool(link.toolName)}
+            </a>
+            {link.guideExternal ? (
+              <a
+                href={link.guideHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[11px] text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline"
+              >
+                {d.installGuideExternal(link.toolName)} ↗
+              </a>
+            ) : (
+              <a
+                href={link.guideHref}
+                class="text-[11px] text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline"
+              >
+                {d.installGuideInternal(link.toolName)} →
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ProShaRow({ model, locale }: { model: PeekViewModel; locale: Locale }) {
   const t = getMessages(locale).detail;
   if (!model.resolved) {
@@ -92,6 +144,7 @@ export function AppPeekProSection({
     >
       <div class="font-semibold text-[var(--color-ink)]">{t.peek.proSectionHeading}</div>
       <ProCommandsList commands={model.osCommands} copyLabel={t.detail.copyBtn} copiedLabel={t.detail.copiedBtn} />
+      <ProExternalLinksList links={model.externalLinks} locale={locale} />
       {model.androidStores && (
         <div class="flex flex-wrap items-center gap-2">
           {model.androidStores.fdroidUrl && (

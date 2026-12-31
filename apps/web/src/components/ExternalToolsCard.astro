@@ -1,0 +1,79 @@
+---
+import { buildObtainiumDeepLink } from '@reldock/exporters';
+import type { AppEntity } from '@reldock/schema';
+import type { Locale } from '../i18n';
+import { getDeeplinkMessages } from '../i18n/deeplinks';
+import {
+  buildExternalAppLinks,
+  groupExternalAppLinksByOs,
+} from '../lib/external-links';
+import { getBasePath } from '../lib/paths';
+
+interface Props {
+  app: AppEntity;
+  locale: Locale;
+}
+
+const { app, locale } = Astro.props;
+const d = getDeeplinkMessages(locale);
+const links = app.trust.frozen
+  ? []
+  : buildExternalAppLinks(app, locale, getBasePath(), {
+      buildObtainiumUri: (targetApp) =>
+        buildObtainiumDeepLink(targetApp, targetApp.release.htmlUrl).deepLink,
+    });
+const groups = groupExternalAppLinksByOs(links);
+const supportedOsAttr = groups.map((group) => group.os).join(' ');
+---
+
+{!app.trust.frozen && groups.length > 0 && (
+  <div data-for-os={supportedOsAttr}>
+    <details class="rd-disclosure rd-card overflow-hidden">
+      <summary class="flex items-center justify-between gap-3 px-5 py-3.5 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-canvas)]">
+        <span class="flex min-w-0 items-center gap-2">
+          <span class="rd-chevron shrink-0 text-xs text-[var(--color-muted)]" aria-hidden="true">▸</span>
+          <span class="truncate">{d.heading}</span>
+        </span>
+        <span class="hidden text-xs font-normal text-[var(--color-muted)] sm:inline">
+          {d.collapsedHint}
+        </span>
+      </summary>
+      <div class="space-y-3 border-t border-[var(--color-border)] px-5 py-4">
+        <p class="m-0 text-xs text-[var(--color-muted)] sm:hidden">
+          {d.collapsedHint}
+        </p>
+        {groups.map((group) => (
+          <div data-for-os={group.os} class="space-y-2.5">
+            {group.links.map((link) => (
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2.5">
+                <a
+                  href={link.uri}
+                  class="rd-btn-secondary text-xs hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+                >
+                  {d.openInTool(link.toolName)}
+                </a>
+                {link.guideExternal ? (
+                  <a
+                    href={link.guideHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline"
+                  >
+                    {d.installGuideExternal(link.toolName)} ↗
+                  </a>
+                ) : (
+                  <a
+                    href={link.guideHref}
+                    class="text-xs text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline"
+                  >
+                    {d.installGuideInternal(link.toolName)} →
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </details>
+  </div>
+)}

@@ -1,5 +1,6 @@
 import type { AppEntity, PlatformOs } from '@reldock/schema';
 import { getMessages, localizeNote, truncateSha256, type Locale } from '../i18n';
+import { buildExternalAppLinksForOs, type ExternalAppLink } from './external-links';
 import {
   buildAndroidStoreLinks,
   buildNativeCommands,
@@ -97,6 +98,7 @@ export interface PeekViewModel {
   resolved: ResolvedTargetAsset | null;
   installNote: string | null;
   osCommands: PackageManagerCommand[];
+  externalLinks: ExternalAppLink[];
   androidStores: AndroidStoreLinks | null;
   sha256: string | null;
   truncatedSha256: string;
@@ -167,6 +169,7 @@ export function resolvePeekModel(
     resolved,
     installNote: localizeNote(app.notes?.[currentOs], locale),
     osCommands: buildNativeCommands(app).filter((c) => c.os === currentOs),
+    externalLinks: buildExternalAppLinksForOs(app, currentOs, locale, normalizedBase),
     androidStores: currentOs === 'android' ? buildAndroidStoreLinks(app) : null,
     sha256,
     truncatedSha256: truncateSha256(sha256),

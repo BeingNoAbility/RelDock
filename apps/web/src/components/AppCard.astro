@@ -37,26 +37,21 @@ const statusProLabel = app.trust.frozen
       : t.trust.tierCPro;
 
 const supportedOsNames = app.platforms.map((p) => t.osNames[p]).join(' / ');
-const searchIndex = [
-  app.name,
-  app.id,
-  app.repo,
-  app.i18n.zh,
-  app.i18n.en,
-  ...(app.alternativesTo ?? []),
-]
-  .join(' ')
-  .toLowerCase();
+const searchDesc = `${app.i18n.zh} ${app.i18n.en}`;
+const searchAlts = (app.alternativesTo ?? []).join('|');
 ---
 
 <article
   class="rd-card rd-card-interactive flex flex-col justify-between gap-3 p-4 sm:p-5"
   data-app-card={app.id}
+  data-app-id={app.id}
+  data-name={app.name}
   data-repo={app.repo.toLowerCase()}
+  data-desc={searchDesc}
+  data-alts={searchAlts}
   data-categories={app.categories.join(' ')}
   data-targets={plan.supportedTargets.join(' ')}
   data-published-at={app.release.publishedAt}
-  data-search={searchIndex}
 >
   <a
     href={detailUrl}
@@ -99,6 +94,8 @@ const searchIndex = [
       ›
     </span>
   </a>
+
+  <p data-match-reason class="rd-hidden m-0 truncate text-[11px] text-[var(--color-muted)]"></p>
 
   <div class="flex items-center justify-between gap-3">
     <a

@@ -1,0 +1,54 @@
+---
+import { getMessages, type Locale } from '../i18n';
+import { getPwaMessages } from '../i18n/pwa';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const pwa = getPwaMessages(locale);
+---
+
+<footer class="mt-auto border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-[var(--color-muted)] sm:px-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <p class="m-0">{t.footer.note}</p>
+        <p class="m-0">{t.footer.forkHint}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href={withBase('api/v1/feeds/all.xml')} class="hover:text-[var(--color-brand)]">
+          {t.footer.allFeed}
+        </a>
+        <a href={withBase('api/v1/catalog.min.json')} class="hover:text-[var(--color-brand)]">
+          {t.footer.catalogJson}
+        </a>
+        <button
+          type="button"
+          id="rd-pwa-install-btn"
+          class="rd-hidden rd-pill text-xs"
+        >
+          {pwa.installBtn}
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="rd-pwa-ios-hint"
+      role="status"
+      class="rd-hidden flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs text-[var(--color-muted)]"
+    >
+      <span>{pwa.iosGuide}</span>
+      <button
+        type="button"
+        id="rd-pwa-ios-dismiss"
+        class="font-medium text-[var(--color-brand)] hover:underline"
+      >
+        {pwa.iosDismiss}
+      </button>
+    </div>
+  </div>
+</footer>

@@ -1,5 +1,6 @@
 ---
 import DeviceSwitcher from '../components/DeviceSwitcher.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { getMessages, otherLocale, type Locale } from '../i18n';
 import { getBasePath, getSiteOrigin, getStoragePrefix, withBase, withSite } from '../lib/paths';
 import '../styles/app.css';
@@ -42,6 +43,7 @@ const csp = [
   "img-src 'self' data:",
   "connect-src 'self'",
   "font-src 'self'",
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -78,12 +80,9 @@ const csp = [
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImageUrl} />
     <link
-      rel="alternate"
-      type="application/atom+xml"
-      title={`${t.siteName} — ${t.footer.allFeed}`}
-      href={withBase('api/v1/feeds/all.xml')}
+      rel="alternate" type="application/atom+xml"
+      title={`${t.siteName} — ${t.footer.allFeed}`} href={withBase('api/v1/feeds/all.xml')}
     />
-
     <script is:inline src={withBase('boot.js')}></script>
   </head>
   <body class="flex min-h-screen flex-col">
@@ -95,13 +94,7 @@ const csp = [
               href={withBase(`${locale}/`)}
               class="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-[var(--color-ink)]"
             >
-              <img
-                src={withBase('icon.svg')}
-                alt=""
-                width="24"
-                height="24"
-                class="h-6 w-6 rounded-[6px]"
-              />
+              <img src={withBase('icon.svg')} alt="" width="24" height="24" class="h-6 w-6 rounded-[6px]" />
               <span>{t.siteName}</span>
             </a>
 
@@ -137,30 +130,19 @@ const csp = [
           <div class="flex items-center gap-2">
             <div
               class="inline-flex rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-0.5"
-              role="group"
-              aria-label="Mode"
+              role="group" aria-label="Mode"
             >
               <button
-                type="button"
-                data-mode-btn="simple"
+                type="button" data-mode-btn="simple"
                 class="rounded-[8px] border border-transparent px-2.5 py-1 text-xs font-medium text-[var(--color-muted)] transition-colors"
-              >
-                {t.nav.simpleMode}
-              </button>
+              >{t.nav.simpleMode}</button>
               <button
-                type="button"
-                data-mode-btn="pro"
+                type="button" data-mode-btn="pro"
                 class="rounded-[8px] border border-transparent px-2.5 py-1 text-xs font-medium text-[var(--color-muted)] transition-colors"
-              >
-                {t.nav.proMode}
-              </button>
+              >{t.nav.proMode}</button>
             </div>
 
-            <a
-              href={altHref}
-              class="rd-pill"
-              hreflang={altLocale === 'zh' ? 'zh-CN' : 'en'}
-            >
+            <a href={altHref} class="rd-pill" hreflang={altLocale === 'zh' ? 'zh-CN' : 'en'}>
               {t.nav.switchLangLabel}
             </a>
           </div>
@@ -178,25 +160,13 @@ const csp = [
       <slot />
     </main>
 
-    <footer class="mt-auto border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div class="space-y-1">
-          <p class="m-0">{t.footer.note}</p>
-          <p class="m-0">{t.footer.forkHint}</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <a href={withBase('api/v1/feeds/all.xml')} class="hover:text-[var(--color-brand)]">
-            {t.footer.allFeed}
-          </a>
-          <a href={withBase('api/v1/catalog.min.json')} class="hover:text-[var(--color-brand)]">
-            {t.footer.catalogJson}
-          </a>
-        </div>
-      </div>
-    </footer>
+    <SiteFooter locale={locale} />
 
     <script>
       import '../islands/header-client';
+    </script>
+    <script>
+      import '../islands/pwa-client';
     </script>
   </body>
 </html>

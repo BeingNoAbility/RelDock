@@ -20,7 +20,9 @@
     "build:web": "pnpm --filter @reldock/web build",
     "verify:stage1": "tsx scripts/verify-stage1.ts",
     "verify:stage2": "pnpm --filter @reldock/pipeline verify:stage2",
-    "verify:all": "pnpm typecheck && pnpm lint && pnpm test && pnpm verify:stage1 && pnpm verify:stage2"
+    "verify:web": "tsx scripts/verify-web.ts",
+    "verify:all": "pnpm typecheck && pnpm lint && pnpm test && pnpm verify:stage1 && pnpm verify:stage2",
+    "verify:release": "pnpm verify:all && pnpm build:web && pnpm verify:web"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

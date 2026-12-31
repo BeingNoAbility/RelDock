@@ -118,6 +118,12 @@ jobs:
           RELDOCK_STORAGE_PREFIX: ${{ steps.site_env.outputs.prefix }}
         run: pnpm build:web
 
+      - name: Verify static Astro build output (security, links, PWA & budgets)
+        env:
+          RELDOCK_BASE: ${{ steps.site_env.outputs.base }}
+          RELDOCK_STORAGE_PREFIX: ${{ steps.site_env.outputs.prefix }}
+        run: pnpm verify:web
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

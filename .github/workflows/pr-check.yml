@@ -37,10 +37,10 @@ jobs:
       - name: Typecheck all workspaces
         run: pnpm typecheck
 
-      - name: Run anti-monolith & layering ESLint gate
+      - name: Run anti-monolith, layering & security ESLint gate
         run: pnpm lint
 
-      - name: Run unit tests
+      - name: Run unit tests (including verify-web audit fixtures)
         run: pnpm test
 
       - name: Run registry schema & denylist compliance gate

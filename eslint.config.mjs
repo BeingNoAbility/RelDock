@@ -5,6 +5,7 @@ import importX from 'eslint-plugin-import-x';
 import astroPlugin from 'eslint-plugin-astro';
 import { LAYER_ZONES } from './eslint-rules/layer-zones.mjs';
 import { reldockPlugin } from './eslint-rules/reldock-plugin.mjs';
+import { securityPlugin } from './eslint-rules/security-plugin.mjs';
 
 const LINE_COUNT_BASE = { skipBlankLines: true, skipComments: true };
 
@@ -119,6 +120,21 @@ export default [
       complexity: 'off',
       'import-x/no-cycle': ['error', { maxDepth: 10, ignoreExternal: true }],
       'import-x/no-restricted-paths': ['error', { zones: LAYER_ZONES }],
+      'astro/no-set-html-directive': 'error',
+    },
+  },
+  {
+    files: [
+      'packages/*/src/**/*.{ts,tsx}',
+      'apps/web/src/**/*.{ts,tsx,astro}',
+      'apps/web/src/**/*.astro/*.{js,ts}',
+    ],
+    ignores: ['**/*.test.{ts,tsx}', '**/*.spec.{ts,tsx}', '**/__tests__/**'],
+    plugins: {
+      'reldock-security': securityPlugin,
+    },
+    rules: {
+      'reldock-security/no-unsafe-dom-html': 'error',
     },
   },
   {

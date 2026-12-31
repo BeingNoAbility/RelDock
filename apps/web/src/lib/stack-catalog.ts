@@ -1,5 +1,6 @@
 import type { ExportableApp } from '@reldock/exporters';
 import type { AppEntity, LatestVersions } from '@reldock/schema';
+import { matchApp } from './fuzzy-search';
 import { withBase } from './paths';
 import type { InstalledAppsMap } from './storage';
 
@@ -50,23 +51,40 @@ export function buildStackCatalog(
   }));
 }
 
-function rankQuickAddMatch(app: StackCatalogApp, query: string): number {
-  const name = app.name.toLowerCase();
-  const id = app.id.toLowerCase();
-  if (name === query || id === query) {
-    return 0;
+export interface QuickAddMatch {
+  app: StackCatalogApp;
+  score: number;
+  matchedAlternative: string | null;
+}
+
+export function matchQuickAddApps(
+  unsavedApps: readonly StackCatalogApp[],
+  rawQuery: string,
+  limit = 6,
+): QuickAddMatch[] {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) {
+    return [];
   }
-  if (name.startsWith(query) || id.startsWith(query)) {
-    return 1;
+  const matches: QuickAddMatch[] = [];
+  for (const app of unsavedApps) {
+    const result = matchApp(
+      {
+        name: app.name,
+        id: app.id,
+        repo: app.repo,
+        desc: `${app.i18n.zh} ${app.i18n.en}`,
+        alternativesTo: app.alternativesTo ?? [],
+      },
+      trimmed,
+    );
+    if (result.matched) {
+      matches.push({ app, score: result.score, matchedAlternative: result.matchedAlternative });
+    }
   }
-  if (
-    name.includes(query) ||
-    id.includes(query) ||
-    app.alternativesTo?.some((alt) => alt.toLowerCase().includes(query))
-  ) {
-    return 2;
-  }
-  return 3;
+  return matches
+    .sort((a, b) => b.score - a.score || a.app.name.localeCompare(b.app.name))
+    .slice(0, limit);
 }
 
 export function filterQuickAddApps(
@@ -74,30 +92,7 @@ export function filterQuickAddApps(
   rawQuery: string,
   limit = 6,
 ): StackCatalogApp[] {
-  const normalized = rawQuery.trim().toLowerCase();
-  if (!normalized) {
-    return [];
-  }
-  const tokens = normalized.split(/\s+/).filter(Boolean);
-  const matched = unsavedApps.filter((app) => {
-    const haystack = [
-      app.name,
-      app.id,
-      app.i18n.zh,
-      app.i18n.en,
-      ...(app.alternativesTo ?? []),
-    ]
-      .join(' ')
-      .toLowerCase();
-    return tokens.every((tok) => haystack.includes(tok));
-  });
-  return matched
-    .sort(
-      (a, b) =>
-        rankQuickAddMatch(a, normalized) - rankQuickAddMatch(b, normalized) ||
-        a.name.localeCompare(b.name),
-    )
-    .slice(0, limit);
+  return matchQuickAddApps(unsavedApps, rawQuery, limit).map((item) => item.app);
 }
 
 function resolveLiveAppState(

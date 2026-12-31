@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getMessages, type Locale } from '../i18n';
-import { filterQuickAddApps, type StackCatalogApp } from '../lib/stack-catalog';
+import { formatSimilarMatch } from '../i18n/search';
+import { matchQuickAddApps, type QuickAddMatch, type StackCatalogApp } from '../lib/stack-catalog';
 
 const INPUT_ID = 'rd-quick-add';
 const LISTBOX_ID = 'rd-quick-add-listbox';
@@ -14,7 +15,7 @@ export interface QuickAddSearchProps {
 
 interface ResultsProps {
   locale: Locale;
-  matches: readonly StackCatalogApp[];
+  matches: readonly QuickAddMatch[];
   allSaved: boolean;
   safeIndex: number;
   onHover: (idx: number) => void;
@@ -33,7 +34,7 @@ function ResultsList({ locale, matches, allSaved, safeIndex, onHover, onSelect }
   return (
     <div class="mt-3 border-t border-[var(--color-border)] pt-2">
       <ul id={LISTBOX_ID} role="listbox" aria-label={t.quickAddResultsLabel} class="m-0 list-none space-y-1 p-0">
-        {matches.map((app, idx) => (
+        {matches.map(({ app, matchedAlternative }, idx) => (
           <li
             key={app.id}
             id={`rd-quick-add-opt-${app.id}`}
@@ -54,6 +55,11 @@ function ResultsList({ locale, matches, allSaved, safeIndex, onHover, onSelect }
                   <span class="rd-mono shrink-0 text-[11px] text-[var(--color-muted)]">{app.latestTag}</span>
                 </div>
                 <p class="m-0 truncate text-xs text-[var(--color-muted)]">{app.i18n[locale]}</p>
+                {matchedAlternative && (
+                  <p class="m-0 truncate text-[11px] text-[var(--color-muted)]">
+                    {formatSimilarMatch(locale, matchedAlternative)}
+                  </p>
+                )}
               </div>
             </div>
             <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onSelect(app); }} class="rd-btn-primary shrink-0 px-2.5 py-1 text-xs">
@@ -69,7 +75,7 @@ function ResultsList({ locale, matches, allSaved, safeIndex, onHover, onSelect }
 
 function handleSearchKey(
   e: KeyboardEvent,
-  state: { query: string; isOpen: boolean; matches: readonly StackCatalogApp[]; safeIndex: number },
+  state: { query: string; isOpen: boolean; matches: readonly QuickAddMatch[]; safeIndex: number },
   actions: { clear: () => void; setIndex: (idx: number) => void; commit: (app: StackCatalogApp) => void },
 ): void {
   if (e.key === 'Escape' && state.query.length > 0) {
@@ -89,7 +95,7 @@ function handleSearchKey(
   } else if (e.key === 'Enter' && state.safeIndex >= 0) {
     e.preventDefault();
     const chosen = state.matches[state.safeIndex];
-    if (chosen) actions.commit(chosen);
+    if (chosen) actions.commit(chosen.app);
   }
 }
 
@@ -104,9 +110,9 @@ export function QuickAddSearch({ locale, unsavedApps, onAdd }: QuickAddSearchPro
   useEffect(() => () => { if (timerRef.current !== null) window.clearTimeout(timerRef.current); }, []);
 
   const isOpen = query.trim().length > 0;
-  const matches = useMemo(() => filterQuickAddApps(unsavedApps, query, MAX_RESULTS), [unsavedApps, query]);
+  const matches = useMemo(() => matchQuickAddApps(unsavedApps, query, MAX_RESULTS), [unsavedApps, query]);
   const safeIndex = matches.length > 0 ? Math.min(activeIndex, matches.length - 1) : -1;
-  const activeOptionId = isOpen && safeIndex >= 0 ? `rd-quick-add-opt-${matches[safeIndex]?.id ?? ''}` : undefined;
+  const activeOptionId = isOpen && safeIndex >= 0 ? `rd-quick-add-opt-${matches[safeIndex]?.app.id ?? ''}` : undefined;
   const clear = () => { setQuery(''); setActiveIndex(0); };
 
   const commit = (app: StackCatalogApp) => {
