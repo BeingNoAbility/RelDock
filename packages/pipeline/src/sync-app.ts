@@ -193,6 +193,7 @@ export async function syncSingleApp(
     release.assets,
     ctx.crossRegistryIndex,
     ctx.syncedAt,
+    matchResult.matched,
   );
   const sentinel = evaluateSentinel({
     entry,

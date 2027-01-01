@@ -69,6 +69,8 @@ export const CrossRegistryCheckSchema = z.object({
   status: CrossRegistryStatusSchema,
   upstreamVersion: z.string().trim().min(1).optional(),
   upstreamSha256: Sha256HexSchema.nullable().optional(),
+  verifiedAssetNames: z.array(z.string().trim().min(1)).optional(),
+  verifiedPlatforms: z.array(PlatformOsSchema).optional(),
   checkedAt: IsoDateTimeSchema.optional(),
 });
 export type CrossRegistryCheck = z.infer<typeof CrossRegistryCheckSchema>;

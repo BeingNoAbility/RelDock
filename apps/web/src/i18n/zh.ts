@@ -31,7 +31,7 @@ export const zhMessages: Messages = {
     linux: 'Linux',
   },
   trust: {
-    verifiedSimple: '官方原版 · 已核对',
+    verifiedSimple: '官方发布 · 已核对',
     directSimple: '官方直发',
     frozenSimple: '暂停下载',
     updateSimple: '有新版本',

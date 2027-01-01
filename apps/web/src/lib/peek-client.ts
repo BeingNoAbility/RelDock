@@ -1,21 +1,15 @@
 import type { AppEntity, PlatformOs } from '@reldock/schema';
 import { getMessages, localizeNote, truncateSha256, type Locale } from '../i18n';
+import { formatAssetTrustScopeNote } from '../i18n/trust-scope';
 import { buildExternalAppLinksForOs, type ExternalAppLink } from './external-links';
 import {
-  buildAndroidStoreLinks,
-  buildNativeCommands,
-  getVirusTotalUrl,
-  type AndroidStoreLinks,
-  type PackageManagerCommand,
+  buildAndroidStoreLinks, buildNativeCommands, getVirusTotalUrl,
+  type AndroidStoreLinks, type PackageManagerCommand,
 } from './native-commands';
 import { formatRecentTag } from './recency';
 import { toSafeHttpsUrl } from './safe-url';
-import {
-  resolveAssetForTarget,
-  targetToOs,
-  type DeviceTarget,
-  type ResolvedTargetAsset,
-} from './targets';
+import { resolveAssetForTarget, targetToOs, type DeviceTarget, type ResolvedTargetAsset } from './targets';
+import { resolveAssetTrustScope } from './trust-scope';
 
 const resolvedCache = new Map<string, AppEntity>();
 const pendingCache = new Map<string, Promise<AppEntity>>();
@@ -104,6 +98,7 @@ export interface PeekViewModel {
   sha256: string | null;
   truncatedSha256: string;
   virusTotalUrl: string | null;
+  assetTrustScopeNote: string | null;
   recentLabel: string | null;
   recentDateTitle: string | null;
   repoUrl: string | null;
@@ -151,7 +146,7 @@ function resolvePeekMeta(app: AppEntity): PeekMetaFields {
 
 type PeekProFields = Pick<
   PeekViewModel,
-  'osCommands' | 'externalLinks' | 'androidStores' | 'sha256' | 'truncatedSha256' | 'virusTotalUrl'
+  'osCommands' | 'externalLinks' | 'androidStores' | 'sha256' | 'truncatedSha256' | 'virusTotalUrl' | 'assetTrustScopeNote'
 >;
 
 function resolvePeekProFields(
@@ -169,6 +164,7 @@ function resolvePeekProFields(
       sha256: null,
       truncatedSha256: truncateSha256(null),
       virusTotalUrl: null,
+      assetTrustScopeNote: null,
     };
   }
   const sha256 = resolved?.asset.sha256 ?? null;
@@ -179,6 +175,7 @@ function resolvePeekProFields(
     sha256,
     truncatedSha256: truncateSha256(sha256),
     virusTotalUrl: getVirusTotalUrl(sha256),
+    assetTrustScopeNote: formatAssetTrustScopeNote(resolveAssetTrustScope(app, resolved?.asset), locale),
   };
 }
 

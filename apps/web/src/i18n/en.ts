@@ -31,7 +31,7 @@ export const enMessages: Messages = {
     linux: 'Linux',
   },
   trust: {
-    verifiedSimple: 'Official · Verified',
+    verifiedSimple: 'Verified release',
     directSimple: 'Official release',
     frozenSimple: 'Downloads paused',
     updateSimple: 'Update available',

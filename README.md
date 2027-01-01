@@ -95,7 +95,8 @@ pnpm verify:all
 ## Repository Map & Docs
 
 - [`POLICY.md`](./POLICY.md) — Public inclusion policy, denylist, and takedown/security reporting
-- [`docs/DESIGN.md`](./docs/DESIGN.md) — Full product, security, and engineering architecture design (Chinese)
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Current system architecture, security boundaries, and static gates
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — Original v2.2 product and design baseline archive (Chinese)
 - [`registry/`](./registry/) — Curated `apps.yaml`, `categories.yaml`, and CI `denylist.yaml`
 - [`packages/schema/`](./packages/schema/) — Shared Zod schemas for registry entries, lock state, and static API contracts
 - [`packages/matcher/`](./packages/matcher/) — Deterministic Release asset lexical scorer and noise filter

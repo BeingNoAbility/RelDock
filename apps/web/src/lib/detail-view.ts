@@ -1,5 +1,6 @@
-import type { AppEntity, CrossRegistryCheck, PlatformOs, ReleaseAssetMatch } from '@reldock/schema';
+import type { AppEntity, PlatformOs, ReleaseAssetMatch } from '@reldock/schema';
 import { getMessages, localizeNote, truncateSha256, type Locale, type Messages } from '../i18n';
+import { formatAssetTrustScopeNote, formatCrossRegistrySummary } from '../i18n/trust-scope';
 
 export interface DetailTableRow {
   label: string;
@@ -27,6 +28,7 @@ import {
   targetToOs,
   type AppTargetActionPlan,
 } from './targets';
+import { resolveAssetTrustScope } from './trust-scope';
 
 export interface MirrorAssetOption {
   url: string;
@@ -45,6 +47,7 @@ export interface TargetChecksumRow {
   sha256: string | null;
   truncated: string;
   virusTotalUrl: string | null;
+  trustScopeNote?: string | null;
 }
 
 export interface PackageGroupView {
@@ -65,21 +68,6 @@ export interface DetailPageModel {
   packageGroups: PackageGroupView[];
   mirrorPayload: Record<string, MirrorAssetOption>;
   badgeUrl: string;
-}
-
-function formatCrossRegistry(checks: readonly CrossRegistryCheck[], t: Messages): string {
-  if (checks.length === 0) {
-    return t.trust.crossUnavailable;
-  }
-  const map: Record<CrossRegistryCheck['status'], string> = {
-    verified: t.trust.crossVerified,
-    pending: t.trust.crossPending,
-    unavailable: t.trust.crossUnavailable,
-    mismatch: t.trust.crossMismatch,
-  };
-  return checks
-    .map((c) => `${c.source}: ${map[c.status]}${c.upstreamVersion ? ` (${c.upstreamVersion})` : ''}`)
-    .join(' · ');
 }
 
 function formatProvenance(app: AppEntity, t: Messages): string {
@@ -117,12 +105,13 @@ function buildTechRows(
   app: AppEntity,
   statusProLabel: string,
   badgeRel: string,
+  locale: Locale,
   t: Messages,
   astroSite?: URL,
 ): DetailTableRow[] {
   return [
     { label: t.detail.fieldTrust, value: statusProLabel },
-    { label: t.detail.fieldCrossRegistry, value: formatCrossRegistry(app.trust.crossRegistry, t) },
+    { label: t.detail.fieldCrossRegistry, value: formatCrossRegistrySummary(app.trust.crossRegistry, locale) },
     { label: t.detail.fieldProvenance, value: formatProvenance(app, t) },
     {
       label: t.detail.fieldRepoPin,
@@ -189,8 +178,9 @@ export function buildDetailPageModel(
       sha256: group.asset.sha256 ?? null,
       truncated: truncateSha256(group.asset.sha256),
       virusTotalUrl: getVirusTotalUrl(group.asset.sha256),
+      trustScopeNote: formatAssetTrustScopeNote(resolveAssetTrustScope(app, group.asset), locale),
     })),
-    techRows: buildTechRows(app, trustDisplay.statusProLabel, badgeRel, t, astroSite),
+    techRows: buildTechRows(app, trustDisplay.statusProLabel, badgeRel, locale, t, astroSite),
     packageGroups: app.assetGroups.map((group) => ({
       heading: `${group.os} / ${group.arch}`,
       assets: [...(group.recommended ? [group.recommended] : []), ...group.alternatives],

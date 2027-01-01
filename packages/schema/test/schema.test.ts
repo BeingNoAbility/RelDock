@@ -8,6 +8,7 @@ import {
   CategoriesSchema,
   CollectionEntrySchema,
   CollectionsSchema,
+  CrossRegistryCheckSchema,
   DenylistSchema,
   LatestVersionsSchema,
   ReleaseAssetMatchSchema,
@@ -408,5 +409,47 @@ describe('packages/schema contracts', () => {
     });
     expect(catalog.collections).toHaveLength(1);
     expect(catalog.apps[0]?.alternativesTo).toEqual(['AirDrop', '隔空投送']);
+  });
+
+  it('validates CrossRegistryCheckSchema optional verifiedAssetNames & verifiedPlatforms (backward-compatible)', () => {
+    const legacy = CrossRegistryCheckSchema.parse({
+      source: 'homebrew-cask',
+      status: 'verified',
+      upstreamVersion: '1.17.0',
+      upstreamSha256: SAMPLE_SHA256,
+      checkedAt: SAMPLE_TIME,
+    });
+    expect(legacy.verifiedAssetNames).toBeUndefined();
+    expect(legacy.verifiedPlatforms).toBeUndefined();
+
+    const detailed = CrossRegistryCheckSchema.parse({
+      source: 'homebrew-cask',
+      status: 'verified',
+      upstreamVersion: '1.17.0',
+      upstreamSha256: SAMPLE_SHA256,
+      verifiedAssetNames: ['LocalSend-1.17.0-macos-arm64.dmg', 'LocalSend-1.17.0-macos-x64.dmg'],
+      verifiedPlatforms: ['macos'],
+      checkedAt: SAMPLE_TIME,
+    });
+    expect(detailed.verifiedAssetNames).toEqual([
+      'LocalSend-1.17.0-macos-arm64.dmg',
+      'LocalSend-1.17.0-macos-x64.dmg',
+    ]);
+    expect(detailed.verifiedPlatforms).toEqual(['macos']);
+
+    expect(
+      CrossRegistryCheckSchema.safeParse({
+        source: 'homebrew-cask',
+        status: 'verified',
+        verifiedAssetNames: ['   '],
+      }).success,
+    ).toBe(false);
+    expect(
+      CrossRegistryCheckSchema.safeParse({
+        source: 'homebrew-cask',
+        status: 'verified',
+        verifiedPlatforms: ['freebsd'],
+      }).success,
+    ).toBe(false);
   });
 });

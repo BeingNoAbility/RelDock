@@ -170,6 +170,9 @@ export function AppPeekProSection({
         </div>
         {!model.frozen && <ProShaRow model={model} locale={locale} />}
       </dl>
+      {!model.frozen && model.assetTrustScopeNote && (
+        <p class="m-0 text-[11px] text-[var(--color-muted)]">{model.assetTrustScopeNote}</p>
+      )}
     </section>
   );
 }

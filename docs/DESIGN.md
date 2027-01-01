@@ -1,6 +1,6 @@
-# RelDock 产品与技术架构设计方案（Design Doc v2.2 · 终审全量定稿）
+# RelDock 产品与技术架构设计方案（Design Doc v2.2 · 历史基线归档）
 
-> **文档状态**：产品、架构、UI/UX 与工程治理全量定稿（未进入编码阶段）  
+> **文档状态**：**v2.2 立项历史设计归档（Historical Baseline）** — 本文保留项目立项阶段的原始设计脉络；当前 v2.9+ 现行系统架构、安全护栏与静态部署流请参阅 [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md)。  
 > **评审背书**：经产品、系统安全、独立开发三位常驻架构委员多轮盲测质证与首席架构师终审收敛，并按发起人全部拍板定型  
 > **核心定位**：**严格 USD 0/月、纯 GitHub Pages 托管、可一键 Fork 的个人跨四端开源软件工作台（Web-First + 真 Zero-Backend GitOps + 清爽大白话双模式）**
 
@@ -174,7 +174,7 @@ flowchart TD
 
 ### 4.1 极简同步策略（拒绝 MVP 过度工程）
 - **不可变主键防 Repojacking**：同步后立即记录并锁定 GitHub 不可变数值 **`repository_id` + `owner_id`**。一旦发现 `owner_id` 变更（仓库转移）、`nameWithOwner` 改名或历史同 Tag 资产被替换，自动置入**冻结态**停止覆盖线上数据，并产出告警。
-- **同步节奏**：首期 30–200 款软件直接由单套定时 GitHub Actions 日更（REST/GraphQL 均可，5,000 req/hr 极度宽裕）；仅在未来目录突破 2,000 款时，再平滑升级为 GraphQL Alias 批量查询 + `If-None-Match (ETag 304)` + 分层轮询。
+- **同步节奏**：首期 30–200 款软件直接由单套定时 GitHub Actions 日更（GitHub Actions 默认 `GITHUB_TOKEN` 限额为 **`1,000 req/hr`**，足以稳定支撑 250+ 款软件；超大规模 Fork 可选配个人 Fine-Grained PAT 或 GitHub Enterprise Cloud 提升至 `5,000 req/hr`）；仅在未来目录突破 2,000 款时，再平滑升级为 GraphQL Alias 批量查询 + `If-None-Match (ETag 304)` + 分层轮询。
 
 ### 4.2 确定性 Release 资产匹配器（Matcher Spec）
 优先级从高到低：**`apps.yaml` 声明式正则覆盖 > 通用启发式打分器 > 备选包折叠展示**。

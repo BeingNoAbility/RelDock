@@ -95,7 +95,8 @@ pnpm verify:all
 ## 目录与文档索引
 
 - [`POLICY.zh-CN.md`](./POLICY.zh-CN.md) — 公开收录准则、明文禁收清单与下架/安全反馈通道
-- [`docs/DESIGN.md`](./docs/DESIGN.md) — 完整产品、安全与工程架构设计定稿
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — 现行系统架构、安全护栏与静态门禁说明（英文）
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — v2.2 立项历史产品与架构设计归档
 - [`registry/`](./registry/) — 精选软件清单 `apps.yaml`、分类表 `categories.yaml` 与 CI 拦截表 `denylist.yaml`
 - [`packages/schema/`](./packages/schema/) — 共享 Zod 数据结构与静态 API 契约定义
 - [`packages/matcher/`](./packages/matcher/) — 确定性 Release 安装包词法打分器与噪声资产过滤器

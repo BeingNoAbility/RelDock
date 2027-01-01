@@ -42,6 +42,7 @@ export {
   parseScoopManifest,
 } from './cross-registry-fetch.js';
 export {
+  deriveVerifiedPlatforms,
   normalizeExternalSha256,
   normalizeGitHubDownloadUrl,
   verifyAgainstRecord,
@@ -58,7 +59,10 @@ export {
   extractInitials,
   fetchAndNormalizeIcon,
   inspectWebpIcon,
+  isAllowedIconBuffer,
   isAllowedIconUrl,
+  isAllowedRasterBuffer,
+  isSafeUtf8SvgBuffer,
   looksLikeUnsafeSvg,
   normalizeBufferToWebp,
   renderFallbackIconWebp,

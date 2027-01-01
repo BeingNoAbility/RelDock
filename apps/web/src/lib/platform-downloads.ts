@@ -7,7 +7,7 @@ import {
 } from './targets';
 
 export interface PlatformDownloadRow {
-  target: DeviceTarget;
+  target: DeviceTarget | 'linux-arm64';
   matchTargets: DeviceTarget[];
   label: string;
   proTag: string;
@@ -35,6 +35,34 @@ const FORMAT_LABELS: Record<string, string> = {
 export function formatPackageFormat(format: string): string {
   const key = format.trim().toLowerCase();
   return FORMAT_LABELS[key] ?? `.${key}`;
+}
+
+function appendLinuxArm64Row(
+  rows: PlatformDownloadRow[],
+  app: AppEntity,
+  locale: Locale,
+): void {
+  const linuxArm = app.assetGroups.find(
+    (g) => g.os === 'linux' && g.arch === 'arm64' && g.recommended !== null,
+  )?.recommended;
+  if (!linuxArm) {
+    return;
+  }
+  const hasSameLinuxUrl = rows.some(
+    (r) => r.asset.os === 'linux' && r.asset.downloadUrl === linuxArm.downloadUrl,
+  );
+  if (hasSameLinuxUrl) {
+    return;
+  }
+  rows.push({
+    target: 'linux-arm64',
+    matchTargets: [],
+    label: locale === 'zh' ? 'Linux（ARM64）' : 'Linux (ARM64)',
+    proTag: 'arm64',
+    asset: linuxArm,
+    formatLabel: formatPackageFormat(linuxArm.format),
+    isCompatFallback: false,
+  });
 }
 
 export function buildPlatformDownloadRows(
@@ -70,5 +98,6 @@ export function buildPlatformDownloadRows(
     });
   }
 
+  appendLinuxArm64Row(rows, app, locale);
   return rows;
 }

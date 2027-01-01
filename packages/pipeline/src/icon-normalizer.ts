@@ -2,9 +2,22 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { ALLOWED_ICON_HOSTS, isAllowedIconUrl } from '@reldock/schema';
+import {
+  isAllowedIconBuffer,
+  isAllowedRasterBuffer,
+  isSafeUtf8SvgBuffer,
+  looksLikeUnsafeSvg,
+} from './icon-guard.js';
 import type { FetchLike, IconOrigin, IconResult } from './types.js';
 
-export { ALLOWED_ICON_HOSTS, isAllowedIconUrl };
+export {
+  ALLOWED_ICON_HOSTS,
+  isAllowedIconBuffer,
+  isAllowedIconUrl,
+  isAllowedRasterBuffer,
+  isSafeUtf8SvgBuffer,
+  looksLikeUnsafeSvg,
+};
 
 export const ICON_SIZE_PX = 96;
 export const MAX_ICON_BYTES = 2 * 1024 * 1024;
@@ -66,26 +79,8 @@ export function buildFallbackSquircleSvg(id: string, name: string): string {
   ].join('');
 }
 
-/**
- * Scans the entire buffer for unsafe SVG/XML constructs (XXE <!ENTITY>,
- * <foreignObject>, <script>, javascript:, inline event handlers).
- */
-export function looksLikeUnsafeSvg(buf: Buffer): boolean {
-  const text = buf.toString('utf8').toLowerCase();
-  const isXmlOrSvg =
-    text.includes('<svg') || text.includes('<!entity') || text.includes('<!doctype');
-  if (!isXmlOrSvg) return false;
-  return (
-    text.includes('<!entity') ||
-    text.includes('<foreignobject') ||
-    text.includes('<script') ||
-    text.includes('javascript:') ||
-    /\son[a-z]+\s*=/.test(text)
-  );
-}
-
 export async function normalizeBufferToWebp(input: Buffer): Promise<Buffer> {
-  if (input.length === 0 || input.length > MAX_ICON_BYTES || looksLikeUnsafeSvg(input)) {
+  if (input.length === 0 || input.length > MAX_ICON_BYTES || !isAllowedIconBuffer(input)) {
     throw new Error('Rejected invalid or unsafe icon buffer');
   }
   const transparent = { r: 0, g: 0, b: 0, alpha: 0 };

@@ -106,43 +106,51 @@ function loadServiceWorkerInVm(source: string, initialCaches: Record<string, Arr
 }
 
 describe('buildServiceWorkerSource', () => {
-  it('generates valid, concise (<70 lines), zero-dep SW for root and subpath bases', () => {
+  it('generates valid, concise (<85 lines), zero-dep SW for root and subpath bases', () => {
     const rootSw = buildServiceWorkerSource('/', 'reldock');
     const subpathSw = buildServiceWorkerSource('/RelDock/', 'reldock');
 
     for (const src of [rootSw, subpathSw]) {
       const lines = src.trimEnd().split('\n');
-      expect(lines.length).toBeLessThan(70);
+      expect(lines.length).toBeLessThan(85);
       expect(src).not.toMatch(/workbox|importScripts|\beval\b|new Function/i);
       expect(() => new vm.Script(src, { filename: 'sw.js' })).not.toThrow();
     }
 
     expect(rootSw).toContain('const BASE = "/";');
     expect(rootSw).toContain('const CACHE_PREFIX = "reldock:pwa-";');
+    expect(rootSw).toContain('CACHE_PREFIX + "v2"');
     expect(subpathSw).toContain('const BASE = "/RelDock/";');
     expect(subpathSw).toContain('const CACHE_PREFIX = "reldock:pwa-";');
     expect(subpathSw).toContain('BASE + "api/v1/"');
     expect(subpathSw).toContain('BASE + "_astro/"');
     expect(subpathSw).toContain('BASE + "icons/"');
+    expect(subpathSw).toContain('staleWhileRevalidate');
     expect(subpathSw).not.toContain('/app/');
   });
 
-  it('precaches minimal shell only, cleans only CACHE_PREFIX on activate, and enforces strategies', async () => {
+  it('precaches minimal shell in v2, sweeps v1 & v0 only under CACHE_PREFIX, and enforces NF/CF/SWR strategies', async () => {
     const source = buildServiceWorkerSource('/RelDock/', 'RelDock');
     const harness = loadServiceWorkerInVm(source, {
       'RelDock:pwa-v0': [],
+      'RelDock:pwa-v1': [
+        [
+          'https://beingnoability.github.io/RelDock/icons/stale.webp',
+          new Response('stale-v1-icon', { status: 200 }),
+        ],
+      ],
       'other-repo:pwa-v1': [],
       'unrelated-origin-cache': [],
     });
 
-    // 1. install: precaches minimal shell and calls skipWaiting
+    // 1. install: precaches minimal shell into v2 and calls skipWaiting
     const installWaits: Promise<unknown>[] = [];
     for (const fn of harness.listeners.get('install') ?? []) {
       fn({ waitUntil: (p: Promise<unknown>) => installWaits.push(p) });
     }
     await Promise.all(installWaits);
     expect(harness.skipWaiting).toHaveBeenCalledTimes(1);
-    const activeCache = harness.cacheMap.get('RelDock:pwa-v1');
+    const activeCache = harness.cacheMap.get('RelDock:pwa-v2');
     expect(activeCache).toBeDefined();
     const precachedKeys = Array.from(activeCache?.store.keys() ?? []);
     expect(precachedKeys).toEqual([
@@ -155,73 +163,133 @@ describe('buildServiceWorkerSource', () => {
       'https://beingnoability.github.io/RelDock/icon.svg',
     ]);
 
-    // 2. activate: removes only RelDock:pwa-v0, preserves other-repo caches, claims clients
+    // 2. activate: removes RelDock:pwa-v0 & RelDock:pwa-v1, preserves other-repo caches, claims clients
     const activateWaits: Promise<unknown>[] = [];
     for (const fn of harness.listeners.get('activate') ?? []) {
       fn({ waitUntil: (p: Promise<unknown>) => activateWaits.push(p) });
     }
     await Promise.all(activateWaits);
-    expect(harness.deleteCache).toHaveBeenCalledTimes(1);
+    expect(harness.deleteCache).toHaveBeenCalledTimes(2);
     expect(harness.deleteCache).toHaveBeenCalledWith('RelDock:pwa-v0');
+    expect(harness.deleteCache).toHaveBeenCalledWith('RelDock:pwa-v1');
+    expect(harness.cacheMap.has('RelDock:pwa-v1')).toBe(false);
     expect(harness.cacheMap.has('other-repo:pwa-v1')).toBe(true);
     expect(harness.cacheMap.has('unrelated-origin-cache')).toBe(true);
     expect(harness.claim).toHaveBeenCalledTimes(1);
 
     const dispatchFetch = (req: { method: string; url: string; mode?: string }) => {
       let responded: Promise<Response> | null = null;
+      const waits: Promise<unknown>[] = [];
       for (const fn of harness.listeners.get('fetch') ?? []) {
         fn({
           request: req,
           respondWith: (p: Promise<Response>) => {
             responded = p;
           },
+          waitUntil: (p: Promise<unknown>) => {
+            waits.push(p);
+          },
         });
       }
-      return responded;
+      return { responded, waits };
     };
 
     // 3. api/v1/latest-versions.json -> strict Network-First (online fresh, offline fallback)
     const radarUrl = 'https://beingnoability.github.io/RelDock/api/v1/latest-versions.json';
     harness.fetchMock.mockResolvedValueOnce(new Response('{"v":2}', { status: 200 }));
-    const onlineRadar = await dispatchFetch({ method: 'GET', url: radarUrl, mode: 'cors' });
+    const onlineRadar = await dispatchFetch({ method: 'GET', url: radarUrl, mode: 'cors' }).responded;
     expect(onlineRadar).not.toBeNull();
     expect(await onlineRadar?.text()).toBe('{"v":2}');
 
     harness.fetchMock.mockRejectedValueOnce(new Error('offline'));
-    const offlineRadar = await dispatchFetch({ method: 'GET', url: radarUrl, mode: 'cors' });
+    const offlineRadar = await dispatchFetch({ method: 'GET', url: radarUrl, mode: 'cors' }).responded;
     expect(await offlineRadar?.text()).toBe('{"v":2}');
 
     // 4. Navigation to /RelDock/zh/stack/ -> Network-First with offline fallback to precached shell
     const stackUrl = 'https://beingnoability.github.io/RelDock/zh/stack/';
     harness.fetchMock.mockRejectedValueOnce(new Error('offline'));
-    const offlineStack = await dispatchFetch({ method: 'GET', url: stackUrl, mode: 'navigate' });
+    const offlineStack = await dispatchFetch({ method: 'GET', url: stackUrl, mode: 'navigate' }).responded;
     expect(await offlineStack?.text()).toBe('precached:/RelDock/zh/stack/');
 
-    // 5. _astro/ and icons/ -> Cache-First (second request skips network)
+    // 5. _astro/ -> Cache-First (second request skips network)
     const assetUrl = 'https://beingnoability.github.io/RelDock/_astro/app.hash.js';
     harness.fetchMock.mockResolvedValueOnce(new Response('console.log(1)', { status: 200 }));
-    const firstAsset = await dispatchFetch({ method: 'GET', url: assetUrl, mode: 'no-cors' });
+    const firstAsset = await dispatchFetch({ method: 'GET', url: assetUrl, mode: 'no-cors' }).responded;
     expect(await firstAsset?.text()).toBe('console.log(1)');
     const fetchCountAfterFirst = harness.fetchMock.mock.calls.length;
-    const secondAsset = await dispatchFetch({ method: 'GET', url: assetUrl, mode: 'no-cors' });
+    const secondAsset = await dispatchFetch({ method: 'GET', url: assetUrl, mode: 'no-cors' }).responded;
     expect(await secondAsset?.text()).toBe('console.log(1)');
     expect(harness.fetchMock.mock.calls.length).toBe(fetchCountAfterFirst);
 
-    // 6. Unrelated subpath, cross-origin, non-GET, and sw.js itself -> NOT intercepted
+    // 6. icons/ -> Stale-While-Revalidate (returns cached immediately, revalidates via waitUntil)
+    const iconUrl = 'https://beingnoability.github.io/RelDock/icons/localsend.webp';
+    harness.fetchMock.mockResolvedValueOnce(new Response('icon-v1', { status: 200 }));
+    const firstIconCall = dispatchFetch({ method: 'GET', url: iconUrl, mode: 'no-cors' });
+    expect(firstIconCall.waits).toHaveLength(1);
+    expect(await (await firstIconCall.responded)?.text()).toBe('icon-v1');
+    await Promise.all(firstIconCall.waits);
+
+    let resolveBgIcon!: (res: Response) => void;
+    harness.fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => { resolveBgIcon = resolve; }),
+    );
+    const secondIconCall = dispatchFetch({ method: 'GET', url: iconUrl, mode: 'no-cors' });
+    expect(secondIconCall.waits).toHaveLength(1);
+    // Returns cached icon-v1 immediately before background fetch resolves
+    expect(await (await secondIconCall.responded)?.text()).toBe('icon-v1');
+    resolveBgIcon(new Response('icon-v2', { status: 200 }));
+    await Promise.all(secondIconCall.waits);
+
+    // Next request serves revalidated icon-v2, and offline background failure stays silent
+    harness.fetchMock.mockRejectedValueOnce(new Error('offline'));
+    const thirdIconCall = dispatchFetch({ method: 'GET', url: iconUrl, mode: 'no-cors' });
+    expect(await (await thirdIconCall.responded)?.text()).toBe('icon-v2');
+    await Promise.all(thirdIconCall.waits);
+
+    // Cold miss offline on icons/ returns 503 Offline
+    const missingIconUrl = 'https://beingnoability.github.io/RelDock/icons/uncached.webp';
+    harness.fetchMock.mockRejectedValueOnce(new Error('offline'));
+    const coldOfflineCall = dispatchFetch({ method: 'GET', url: missingIconUrl, mode: 'no-cors' });
+    const coldOfflineRes = await coldOfflineCall.responded;
+    expect(coldOfflineRes?.status).toBe(503);
+    await Promise.all(coldOfflineCall.waits);
+
+    // 7. STATIC (boot.js & manifest.webmanifest) -> Stale-While-Revalidate via waitUntil
+    for (const [staticUrl, precachedBody, updatedBody] of [
+      ['https://beingnoability.github.io/RelDock/boot.js', 'precached:/RelDock/boot.js', 'boot-v2'],
+      [
+        'https://beingnoability.github.io/RelDock/manifest.webmanifest',
+        'precached:/RelDock/manifest.webmanifest',
+        '{"name":"RelDock v2"}',
+      ],
+    ] as const) {
+      harness.fetchMock.mockResolvedValueOnce(new Response(updatedBody, { status: 200 }));
+      const firstStatic = dispatchFetch({ method: 'GET', url: staticUrl, mode: 'same-origin' });
+      expect(firstStatic.waits).toHaveLength(1);
+      expect(await (await firstStatic.responded)?.text()).toBe(precachedBody);
+      await Promise.all(firstStatic.waits);
+
+      harness.fetchMock.mockRejectedValueOnce(new Error('offline'));
+      const secondStatic = dispatchFetch({ method: 'GET', url: staticUrl, mode: 'same-origin' });
+      expect(await (await secondStatic.responded)?.text()).toBe(updatedBody);
+      await Promise.all(secondStatic.waits);
+    }
+
+    // 8. Unrelated subpath, cross-origin, non-GET, and sw.js itself -> NOT intercepted
     expect(
-      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/other/zh/', mode: 'navigate' }),
+      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/other/zh/', mode: 'navigate' }).responded,
     ).toBeNull();
     expect(
-      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/RelDock2/zh/', mode: 'navigate' }),
+      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/RelDock2/zh/', mode: 'navigate' }).responded,
     ).toBeNull();
     expect(
-      dispatchFetch({ method: 'GET', url: 'https://github.com/localsend/localsend', mode: 'cors' }),
+      dispatchFetch({ method: 'GET', url: 'https://github.com/localsend/localsend', mode: 'cors' }).responded,
     ).toBeNull();
     expect(
-      dispatchFetch({ method: 'POST', url: radarUrl, mode: 'cors' }),
+      dispatchFetch({ method: 'POST', url: radarUrl, mode: 'cors' }).responded,
     ).toBeNull();
     expect(
-      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/RelDock/sw.js', mode: 'same-origin' }),
+      dispatchFetch({ method: 'GET', url: 'https://beingnoability.github.io/RelDock/sw.js', mode: 'same-origin' }).responded,
     ).toBeNull();
   });
 

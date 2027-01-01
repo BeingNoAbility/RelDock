@@ -81,6 +81,9 @@ const showAndroidSection = Boolean(
             ) : (
               <span class="text-[var(--color-muted)]">{t.detail.noDigestAvailable}</span>
             )}
+            {row.trustScopeNote && (
+              <p class="mt-1 mb-0 text-[11px] text-[var(--color-muted)]">{row.trustScopeNote}</p>
+            )}
           </dd>
         </div>
       </div>
@@ -93,7 +96,7 @@ const showAndroidSection = Boolean(
 </section>
 
 {!app.trust.frozen && (
-  <DisclosureRow summary={t.detail.allPackagesHeading} badge={String(app.assets.length)} proOnly={true}>
+  <DisclosureRow summary={t.detail.allPackagesHeading} badge={String(app.assets.length)}>
     <div class="space-y-4">
       {model.packageGroups.map((group) => (
         <div class="space-y-1.5">
