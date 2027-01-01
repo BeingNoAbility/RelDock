@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T05:10:58.338Z",
+  "updated_at": "2027-01-01T09:00:03.452Z",
   "repos": {
     "aegis": {
       "repository_id": 65757761,
@@ -214,31 +214,31 @@
       "repository_id": 10332822,
       "owner_id": 1308621,
       "repo": "kovidgoyal/calibre",
-      "last_tag": "v9.21.0",
-      "last_published_at": "2026-12-18T05:08:10Z",
+      "last_tag": "v9.22.0",
+      "last_published_at": "2027-01-01T06:28:36Z",
       "asset_digests": {
-        "calibre-64bit-9.21.0.msi": "sha256:7cf0b104dc427adebd89284b6d3324da687be29a14a956ec734c14557d9d682c",
-        "calibre-9.21.0-arm64.txz": "sha256:903d7b97ae6eadb3a052139f12aac5747a2f20a28a0cf5a4c1eb106a1a46c4ba",
-        "calibre-9.21.0-x86_64.txz": "sha256:170e9d92f522a9fa0f9d4f66598d0431ebf5fed81c4874131117d132f2d470de",
-        "calibre-9.21.0.dmg": "sha256:43e5f3991a8800ad390463b479c3162334d1ccb895ae9276fe92d2f2b715c59e",
-        "calibre-arm64-9.21.0.msi": "sha256:0b78cc01473757d9c75c7a3abe854e352f897c43a0f7bcdceeab7ea3fdd81b2d",
-        "calibre-portable-installer-9.21.0.exe": "sha256:460a2a71734c3933c033edbec0fe1e164158efe582c79127f4f1a87a452eb6f5"
+        "calibre-64bit-9.22.0.msi": "sha256:1775dda3d82d04f4280cc71d8b40cc4a1904ed879d6bb654c88d896e7e55bdf6",
+        "calibre-9.22.0-arm64.txz": "sha256:4aaa4bc5c3c3950e60305fecc9c71651c5c01f37f0bc81e3ab1dcb126cd07e53",
+        "calibre-9.22.0-x86_64.txz": "sha256:b8476b70f8aa4128e838d733b88d1fc1ee803cedcb1c0ad1d439c9cd8432630f",
+        "calibre-9.22.0.dmg": "sha256:093d662bdd2994c54da9f2ab85af65110e3832ea08de025ec179d74d49ef7693",
+        "calibre-arm64-9.22.0.msi": "sha256:55d1ff4efb40669e85dc16ee2b61e00d9ddeae38084f440cd2a89f8c6eb4cb95",
+        "calibre-portable-installer-9.22.0.exe": "sha256:db4ba5166406e771ab934d812d2f10f7df7132022c2cdb2de7b490975cbecd64"
       },
       "asset_sizes": {
-        "target:linux:arm64": 234381644,
-        "target:linux:x64": 249736356,
-        "target:macos:universal": 419078666,
-        "target:windows:arm64": 269778944,
-        "target:windows:x64": 296878080,
-        "calibre-64bit-9.21.0.msi": 296878080,
-        "calibre-9.21.0-arm64.txz": 234381644,
-        "calibre-9.21.0-x86_64.txz": 249736356,
-        "calibre-9.21.0.dmg": 419078666,
-        "calibre-arm64-9.21.0.msi": 269778944
+        "target:linux:arm64": 235459780,
+        "target:linux:x64": 250877836,
+        "target:macos:universal": 418882601,
+        "target:windows:arm64": 270843904,
+        "target:windows:x64": 297971712,
+        "calibre-64bit-9.22.0.msi": 297971712,
+        "calibre-9.22.0-arm64.txz": 235459780,
+        "calibre-9.22.0-x86_64.txz": 250877836,
+        "calibre-9.22.0.dmg": 418882601,
+        "calibre-arm64-9.22.0.msi": 270843904
       },
       "frozen": false,
       "freeze_reasons": [],
-      "locked_at": "2026-12-29T07:10:56.594Z"
+      "locked_at": "2027-01-01T09:00:03.452Z"
     },
     "cryptomator": {
       "repository_id": 16446099,
