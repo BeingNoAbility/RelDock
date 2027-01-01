@@ -226,6 +226,32 @@ describe('packages/schema contracts', () => {
       },
     });
     expect(lock.repos.localsend?.owner_id).toBe(112640262);
+    expect(lock.repos.localsend?.consecutive_failures).toBeUndefined();
+
+    const withFailures = RepoLockStateSchema.parse({
+      ...lock,
+      repos: {
+        localsend: { ...lock.repos.localsend!, consecutive_failures: 3 },
+      },
+    });
+    expect(withFailures.repos.localsend?.consecutive_failures).toBe(3);
+
+    expect(
+      RepoLockStateSchema.safeParse({
+        ...lock,
+        repos: {
+          localsend: { ...lock.repos.localsend!, consecutive_failures: -1 },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      RepoLockStateSchema.safeParse({
+        ...lock,
+        repos: {
+          localsend: { ...lock.repos.localsend!, consecutive_failures: 1.5 },
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it('hard-locks UbundleV2Schema against SkipHashCheck=true and CustomParameters injection', () => {

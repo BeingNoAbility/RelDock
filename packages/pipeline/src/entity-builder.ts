@@ -4,6 +4,7 @@ import {
   type AppRegistryEntry,
   type PlatformOs,
   type ReleaseAssetMatch,
+  type RepoLockEntry,
 } from '@reldock/schema';
 import { sanitizeReleaseSummary } from './github-client.js';
 import { resolveLicenseInfo } from './license.js';
@@ -29,17 +30,89 @@ export function buildFrozenEntity(
   entry: AppRegistryEntry,
   trust: AppEntity['trust'],
   syncedAt: string,
+  iconPath?: string,
 ): AppEntity {
   const alternativesTo = entry.alternativesTo ?? previous.alternativesTo;
+  const resolvedIconPath = iconPath ?? previous.iconPath;
   return AppEntitySchema.parse({
     ...previous,
     name: entry.name,
     categories: entry.categories,
     i18n: entry.i18n,
     ...(alternativesTo?.length ? { alternativesTo } : {}),
+    ...(resolvedIconPath ? { iconPath: resolvedIconPath } : {}),
     ecosystems: entry.ecosystems ?? previous.ecosystems,
     notes: entry.notes ?? previous.notes,
     trust,
+    syncedAt,
+  });
+}
+
+export function buildFailClosedFrozenEntity(params: {
+  entry: AppRegistryEntry;
+  repoMeta: GitHubRepoMetadata;
+  pinnedLock?: Pick<RepoLockEntry, 'repository_id' | 'owner_id'>;
+  trust: AppEntity['trust'];
+  icon: IconResult;
+  syncedAt: string;
+}): AppEntity {
+  const { entry, repoMeta, pinnedLock, trust, icon, syncedAt } = params;
+  return AppEntitySchema.parse({
+    schemaVersion: 1,
+    id: entry.id,
+    repo: entry.repo,
+    repoDatabaseId: pinnedLock?.repository_id ?? repoMeta.id,
+    ownerId: pinnedLock?.owner_id ?? repoMeta.ownerId,
+    name: entry.name,
+    categories: entry.categories,
+    i18n: entry.i18n,
+    ...(entry.alternativesTo?.length ? { alternativesTo: entry.alternativesTo } : {}),
+    ...(entry.homepage ? { homepage: entry.homepage } : {}),
+    license: resolveLicenseInfo(entry, repoMeta.licenseSpdxId),
+    iconPath: icon.iconPath,
+    platforms: [],
+    ecosystems: entry.ecosystems ?? {},
+    notes: entry.notes ?? {},
+    release: {
+      tag: 'frozen',
+      publishedAt: syncedAt,
+      htmlUrl: `https://github.com/${entry.repo}`,
+      prerelease: false,
+    },
+    assets: [],
+    assetGroups: [],
+    trust: {
+      ...trust,
+      frozen: true,
+    },
+    syncedAt,
+  });
+}
+
+export function buildStaleFallbackEntity(
+  previous: AppEntity,
+  entry: AppRegistryEntry,
+  syncedAt: string,
+  iconPath?: string,
+): AppEntity {
+  const alternativesTo = entry.alternativesTo ?? previous.alternativesTo;
+  const homepage = entry.homepage ?? previous.homepage;
+  const resolvedIconPath = iconPath ?? previous.iconPath;
+  return AppEntitySchema.parse({
+    ...previous,
+    name: entry.name,
+    categories: entry.categories,
+    i18n: entry.i18n,
+    ...(alternativesTo?.length ? { alternativesTo } : {}),
+    ...(homepage ? { homepage } : {}),
+    ...(resolvedIconPath ? { iconPath: resolvedIconPath } : {}),
+    ecosystems: entry.ecosystems ?? previous.ecosystems,
+    notes: entry.notes ?? previous.notes,
+    trust: {
+      ...previous.trust,
+      frozen: false,
+      freezeReasons: [],
+    },
     syncedAt,
   });
 }

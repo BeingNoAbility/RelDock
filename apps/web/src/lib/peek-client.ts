@@ -90,6 +90,7 @@ function extractIsoDate(publishedAt: string | null | undefined): string {
 }
 
 export interface PeekViewModel {
+  frozen: boolean;
   statusTone: 'green' | 'gray' | 'red';
   statusLabel: string;
   statusProLabel: string;
@@ -137,13 +138,47 @@ type PeekMetaFields = Pick<
 
 function resolvePeekMeta(app: AppEntity): PeekMetaFields {
   const repoSlug = app.repo.trim();
+  const frozen = app.trust.frozen;
   return {
     repoUrl: repoSlug ? toSafeHttpsUrl(`https://github.com/${repoSlug}`) : null,
     homepageUrl: toSafeHttpsUrl(app.homepage),
-    releaseUrl: toSafeHttpsUrl(app.release.htmlUrl),
+    releaseUrl: frozen ? null : toSafeHttpsUrl(app.release.htmlUrl),
     publishedDate: extractIsoDate(app.release.publishedAt),
-    releaseSummary: app.release.summary?.trim() || null,
+    releaseSummary: frozen ? null : app.release.summary?.trim() || null,
     alternativesTo: (app.alternativesTo ?? []).map((item) => item.trim()).filter(Boolean),
+  };
+}
+
+type PeekProFields = Pick<
+  PeekViewModel,
+  'osCommands' | 'externalLinks' | 'androidStores' | 'sha256' | 'truncatedSha256' | 'virusTotalUrl'
+>;
+
+function resolvePeekProFields(
+  app: AppEntity,
+  currentOs: PlatformOs,
+  resolved: ResolvedTargetAsset | null,
+  locale: Locale,
+  normalizedBase: string,
+): PeekProFields {
+  if (app.trust.frozen) {
+    return {
+      osCommands: [],
+      externalLinks: [],
+      androidStores: null,
+      sha256: null,
+      truncatedSha256: truncateSha256(null),
+      virusTotalUrl: null,
+    };
+  }
+  const sha256 = resolved?.asset.sha256 ?? null;
+  return {
+    osCommands: buildNativeCommands(app).filter((c) => c.os === currentOs),
+    externalLinks: buildExternalAppLinksForOs(app, currentOs, locale, normalizedBase),
+    androidStores: currentOs === 'android' ? buildAndroidStoreLinks(app) : null,
+    sha256,
+    truncatedSha256: truncateSha256(sha256),
+    virusTotalUrl: getVirusTotalUrl(sha256),
   };
 }
 
@@ -158,22 +193,17 @@ export function resolvePeekModel(
   const resolved = resolveAssetForTarget(app, target);
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
   const iconRel = (app.iconPath ?? `icons/${app.id}.webp`).replace(/^\/+/, '');
-  const sha256 = resolved?.asset.sha256 ?? null;
   const recent = formatRecentTag(app.release.publishedAt, locale, nowMs);
 
   return {
+    frozen: app.trust.frozen,
     ...resolveTrustDisplay(app, locale),
     ...resolvePeekMeta(app),
+    ...resolvePeekProFields(app, currentOs, resolved, locale, normalizedBase),
     iconUrl: `${normalizedBase}${iconRel}`,
     currentOs,
     resolved,
     installNote: localizeNote(app.notes?.[currentOs], locale),
-    osCommands: buildNativeCommands(app).filter((c) => c.os === currentOs),
-    externalLinks: buildExternalAppLinksForOs(app, currentOs, locale, normalizedBase),
-    androidStores: currentOs === 'android' ? buildAndroidStoreLinks(app) : null,
-    sha256,
-    truncatedSha256: truncateSha256(sha256),
-    virusTotalUrl: getVirusTotalUrl(sha256),
     recentLabel: recent?.text ?? null,
     recentDateTitle: recent?.dateTitle ?? null,
   };

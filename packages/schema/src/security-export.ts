@@ -17,6 +17,7 @@ export const RepoLockEntrySchema = z
     asset_sizes: z.record(z.string().min(1), z.number().int().nonnegative()).default({}),
     frozen: z.boolean().default(false),
     freeze_reasons: z.array(z.string()).default([]),
+    consecutive_failures: z.number().int().nonnegative().optional(),
     locked_at: IsoDateTimeSchema,
   })
   .strict();

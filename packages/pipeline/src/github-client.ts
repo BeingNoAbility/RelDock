@@ -14,6 +14,8 @@ export { sanitizeReleaseSummary };
 
 const GITHUB_API_ORIGIN = 'https://api.github.com';
 const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_MAX_RETRIES = 2;
+const DEFAULT_RETRY_DELAY_MS = 500;
 const MAX_ASSET_PAGES = 10;
 
 export class GitHubRateLimitError extends Error {
@@ -35,6 +37,8 @@ export interface GitHubClientOptions {
   token?: string;
   fetchImpl?: FetchLike;
   timeoutMs?: number;
+  maxRetries?: number;
+  retryDelayMs?: number;
 }
 
 function buildHeaders(token?: string): Record<string, string> {
@@ -54,6 +58,51 @@ function isRateLimitedResponse(res: Response): boolean {
   return res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after');
 }
 
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+type FetchAttempt<T> =
+  | { done: true; status: number; data: T | null }
+  | { done: false; retryable: boolean; error: unknown };
+
+async function attemptGitHubJson<T>(
+  url: string,
+  path: string,
+  opts: GitHubClientOptions,
+): Promise<FetchAttempt<T>> {
+  const fetchFn = opts.fetchImpl ?? fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  try {
+    let res: Response;
+    try {
+      res = await fetchFn(url, { headers: buildHeaders(opts.token), signal: controller.signal });
+    } catch (err) {
+      return { done: false, retryable: !(err instanceof GitHubRateLimitError), error: err };
+    }
+    if (isRateLimitedResponse(res)) {
+      const err = new GitHubRateLimitError(path, res.status, res.headers.get('x-ratelimit-reset'));
+      return { done: false, retryable: false, error: err };
+    }
+    if (res.status === 404 || res.status === 403) return { done: true, status: res.status, data: null };
+    if (res.status >= 500) {
+      return { done: false, retryable: true, error: new Error(`GitHub API ${path} returned HTTP ${res.status}`) };
+    }
+    if (!res.ok) {
+      return { done: false, retryable: false, error: new Error(`GitHub API ${path} returned HTTP ${res.status}`) };
+    }
+    try {
+      return { done: true, status: res.status, data: (await res.json()) as T };
+    } catch (err) {
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      return { done: false, retryable: isAbort, error: err };
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchGitHubJson<T>(
   path: string,
   opts: GitHubClientOptions,
@@ -62,23 +111,16 @@ async function fetchGitHubJson<T>(
   if (new URL(url).origin !== GITHUB_API_ORIGIN) {
     throw new Error(`Refused non-GitHub API request: ${path}`);
   }
-  const fetchFn = opts.fetchImpl ?? fetch;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  try {
-    const res = await fetchFn(url, {
-      headers: buildHeaders(opts.token),
-      signal: controller.signal,
-    });
-    if (isRateLimitedResponse(res)) {
-      throw new GitHubRateLimitError(path, res.status, res.headers.get('x-ratelimit-reset'));
-    }
-    if (res.status === 404 || res.status === 403) return { status: res.status, data: null };
-    if (!res.ok) throw new Error(`GitHub API ${path} returned HTTP ${res.status}`);
-    return { status: res.status, data: (await res.json()) as T };
-  } finally {
-    clearTimeout(timer);
+  const maxRetries = Math.max(0, opts.maxRetries ?? DEFAULT_MAX_RETRIES);
+  const retryDelayMs = Math.max(0, opts.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS);
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const result = await attemptGitHubJson<T>(url, path, opts);
+    if (result.done) return { status: result.status, data: result.data };
+    if (!result.retryable || attempt >= maxRetries) throw result.error;
+    const backoffMs = retryDelayMs * 2 ** attempt;
+    if (backoffMs > 0) await sleepMs(backoffMs);
   }
+  throw new Error(`GitHub API ${path} exhausted retries`);
 }
 
 function encodeRepoPath(repoSlug: string): string {

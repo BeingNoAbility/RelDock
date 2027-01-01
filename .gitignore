@@ -13,6 +13,7 @@ registry/local.private.yaml
 
 # Generated CI/sync static outputs (rebuilt in Actions -> Pages; keep main lightweight)
 data/snapshot.json
+data/last-good-snapshot.json
 apps/web/public/api/
 apps/web/public/icons/
 

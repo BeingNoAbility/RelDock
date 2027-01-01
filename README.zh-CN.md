@@ -44,6 +44,8 @@
 4. 等待约 3 分钟，你的个人软件工作台就会上线于 `https://<你的用户名>.github.io/<仓库名>/`（同时提供 `/zh/` 与 `/en/` 两个语言入口）。
 
 > **绑定自定义域名（可选）：** 如需绑定独立域名，在 **Settings → Secrets and variables → Actions → Variables** 中配置仓库变量 `RELDOCK_SITE`（例如 `https://apps.example.com`）与 `RELDOCK_BASE`（`/`）即可。
+>
+> **状态持久化分支（全自动）：** 每日同步会自动创建并维护独立孤儿分支 `reldock-state`（保存 `repo-locks.json` 与 `last-good-snapshot.json`），让 `main` 分支保持整洁且兼容分支保护规则，Fork 后无需任何手工配置。
 
 ---
 

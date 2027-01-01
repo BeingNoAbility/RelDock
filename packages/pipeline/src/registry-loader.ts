@@ -99,25 +99,28 @@ export function loadRepoLocks(rootDir: string): RepoLockState | null {
   return RepoLockStateSchema.parse(raw);
 }
 
-export function loadPreviousSnapshotApps(rootDir: string): Map<string, AppEntity> {
-  const snapshotPath = join(rootDir, 'data', 'snapshot.json');
-  const map = new Map<string, AppEntity>();
-  if (!existsSync(snapshotPath)) {
-    return map;
-  }
+function readSafeSnapshotAppsFile(filePath: string): Map<string, AppEntity> | null {
+  if (!existsSync(filePath)) return null;
   try {
-    const raw = JSON.parse(readFileSync(snapshotPath, 'utf8')) as { apps?: unknown[] };
-    if (!Array.isArray(raw.apps)) {
-      return map;
-    }
+    const raw = JSON.parse(readFileSync(filePath, 'utf8')) as { apps?: unknown[] };
+    if (!Array.isArray(raw.apps)) return null;
+    const map = new Map<string, AppEntity>();
     for (const item of raw.apps) {
       const parsed = AppEntitySchema.safeParse(item);
-      if (parsed.success) {
+      if (parsed.success && !parsed.data.trust.frozen) {
         map.set(parsed.data.id, parsed.data);
       }
     }
-  } catch {
     return map;
+  } catch {
+    return null;
   }
-  return map;
+}
+
+export function loadPreviousSnapshotApps(rootDir: string): Map<string, AppEntity> {
+  const lastGoodPath = join(rootDir, 'data', 'last-good-snapshot.json');
+  const fromLastGood = readSafeSnapshotAppsFile(lastGoodPath);
+  if (fromLastGood !== null) return fromLastGood;
+  const snapshotPath = join(rootDir, 'data', 'snapshot.json');
+  return readSafeSnapshotAppsFile(snapshotPath) ?? new Map<string, AppEntity>();
 }

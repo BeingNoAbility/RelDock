@@ -51,6 +51,7 @@ export function isLockEntrySubstantivelyEqual(a: RepoLockEntry, b: RepoLockEntry
     a.last_tag === b.last_tag &&
     a.last_published_at === b.last_published_at &&
     a.frozen === b.frozen &&
+    (a.consecutive_failures ?? 0) === (b.consecutive_failures ?? 0) &&
     arraysEqual(a.freeze_reasons, b.freeze_reasons) &&
     recordsEqual(a.asset_digests, b.asset_digests) &&
     recordsEqual(a.asset_sizes, b.asset_sizes)

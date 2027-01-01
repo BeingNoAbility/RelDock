@@ -1,19 +1,11 @@
 import { join } from 'node:path';
-import type {
-  AppEntity,
-  AppRegistryEntry,
-  Denylist,
-  RepoLockEntry,
-} from '@reldock/schema';
+import type { AppEntity, AppRegistryEntry, CrossRegistryCheck, Denylist, RepoLockEntry } from '@reldock/schema';
 import { matchReleaseAssets, type MatchReleaseResult } from '@reldock/matcher';
 import { fetchFlathubVerification } from './cross-registry-fetch.js';
 import { verifyCrossRegistry } from './cross-registry-verify.js';
+import { DenylistBlockedError, checkGitHubRepoDenylist, checkRegistryEntryDenylist } from './denylist-gate.js';
 import {
-  DenylistBlockedError,
-  checkGitHubRepoDenylist,
-  checkRegistryEntryDenylist,
-} from './denylist-gate.js';
-import {
+  buildFailClosedFrozenEntity,
   buildFreshEntity,
   buildFrozenEntity,
   findPrimaryDigest,
@@ -33,6 +25,7 @@ import type {
   GitHubReleaseData,
   GitHubRepoMetadata,
   IconResult,
+  SentinelResult,
   SyncAppResult,
 } from './types.js';
 
@@ -48,6 +41,23 @@ export interface SyncSingleAppContext {
   skipAttestations?: boolean;
   skipFlathubVerify?: boolean;
   syncedAt: string;
+}
+
+interface BuildSyncOutcomeInput {
+  entry: AppRegistryEntry;
+  repoMeta: GitHubRepoMetadata;
+  release: GitHubReleaseData;
+  matchResult: MatchReleaseResult;
+  crossRegistry: CrossRegistryCheck[];
+  sentinel: SentinelResult;
+  warnings: string[];
+  ctx: SyncSingleAppContext;
+}
+
+function clearConsecutiveFailures(lock: RepoLockEntry): RepoLockEntry {
+  if (lock.consecutive_failures === undefined) return lock;
+  const { consecutive_failures: _cleared, ...rest } = lock;
+  return rest;
 }
 
 async function resolveAuxiliarySignals(
@@ -73,21 +83,69 @@ async function resolveAuxiliarySignals(
   return { hasAttestation, flathubVerified, icon };
 }
 
-function buildEntityFromSentinel(params: {
-  frozen: boolean;
-  entry: AppRegistryEntry;
-  repoMeta: GitHubRepoMetadata;
-  release: GitHubReleaseData;
-  matchResult: MatchReleaseResult;
-  trust: AppEntity['trust'];
-  icon: IconResult;
-  ctx: SyncSingleAppContext;
-}): AppEntity {
-  const { frozen, entry, repoMeta, release, matchResult, trust, icon, ctx } = params;
-  if (frozen && ctx.previousEntity) {
-    return buildFrozenEntity(ctx.previousEntity, entry, trust, ctx.syncedAt);
-  }
-  return buildFreshEntity({
+async function buildFrozenSyncResult(input: BuildSyncOutcomeInput): Promise<SyncAppResult> {
+  const { entry, repoMeta, release, matchResult, crossRegistry, sentinel, warnings, ctx } = input;
+  const iconsDir = join(ctx.rootDir, 'apps', 'web', 'public', 'icons');
+  // Never fetch external avatars/icons when sentinel freezes; always emit local fallback WebP.
+  const icon = await syncResolvedAppIcon({ entry, repoMeta }, iconsDir, { skipFetch: true });
+  warnings.push(`${entry.id}: FROZEN (${sentinel.reasons.join('; ')})`);
+
+  const safePrev =
+    ctx.previousEntity && !ctx.previousEntity.trust.frozen ? ctx.previousEntity : undefined;
+  const trust = computeTrustSignals({
+    repoPinned: true,
+    hasDigest: safePrev ? safePrev.trust.hasDigest : false,
+    immutableRelease: safePrev ? safePrev.trust.immutableRelease : false,
+    hasAttestation: safePrev ? safePrev.trust.hasAttestation : false,
+    flathubVerified: safePrev ? safePrev.trust.flathubVerified : false,
+    fdroidListed: Boolean(entry.ecosystems?.fdroid),
+    crossRegistry,
+    frozen: true,
+    freezeReasons: sentinel.reasons,
+  });
+  const entity = safePrev
+    ? buildFrozenEntity(safePrev, entry, trust, ctx.syncedAt, icon.iconPath)
+    : buildFailClosedFrozenEntity({
+        entry,
+        repoMeta,
+        pinnedLock: sentinel.nextLockEntry,
+        trust,
+        icon,
+        syncedAt: ctx.syncedAt,
+      });
+
+  return {
+    entity,
+    lockEntry: sentinel.nextLockEntry,
+    icon,
+    unusedOverrides: matchResult.unmatchedOverrides,
+    warnings,
+    rawAssetCount: release.assets.length,
+  };
+}
+
+async function buildHealthySyncResult(input: BuildSyncOutcomeInput): Promise<SyncAppResult> {
+  const { entry, repoMeta, release, matchResult, crossRegistry, sentinel, warnings, ctx } = input;
+  const primaryDigest = findPrimaryDigest(matchResult.matched);
+  const { hasAttestation, flathubVerified, icon } = await resolveAuxiliarySignals(
+    entry,
+    repoMeta,
+    primaryDigest,
+    ctx,
+  );
+  if (icon.warnings) warnings.push(...icon.warnings.map((warn) => `${entry.id}: ${warn}`));
+  const trust = computeTrustSignals({
+    repoPinned: true,
+    hasDigest: primaryDigest !== null,
+    immutableRelease: release.immutable,
+    hasAttestation,
+    flathubVerified,
+    fdroidListed: Boolean(entry.ecosystems?.fdroid),
+    crossRegistry,
+    frozen: false,
+    freezeReasons: [],
+  });
+  const entity = buildFreshEntity({
     entry,
     repoMeta,
     release,
@@ -97,65 +155,9 @@ function buildEntityFromSentinel(params: {
     icon,
     syncedAt: ctx.syncedAt,
   });
-}
-
-interface FinalizeAppInput {
-  entry: AppRegistryEntry;
-  repoMeta: GitHubRepoMetadata;
-  release: GitHubReleaseData;
-  matchResult: MatchReleaseResult;
-  primaryDigest: string | null;
-  hasAttestation: boolean;
-  flathubVerified: boolean;
-  icon: IconResult;
-  warnings: string[];
-  ctx: SyncSingleAppContext;
-}
-
-function finalizeAppSync(params: FinalizeAppInput): SyncAppResult {
-  const { entry, repoMeta, release, matchResult, primaryDigest, icon, warnings, ctx } = params;
-  const crossRegistry = verifyCrossRegistry(
-    entry,
-    release.tag,
-    release.assets,
-    ctx.crossRegistryIndex,
-    ctx.syncedAt,
-  );
-  const sentinel = evaluateSentinel({
-    entry,
-    previousLock: ctx.previousLock,
-    repoMeta,
-    release,
-    matchedAssets: matchResult.matched,
-    assetGroups: matchResult.groups,
-    crossRegistryChecks: crossRegistry,
-    syncedAt: ctx.syncedAt,
-  });
-  if (sentinel.frozen) warnings.push(`${entry.id}: FROZEN (${sentinel.reasons.join('; ')})`);
-  const trust = computeTrustSignals({
-    repoPinned: true,
-    hasDigest: primaryDigest !== null,
-    immutableRelease: release.immutable,
-    hasAttestation: params.hasAttestation,
-    flathubVerified: params.flathubVerified,
-    fdroidListed: Boolean(entry.ecosystems?.fdroid),
-    crossRegistry,
-    frozen: sentinel.frozen,
-    freezeReasons: sentinel.reasons,
-  });
-  const entity = buildEntityFromSentinel({
-    frozen: sentinel.frozen,
-    entry,
-    repoMeta,
-    release,
-    matchResult,
-    trust,
-    icon,
-    ctx,
-  });
   return {
     entity,
-    lockEntry: sentinel.nextLockEntry,
+    lockEntry: clearConsecutiveFailures(sentinel.nextLockEntry),
     icon,
     unusedOverrides: matchResult.unmatchedOverrides,
     warnings,
@@ -184,27 +186,25 @@ export async function syncSingleApp(
     warnings.push(`${entry.id}: upstream repository ${repoMeta.fullName} is archived`);
   }
 
-  const primaryDigest = findPrimaryDigest(matchResult.matched);
-  const { hasAttestation, flathubVerified, icon } = await resolveAuxiliarySignals(
+  // Run cross-registry verification and sentinel BEFORE any external icon/avatar fetches.
+  const crossRegistry = verifyCrossRegistry(
     entry,
-    repoMeta,
-    primaryDigest,
-    ctx,
+    release.tag,
+    release.assets,
+    ctx.crossRegistryIndex,
+    ctx.syncedAt,
   );
-  if (icon.warnings) {
-    warnings.push(...icon.warnings.map((warn) => `${entry.id}: ${warn}`));
-  }
-
-  return finalizeAppSync({
+  const sentinel = evaluateSentinel({
     entry,
+    previousLock: ctx.previousLock,
     repoMeta,
     release,
-    matchResult,
-    primaryDigest,
-    hasAttestation,
-    flathubVerified,
-    icon,
-    warnings,
-    ctx,
+    matchedAssets: matchResult.matched,
+    assetGroups: matchResult.groups,
+    crossRegistryChecks: crossRegistry,
+    syncedAt: ctx.syncedAt,
   });
+
+  const outcome = { entry, repoMeta, release, matchResult, crossRegistry, sentinel, warnings, ctx };
+  return sentinel.frozen ? buildFrozenSyncResult(outcome) : buildHealthySyncResult(outcome);
 }

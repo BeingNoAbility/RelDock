@@ -24,8 +24,8 @@ const { app } = Astro.props;
 const t = getMessages(locale);
 const model = buildDetailPageModel(app, locale, Astro.site);
 const iconUrl = withBase(app.iconPath ?? `icons/${app.id}.webp`);
-const safeReleaseUrl = toSafeHttpsUrl(app.release.htmlUrl);
-const summaryBlocks = parseSafeMarkdown(app.release.summary);
+const safeReleaseUrl = app.trust.frozen ? null : toSafeHttpsUrl(app.release.htmlUrl);
+const summaryBlocks = app.trust.frozen ? [] : parseSafeMarkdown(app.release.summary);
 ---
 
 <BaseLayout
@@ -35,7 +35,7 @@ const summaryBlocks = parseSafeMarkdown(app.release.summary);
   pagePath={`app/${app.id}/`}
   activeNav="catalog"
 >
-  <article id="rd-app-detail" class="mx-auto max-w-4xl space-y-5">
+  <article id="rd-app-detail" data-app-frozen={app.trust.frozen ? '1' : undefined} class="mx-auto max-w-4xl space-y-5">
     <a href={withBase(`${locale}/`)} class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-brand)]">
       ← {t.detail.backToCatalog}
     </a>
@@ -135,9 +135,11 @@ const summaryBlocks = parseSafeMarkdown(app.release.summary);
             {t.detail.officialWebsite} ↗
           </a>
         )}
-        <a href={app.release.htmlUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline">
-          {t.detail.releaseNotesLink} ↗
-        </a>
+        {!app.trust.frozen && safeReleaseUrl && (
+          <a href={safeReleaseUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-brand)] hover:underline">
+            {t.detail.releaseNotesLink} ↗
+          </a>
+        )}
       </div>
     </section>
 
@@ -145,7 +147,7 @@ const summaryBlocks = parseSafeMarkdown(app.release.summary);
 
     <ExternalToolsCard app={app} locale={locale} />
 
-    {summaryBlocks.length > 0 && (
+    {!app.trust.frozen && summaryBlocks.length > 0 && (
       <DisclosureRow summary={t.detail.releaseSummaryHeading}>
         <div class="space-y-3">
           <SafeMarkdown blocks={summaryBlocks} />

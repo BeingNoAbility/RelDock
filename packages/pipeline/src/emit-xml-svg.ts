@@ -49,7 +49,7 @@ function badgeDotColor(entity: AppEntity): string {
 }
 
 function badgeRightLabel(entity: AppEntity): string {
-  if (entity.trust.frozen) return `${entity.release.tag} · Frozen`;
+  if (entity.trust.frozen) return 'Frozen';
   return `${entity.release.tag} · Tier ${entity.trust.tier}`;
 }
 
@@ -83,22 +83,32 @@ function normalizeBaseUrl(siteBaseUrl: string): string {
 }
 
 function renderAtomEntry(entity: AppEntity, baseUrl: string): string {
-  const entryId = `${baseUrl}/en/app/${entity.id}/#${encodeURIComponent(entity.release.tag)}`;
-  const statusTag = entity.trust.frozen ? ' [FROZEN]' : ` [Tier ${entity.trust.tier}]`;
-  const title = `${entity.name} ${entity.release.tag}${statusTag}`;
+  const detailUrl = `${baseUrl}/en/app/${entity.id}/`;
+  const isFrozen = entity.trust.frozen;
+  const entryId = isFrozen
+    ? `${detailUrl}#frozen`
+    : `${detailUrl}#${encodeURIComponent(entity.release.tag)}`;
+  const title = isFrozen
+    ? `${entity.name} [FROZEN]`
+    : `${entity.name} ${entity.release.tag} [Tier ${entity.trust.tier}]`;
+  const linkHref = isFrozen ? detailUrl : entity.release.htmlUrl;
   const summaryParts = [
     entity.i18n.en,
     `Repository: ${entity.repo}`,
     `License: ${entity.license.spdxId}`,
     `Trust: Tier ${entity.trust.tier} (${entity.trust.label})`,
   ];
-  if (entity.release.summary) summaryParts.push(entity.release.summary);
+  if (isFrozen) {
+    summaryParts.push('Downloads paused pending security review.');
+  } else if (entity.release.summary) {
+    summaryParts.push(entity.release.summary);
+  }
   return [
     '  <entry>',
     `    <id>${escapeXml(entryId)}</id>`,
     `    <title>${escapeXml(title)}</title>`,
     `    <updated>${escapeXml(entity.release.publishedAt)}</updated>`,
-    `    <link rel="alternate" type="text/html" href="${escapeXml(entity.release.htmlUrl)}"/>`,
+    `    <link rel="alternate" type="text/html" href="${escapeXml(linkHref)}"/>`,
     `    <author><name>${escapeXml(entity.repo.split('/')[0] ?? entity.name)}</name></author>`,
     `    <summary type="text">${escapeXml(summaryParts.join(' — '))}</summary>`,
     '  </entry>',

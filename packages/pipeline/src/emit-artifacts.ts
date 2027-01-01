@@ -1,18 +1,16 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import {
   AppEntitySchema,
   CatalogMinSchema,
   LatestVersionsSchema,
-  RepoLockStateSchema,
   type AppEntity,
   type CatalogMin,
   type CategoryEntry,
   type CollectionEntry,
   type LatestVersions,
   type RepoLockEntry,
-  type RepoLockState,
 } from '@reldock/schema';
 import {
   renderAllAtomFeed,
@@ -20,8 +18,13 @@ import {
   renderBadgeSvg,
   resolveSiteBaseUrl,
 } from './emit-xml-svg.js';
-import { areLockMapsSubstantivelyEqual } from './lock-state.js';
+import {
+  writeLastGoodSnapshotIfChanged,
+  writeRepoLocksIfChanged,
+} from './state-snapshot.js';
 import type { EmitSummary, SnapshotFile, SnapshotStats } from './types.js';
+
+export { writeLastGoodSnapshotIfChanged, writeRepoLocksIfChanged };
 
 export interface EmitArtifactsInput {
   rootDir: string;
@@ -30,6 +33,7 @@ export interface EmitArtifactsInput {
   categories: readonly CategoryEntry[];
   collections?: readonly CollectionEntry[];
   entities: readonly AppEntity[];
+  previousSafeApps?: ReadonlyMap<string, AppEntity>;
   locks: Readonly<Record<string, RepoLockEntry>>;
   stats: SnapshotStats;
 }
@@ -105,57 +109,42 @@ function writePerAppArtifacts(
     writeFileSync(join(dirs.feedsDir, feedFile), renderAppAtomFeed(entity, siteBaseUrl), 'utf8');
   }
 
-  writeFileSync(join(dirs.feedsDir, 'all.xml'), renderAllAtomFeed(entities, siteBaseUrl, generatedAt), 'utf8');
+  writeFileSync(
+    join(dirs.feedsDir, 'all.xml'),
+    renderAllAtomFeed(entities, siteBaseUrl, generatedAt),
+    'utf8',
+  );
   pruneStaleFiles(dirs.appsDir, validAppFiles);
   pruneStaleFiles(dirs.badgesDir, validBadgeFiles);
   pruneStaleFiles(dirs.feedsDir, validFeedFiles);
 }
 
-function readExistingLocks(locksPath: string): RepoLockState | null {
-  if (!existsSync(locksPath)) return null;
-  try {
-    const parsed = RepoLockStateSchema.safeParse(JSON.parse(readFileSync(locksPath, 'utf8')));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Writes `data/repo-locks.json` only when substantive lock state changed,
- * preserving timestamps and avoiding noisy CI commits on unchanged days.
- */
-export function writeRepoLocksIfChanged(
-  locksPath: string,
-  locks: Readonly<Record<string, RepoLockEntry>>,
-  generatedAt: string,
-): { written: boolean; state: RepoLockState } {
-  const existing = readExistingLocks(locksPath);
-  if (existing && areLockMapsSubstantivelyEqual(existing.repos, locks)) {
-    return { written: false, state: existing };
-  }
-  const mergedRepos: Record<string, RepoLockEntry> = {};
-  for (const id of Object.keys(locks).sort()) {
-    const nextEntry = locks[id]!;
-    const prevEntry = existing?.repos[id];
-    const unchanged = prevEntry && areLockMapsSubstantivelyEqual({ [id]: prevEntry }, { [id]: nextEntry });
-    mergedRepos[id] = unchanged ? { ...nextEntry, locked_at: prevEntry.locked_at } : nextEntry;
-  }
-  const state = RepoLockStateSchema.parse({ schema_version: 1, updated_at: generatedAt, repos: mergedRepos });
-  writeFileSync(locksPath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
-  return { written: true, state };
-}
-
-export function emitAllArtifacts(input: EmitArtifactsInput): { emit: EmitSummary; snapshot: SnapshotFile } {
-  const siteBaseUrl = resolveSiteBaseUrl({ siteBaseUrl: input.siteBaseUrl });
-  const apiDir = join(input.rootDir, 'apps', 'web', 'public', 'api', 'v1');
-  const dirs = { appsDir: join(apiDir, 'apps'), badgesDir: join(apiDir, 'badges'), feedsDir: join(apiDir, 'feeds') };
-  const iconsDir = join(input.rootDir, 'apps', 'web', 'public', 'icons');
-  const dataDir = join(input.rootDir, 'data');
-
-  for (const dir of [apiDir, dirs.appsDir, dirs.badgesDir, dirs.feedsDir, iconsDir, dataDir]) {
+function prepareArtifactDirs(rootDir: string): {
+  apiDir: string;
+  iconsDir: string;
+  dataDir: string;
+  perAppDirs: { appsDir: string; badgesDir: string; feedsDir: string };
+} {
+  const apiDir = join(rootDir, 'apps', 'web', 'public', 'api', 'v1');
+  const perAppDirs = {
+    appsDir: join(apiDir, 'apps'),
+    badgesDir: join(apiDir, 'badges'),
+    feedsDir: join(apiDir, 'feeds'),
+  };
+  const iconsDir = join(rootDir, 'apps', 'web', 'public', 'icons');
+  const dataDir = join(rootDir, 'data');
+  for (const dir of [apiDir, perAppDirs.appsDir, perAppDirs.badgesDir, perAppDirs.feedsDir, iconsDir, dataDir]) {
     mkdirSync(dir, { recursive: true });
   }
+  return { apiDir, iconsDir, dataDir, perAppDirs };
+}
+
+export function emitAllArtifacts(input: EmitArtifactsInput): {
+  emit: EmitSummary;
+  snapshot: SnapshotFile;
+} {
+  const siteBaseUrl = resolveSiteBaseUrl({ siteBaseUrl: input.siteBaseUrl });
+  const { apiDir, iconsDir, dataDir, perAppDirs } = prepareArtifactDirs(input.rootDir);
 
   const validated = input.entities.map((entity) => AppEntitySchema.parse(entity));
   const catalogMin = buildCatalogMin(validated, input.categories, input.generatedAt, input.collections);
@@ -163,10 +152,18 @@ export function emitAllArtifacts(input: EmitArtifactsInput): { emit: EmitSummary
 
   writeFileSync(join(apiDir, 'catalog.min.json'), JSON.stringify(catalogMin), 'utf8');
   writeFileSync(join(apiDir, 'latest-versions.json'), latestJson, 'utf8');
-  writePerAppArtifacts(validated, dirs, siteBaseUrl, input.generatedAt);
+  writePerAppArtifacts(validated, perAppDirs, siteBaseUrl, input.generatedAt);
 
   const locksPath = join(dataDir, 'repo-locks.json');
   writeRepoLocksIfChanged(locksPath, input.locks, input.generatedAt);
+
+  const lastGoodSnapshotPath = join(dataDir, 'last-good-snapshot.json');
+  writeLastGoodSnapshotIfChanged(
+    lastGoodSnapshotPath,
+    validated,
+    input.previousSafeApps ?? new Map(),
+    input.generatedAt,
+  );
 
   const snapshot: SnapshotFile = {
     schemaVersion: 1,
@@ -186,6 +183,7 @@ export function emitAllArtifacts(input: EmitArtifactsInput): { emit: EmitSummary
       apiDir,
       iconsDir,
       snapshotPath,
+      lastGoodSnapshotPath,
       locksPath,
       appFilesWritten: validated.length,
       latestVersionsBytes: latestBuf.length,

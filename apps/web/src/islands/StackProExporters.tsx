@@ -154,7 +154,8 @@ export function StackProExporters({
   const t = getMessages(locale).stack;
   const [format, setFormat] = useState<ExportFormatId>('ubundle');
   const activeMeta = EXPORT_OPTIONS.find((opt) => opt.id === format) ?? EXPORT_OPTIONS[0]!;
-  const generated = useMemo(() => buildExportOutput(format, selectedApps), [format, selectedApps]);
+  const safeApps = useMemo(() => selectedApps.filter((a) => !a.frozen), [selectedApps]);
+  const generated = useMemo(() => buildExportOutput(format, safeApps), [format, safeApps]);
 
   return (
     <section data-pro-only class="rd-card space-y-4 p-5">

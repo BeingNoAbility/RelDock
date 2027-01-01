@@ -8,6 +8,7 @@ export interface StackAppRow {
   latestTag: string;
   releaseUrl: string;
   hasUpdate: boolean;
+  frozen?: boolean;
 }
 
 export interface SharedPreview {
@@ -110,8 +111,17 @@ export function UpdateStatusBanner({
 }
 
 function SavedAppRowItem({ locale, row }: { locale: Locale; row: StackAppRow }) {
-  const t = getMessages(locale).stack;
-  const { app, savedTag, latestTag, releaseUrl, hasUpdate } = row;
+  const messages = getMessages(locale);
+  const t = messages.stack;
+  const { app, savedTag, latestTag, releaseUrl } = row;
+  const isFrozen = Boolean(row.frozen ?? row.app.frozen);
+  const hasUpdate = !isFrozen && row.hasUpdate;
+  const dotClass = isFrozen ? 'rd-dot-red' : hasUpdate ? 'rd-dot-amber' : 'rd-dot-green';
+  const statusLabel = isFrozen
+    ? messages.trust.frozenSimple
+    : hasUpdate
+      ? t.updateAvailableTag
+      : t.upToDateTag;
   return (
     <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex min-w-0 items-center gap-3.5">
@@ -124,8 +134,8 @@ function SavedAppRowItem({ locale, row }: { locale: Locale; row: StackAppRow }) 
               {app.name}
             </a>
             <span class="inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
-              <span class={`rd-dot ${hasUpdate ? 'rd-dot-amber' : 'rd-dot-green'}`} aria-hidden="true" />
-              <span>{hasUpdate ? t.updateAvailableTag : t.upToDateTag}</span>
+              <span class={`rd-dot ${dotClass}`} aria-hidden="true" />
+              <span>{statusLabel}</span>
             </span>
           </div>
           <div class="rd-mono mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
@@ -136,10 +146,14 @@ function SavedAppRowItem({ locale, row }: { locale: Locale; row: StackAppRow }) 
             ) : (
               <span>{t.installedPrefix}: {savedTag}</span>
             )}
-            <span>·</span>
-            <a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="font-sans text-[var(--color-brand)] hover:underline">
-              {t.viewReleaseLink} ↗
-            </a>
+            {!isFrozen && (
+              <>
+                <span>·</span>
+                <a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="font-sans text-[var(--color-brand)] hover:underline">
+                  {t.viewReleaseLink} ↗
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>

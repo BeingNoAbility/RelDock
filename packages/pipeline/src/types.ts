@@ -143,10 +143,17 @@ export interface SnapshotFile {
   stats: SnapshotStats;
 }
 
+export interface LastGoodSnapshotFile {
+  schemaVersion: 1;
+  updatedAt: string;
+  apps: AppEntity[];
+}
+
 export interface EmitSummary {
   apiDir: string;
   iconsDir: string;
   snapshotPath: string;
+  lastGoodSnapshotPath: string;
   locksPath: string;
   appFilesWritten: number;
   latestVersionsBytes: number;
@@ -158,6 +165,9 @@ export interface SyncPipelineOptions {
   siteBaseUrl?: string;
   githubToken?: string;
   concurrency?: number;
+  maxFailedApps?: number;
+  githubMaxRetries?: number;
+  githubRetryDelayMs?: number;
   skipCrossRegistry?: boolean;
   skipIcons?: boolean;
   skipAttestations?: boolean;

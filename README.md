@@ -44,6 +44,8 @@ Optional fields (`alternativesTo`, `homepage`, `iconUrl`, `ecosystems`, `notes`,
 4. In ~3 minutes, your workbench is live at `https://<your-username>.github.io/<repo>/` (serving both `/en/` and `/zh/`).
 
 > **Custom domain (optional):** Set repository variables `RELDOCK_SITE` (e.g. `https://apps.example.com`) and `RELDOCK_BASE` (`/`) under **Settings → Secrets and variables → Actions → Variables**.
+>
+> **Persistent state branch (automatic):** Daily sync automatically creates and maintains an orphan `reldock-state` branch (`repo-locks.json` and `last-good-snapshot.json`) so `main` stays clean and compatible with branch protection, with zero manual setup required on forks.
 
 ---
 

@@ -169,6 +169,29 @@ describe('auditWebDist static verifier', () => {
       ]),
     );
   });
+
+  it('passes clean frozen detail pages and fails frozen pages leaking download or launcher links', () => {
+    const cleanDir = createValidDist();
+    writeFile(
+      cleanDir,
+      'en/app/frozen-app/index.html',
+      `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${FULL_CSP}"><meta name="reldock-base" content="/"><script src="/boot.js"></script></head><body><article id="rd-app-detail" data-app-frozen="1"><a href="/zh/">Back</a><a href="https://github.com/owner/frozen-app">Repo</a></article></body></html>`,
+    );
+    const cleanReport = auditWebDist({ distDir: cleanDir, expectedBase: '/' });
+    expect(cleanReport.passed).toBe(true);
+
+    const leakyDir = createValidDist();
+    writeFile(
+      leakyDir,
+      'en/app/leaky-app/index.html',
+      `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${FULL_CSP}"><meta name="reldock-base" content="/"><script src="/boot.js"></script></head><body><article id="rd-app-detail" data-app-frozen="1"><a href="https://github.com/owner/leaky-app/releases/download/v1.0/app.exe">DL</a><a href="unigetui://package?manager=Winget&amp;id=Owner.App">UG</a><a href="githubstore://repo/owner/leaky-app">KS</a><a href="obtainium://app/abc">OB</a><a href="appstream://org.owner.App">AS</a></article></body></html>`,
+    );
+    const leakyReport = auditWebDist({ distDir: leakyDir, expectedBase: '/' });
+    expect(leakyReport.passed).toBe(false);
+    const leaks = leakyReport.violations.filter((v) => v.rule === 'frozen-download-leak');
+    expect(leaks).toHaveLength(5);
+    expect(leaks.every((v) => v.file === 'en/app/leaky-app/index.html')).toBe(true);
+  });
 });
 
 describe('ESLint compile-time security gates', () => {

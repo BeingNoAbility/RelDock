@@ -16,7 +16,8 @@ export type AuditRuleId =
   | 'broken-local-link'
   | 'manifest-invalid'
   | 'sw-invalid'
-  | 'bundle-budget';
+  | 'bundle-budget'
+  | 'frozen-download-leak';
 
 export interface AuditViolation {
   rule: AuditRuleId;

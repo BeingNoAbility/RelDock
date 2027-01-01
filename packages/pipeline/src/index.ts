@@ -85,9 +85,18 @@ export {
   resolveSiteBaseUrl,
 } from './emit-xml-svg.js';
 export {
+  buildFailClosedFrozenEntity,
+  buildFreshEntity,
+  buildFrozenEntity,
+  buildStaleFallbackEntity,
+  derivePlatforms,
+  findPrimaryDigest,
+} from './entity-builder.js';
+export {
   buildCatalogMin,
   buildLatestVersions,
   emitAllArtifacts,
+  writeLastGoodSnapshotIfChanged,
   writeRepoLocksIfChanged,
   type EmitArtifactsInput,
 } from './emit-artifacts.js';
@@ -98,5 +107,12 @@ export {
   loadRepoLocks,
   type LoadedRegistry,
 } from './registry-loader.js';
+export {
+  STALE_FAILURE_ESCALATION_THRESHOLD,
+  buildStaleFallbackResult,
+  ensureFallbackIconOnDisk,
+  isFatalSyncError,
+  resolveCircuitBreakerLimit,
+} from './sync-resilience.js';
 export { syncSingleApp, type SyncSingleAppContext } from './sync-app.js';
 export { runSyncPipeline } from './sync-runner.js';

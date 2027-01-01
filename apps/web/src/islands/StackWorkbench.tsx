@@ -64,7 +64,7 @@ function buildRows(
     const latestTag = live?.tag ?? app.latestTag;
     const releaseUrl = live?.url ?? app.releaseUrl;
     const frozen = live?.frozen ?? app.frozen;
-    list.push({ app, savedTag: rec.tag, latestTag, releaseUrl, hasUpdate: !frozen && latestTag !== rec.tag });
+    list.push({ app, savedTag: rec.tag, latestTag, releaseUrl, hasUpdate: !frozen && latestTag !== rec.tag, frozen });
   }
   return list.sort(
     (a, b) => Number(b.hasUpdate) - Number(a.hasUpdate) || a.app.name.localeCompare(b.app.name),
@@ -80,7 +80,7 @@ function mergeSharedIds(
   const next: InstalledAppsMap = { ...installed };
   for (const id of ids) {
     const app = !next[id] ? catalogById.get(id) : undefined;
-    if (app) {
+    if (app && !(latest?.[id]?.frozen ?? app.frozen)) {
       next[id] = { tag: latest?.[id]?.tag ?? app.latestTag, savedAt: new Date().toISOString() };
     }
   }
@@ -143,55 +143,40 @@ export function StackWorkbench({
   const allowedIds = useMemo(() => new Set(catalog.map((a) => a.id)), [catalog]);
   const { installed, latest, fetchError, shared, setShared } = useStackSyncState(allowedIds);
   const [collectionFeedback, setCollectionFeedback] = useState<CollectionFeedback | null>(null);
-
   const rows = useMemo(() => buildRows(installed, catalogById, latest), [installed, catalogById, latest]);
   const selectedApps = rows.map((r) => r.app);
+  const exportableApps = useMemo(() => rows.filter((r) => !r.frozen).map((r) => r.app), [rows]);
   const hasSavedApps = rows.length > 0;
   const clearShared = () => {
     window.history.replaceState(null, '', window.location.pathname);
     setShared({ preview: null, invalid: false });
   };
+  const onImportShared = () => {
+    if (shared.preview) setInstalledApps(mergeSharedIds(shared.preview.ids, installed, catalogById, latest));
+    clearShared();
+  };
+  const onQuickAdd = (id: string) => {
+    const chosen = catalogById.get(id);
+    if (chosen) markInstalledAppTag(chosen.id, latest?.[chosen.id]?.tag ?? chosen.latestTag);
+  };
   const collectionsPanel = (
     <StackCollectionsPanel
-      locale={locale}
-      collections={collections}
-      catalogById={catalogById}
-      installed={installed}
-      hasSavedApps={hasSavedApps}
-      feedback={collectionFeedback}
-      onImportCollection={(col) =>
-        applyCollectionImport(col, locale, installed, catalogById, latest, setCollectionFeedback)
-      }
+      locale={locale} collections={collections} catalogById={catalogById}
+      installed={installed} hasSavedApps={hasSavedApps} feedback={collectionFeedback}
+      onImportCollection={(col) => applyCollectionImport(col, locale, installed, catalogById, latest, setCollectionFeedback)}
     />
   );
 
   return (
     <div class="space-y-5">
-      <SharedStackBanner
-        locale={locale}
-        preview={shared.preview}
-        invalid={shared.invalid}
-        catalogById={catalogById}
-        onImport={() => {
-          if (shared.preview) setInstalledApps(mergeSharedIds(shared.preview.ids, installed, catalogById, latest));
-          clearShared();
-        }}
-        onDismiss={clearShared}
-      />
+      <SharedStackBanner locale={locale} preview={shared.preview} invalid={shared.invalid} catalogById={catalogById} onImport={onImportShared} onDismiss={clearShared} />
       <UpdateStatusBanner locale={locale} totalSaved={rows.length} updateCount={rows.filter((r) => r.hasUpdate).length} loading={!latest && !fetchError} fetchError={fetchError} />
-      <QuickAddSearch
-        locale={locale}
-        unsavedApps={catalog.filter((a) => !installed[a.id])}
-        onAdd={(id) => {
-          const chosen = catalogById.get(id);
-          if (chosen) markInstalledAppTag(chosen.id, latest?.[chosen.id]?.tag ?? chosen.latestTag);
-        }}
-      />
+      <QuickAddSearch locale={locale} unsavedApps={catalog.filter((a) => !installed[a.id])} onAdd={onQuickAdd} />
       {!hasSavedApps && collectionsPanel}
       <SavedAppsList locale={locale} rows={rows} catalogUrl={catalogUrl} />
       {hasSavedApps && collectionsPanel}
       <StackSharePanel locale={locale} catalog={catalog} installed={installed} savedIds={selectedApps.map((a) => a.id)} />
-      <StackProExporters locale={locale} selectedApps={selectedApps} />
+      <StackProExporters locale={locale} selectedApps={exportableApps} />
     </div>
   );
 }

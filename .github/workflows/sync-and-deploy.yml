@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      locks_changed: ${{ steps.lock_diff.outputs.changed }}
+      state_changed: ${{ steps.state_diff.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -82,6 +82,36 @@ jobs:
           pnpm test
           pnpm verify:stage1
 
+      - name: Hydrate persistent state from reldock-state branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/reldock-prev-state data
+
+          LS_RC=0
+          git ls-remote --exit-code --heads origin refs/heads/reldock-state >/dev/null 2>&1 || LS_RC=$?
+
+          if [ "$LS_RC" -eq 0 ]; then
+            echo "Hydrating persistent state from reldock-state branch..."
+            git fetch --depth=1 origin refs/heads/reldock-state
+            git rev-parse --verify FETCH_HEAD >/dev/null
+            if git cat-file -e FETCH_HEAD:repo-locks.json 2>/dev/null; then
+              git show FETCH_HEAD:repo-locks.json > /tmp/reldock-prev-state/repo-locks.json
+              cp /tmp/reldock-prev-state/repo-locks.json data/repo-locks.json
+              echo "Hydrated data/repo-locks.json from reldock-state."
+            fi
+            if git cat-file -e FETCH_HEAD:last-good-snapshot.json 2>/dev/null; then
+              git show FETCH_HEAD:last-good-snapshot.json > /tmp/reldock-prev-state/last-good-snapshot.json
+              cp /tmp/reldock-prev-state/last-good-snapshot.json data/last-good-snapshot.json
+              echo "Hydrated data/last-good-snapshot.json from reldock-state."
+            fi
+          elif [ "$LS_RC" -eq 2 ]; then
+            echo "No remote reldock-state branch found (first run or fresh fork); keeping any seed data/repo-locks.json on main and initializing reldock-state after deploy."
+          else
+            echo "::error::Failed to query remote reldock-state branch (git ls-remote exit ${LS_RC}); aborting to prevent losing security lock state." >&2
+            exit "$LS_RC"
+          fi
+
       - name: Sync GitHub Releases, trust signals & normalized icons
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -89,21 +119,33 @@ jobs:
           RELDOCK_BASE: ${{ steps.site_env.outputs.base }}
         run: pnpm sync
 
-      - name: Check whether immutable repo locks changed
-        id: lock_diff
+      - name: Check whether persistent state changed
+        id: state_diff
+        shell: bash
         run: |
-          if [ -f data/repo-locks.json ] && ! git diff --quiet -- data/repo-locks.json; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          CHANGED="false"
+          for FILE in repo-locks.json last-good-snapshot.json; do
+            CURR="data/${FILE}"
+            PREV="/tmp/reldock-prev-state/${FILE}"
+            if [ -f "$CURR" ]; then
+              if [ ! -f "$PREV" ] || ! cmp -s "$CURR" "$PREV"; then
+                echo "Detected state change in ${FILE}."
+                CHANGED="true"
+              fi
+            fi
+          done
+          echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload updated repo-locks artifact (only on substantive change)
-        if: steps.lock_diff.outputs.changed == 'true'
+      - name: Upload updated persistent state artifact (only on substantive change)
+        if: steps.state_diff.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: repo-locks
-          path: data/repo-locks.json
+          name: reldock-state
+          path: |
+            data/repo-locks.json
+            data/last-good-snapshot.json
+          if-no-files-found: error
           retention-days: 1
 
       - name: Verify Stage 2 generated artifacts
@@ -144,33 +186,100 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  commit-locks:
-    name: Persist Substantive Repo Lock Updates
+  persist-state:
+    name: Persist Repo Locks & Last-Good Snapshot to reldock-state
     needs: [build, deploy]
-    if: needs.build.outputs.locks_changed == 'true' && github.ref == 'refs/heads/main'
+    if: needs.build.outputs.state_changed == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Checkout main branch
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          fetch-depth: 1
+          persist-credentials: true
 
-      - name: Download updated repo-locks.json
+      - name: Download updated persistent state artifact
         uses: actions/download-artifact@v4
         with:
-          name: repo-locks
-          path: data
+          name: reldock-state
+          path: /tmp/reldock-next-state
 
-      - name: Commit data/repo-locks.json only
+      - name: Commit and push state to orphan reldock-state branch
+        shell: bash
         run: |
-          if git diff --quiet -- data/repo-locks.json; then
-            echo "No substantive lock diff to commit."
-            exit 0
+          set -euo pipefail
+
+          if [ ! -f /tmp/reldock-next-state/repo-locks.json ] || [ ! -f /tmp/reldock-next-state/last-good-snapshot.json ]; then
+            echo "::error::Downloaded reldock-state artifact is missing required state files (repo-locks.json / last-good-snapshot.json)." >&2
+            exit 1
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/repo-locks.json
-          git commit -m "chore(locks): update pinned repository release locks [skip ci]"
-          git push origin main
+
+          copy_state_files() {
+            cp /tmp/reldock-next-state/repo-locks.json ./repo-locks.json
+            cp /tmp/reldock-next-state/last-good-snapshot.json ./last-good-snapshot.json
+          }
+
+          stage_state_files() {
+            git add -- repo-locks.json last-good-snapshot.json
+          }
+
+          LS_RC=0
+          git ls-remote --exit-code --heads origin refs/heads/reldock-state >/dev/null 2>&1 || LS_RC=$?
+
+          if [ "$LS_RC" -eq 0 ]; then
+            git fetch --depth=1 origin refs/heads/reldock-state
+            git checkout -B reldock-state FETCH_HEAD
+            git clean -fdx
+          elif [ "$LS_RC" -eq 2 ]; then
+            git checkout --orphan reldock-state
+            git rm -rf --ignore-unmatch .
+            git clean -fdx
+          else
+            echo "::error::Failed to query remote reldock-state branch (git ls-remote exit ${LS_RC})." >&2
+            exit "$LS_RC"
+          fi
+
+          copy_state_files
+          stage_state_files
+
+          if git diff --cached --quiet; then
+            echo "No substantive state diff to persist."
+            exit 0
+          fi
+
+          git commit -m "chore(state): update repo locks and last-good snapshot"
+
+          for ATTEMPT in 1 2 3; do
+            if git push origin HEAD:refs/heads/reldock-state; then
+              echo "Persisted state to reldock-state on attempt ${ATTEMPT}."
+              exit 0
+            fi
+
+            if [ "$ATTEMPT" -eq 3 ]; then
+              echo "::error::Failed to push state to reldock-state after 3 attempts." >&2
+              exit 1
+            fi
+
+            DELAY=$((ATTEMPT * 2))
+            echo "Push attempt ${ATTEMPT} failed; retrying in ${DELAY}s..."
+            sleep "$DELAY"
+
+            RETRY_LS_RC=0
+            git ls-remote --exit-code --heads origin refs/heads/reldock-state >/dev/null 2>&1 || RETRY_LS_RC=$?
+            if [ "$RETRY_LS_RC" -eq 0 ] && git fetch --depth=1 origin refs/heads/reldock-state; then
+              git checkout -B reldock-state FETCH_HEAD
+              git clean -fdx
+              copy_state_files
+              stage_state_files
+              if git diff --cached --quiet; then
+                echo "Remote reldock-state already matches next state; nothing to push."
+                exit 0
+              fi
+              git commit -m "chore(state): update repo locks and last-good snapshot"
+            fi
+          done

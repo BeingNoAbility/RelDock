@@ -105,7 +105,7 @@ function ProExternalLinksList({
 
 function ProShaRow({ model, locale }: { model: PeekViewModel; locale: Locale }) {
   const t = getMessages(locale).detail;
-  if (!model.resolved) {
+  if (model.frozen || !model.resolved) {
     return null;
   }
   return (
@@ -143,28 +143,32 @@ export function AppPeekProSection({
       class="space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-3.5 text-xs"
     >
       <div class="font-semibold text-[var(--color-ink)]">{t.peek.proSectionHeading}</div>
-      <ProCommandsList commands={model.osCommands} copyLabel={t.detail.copyBtn} copiedLabel={t.detail.copiedBtn} />
-      <ProExternalLinksList links={model.externalLinks} locale={locale} />
-      {model.androidStores && (
-        <div class="flex flex-wrap items-center gap-2">
-          {model.androidStores.fdroidUrl && (
-            <a href={model.androidStores.fdroidUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary px-2.5 py-1 text-xs">
-              {t.detail.fdroidLink} ↗
-            </a>
+      {!model.frozen && (
+        <>
+          <ProCommandsList commands={model.osCommands} copyLabel={t.detail.copyBtn} copiedLabel={t.detail.copiedBtn} />
+          <ProExternalLinksList links={model.externalLinks} locale={locale} />
+          {model.androidStores && (
+            <div class="flex flex-wrap items-center gap-2">
+              {model.androidStores.fdroidUrl && (
+                <a href={model.androidStores.fdroidUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary px-2.5 py-1 text-xs">
+                  {t.detail.fdroidLink} ↗
+                </a>
+              )}
+              {model.androidStores.izzyUrl && (
+                <a href={model.androidStores.izzyUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary px-2.5 py-1 text-xs">
+                  {t.detail.izzyLink} ↗
+                </a>
+              )}
+            </div>
           )}
-          {model.androidStores.izzyUrl && (
-            <a href={model.androidStores.izzyUrl} target="_blank" rel="noopener noreferrer" class="rd-btn-secondary px-2.5 py-1 text-xs">
-              {t.detail.izzyLink} ↗
-            </a>
-          )}
-        </div>
+        </>
       )}
       <dl class="m-0 space-y-2 border-t border-[var(--color-border)] pt-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <dt class="text-[var(--color-muted)]">{t.peek.trustLabel}</dt>
           <dd class="m-0 font-medium text-[var(--color-ink)]">{model.statusProLabel}</dd>
         </div>
-        <ProShaRow model={model} locale={locale} />
+        {!model.frozen && <ProShaRow model={model} locale={locale} />}
       </dl>
     </section>
   );

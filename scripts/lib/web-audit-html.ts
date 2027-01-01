@@ -1,17 +1,8 @@
 import { extractMetaContent, parseCspDirectives, scanHtmlTags } from './web-audit-tokenizer.js';
 import { resolveLocalDistPath, type AuditViolation, type HtmlTagToken } from './web-audit-types.js';
 
-const IGNORED_URL_SCHEMES = [
-  'https://',
-  'http://',
-  'mailto:',
-  'unigetui:',
-  'githubstore:',
-  'obtainium:',
-  'appstream:',
-  'tel:',
-  'blob:',
-];
+const LAUNCHER_SCHEMES = ['unigetui:', 'githubstore:', 'obtainium:', 'appstream:'];
+const IGNORED_URL_SCHEMES = ['https://', 'http://', 'mailto:', ...LAUNCHER_SCHEMES, 'tel:', 'blob:'];
 
 function auditCsp(
   relPath: string,
@@ -20,19 +11,11 @@ function auditCsp(
   violations: AuditViolation[],
 ): void {
   if (!cspContent || cspContent.trim().length === 0) {
-    violations.push({
-      rule: 'csp-missing',
-      file: relPath,
-      message: 'Missing <meta http-equiv="Content-Security-Policy">',
-    });
+    violations.push({ rule: 'csp-missing', file: relPath, message: 'Missing <meta http-equiv="Content-Security-Policy">' });
     return;
   }
   if (/unsafe-inline|unsafe-eval/i.test(cspContent)) {
-    violations.push({
-      rule: 'csp-unsafe',
-      file: relPath,
-      message: 'CSP contains forbidden unsafe-inline or unsafe-eval token',
-    });
+    violations.push({ rule: 'csp-unsafe', file: relPath, message: 'CSP contains forbidden unsafe-inline or unsafe-eval token' });
   }
   const directives = parseCspDirectives(cspContent);
   const required = isRootRedirect
@@ -40,11 +23,7 @@ function auditCsp(
     : ['worker-src', 'script-src', 'style-src', 'connect-src'];
   for (const name of required) {
     if (!directives.get(name)?.includes("'self'")) {
-      violations.push({
-        rule: 'csp-directive',
-        file: relPath,
-        message: `CSP missing required "${name} 'self'" directive`,
-      });
+      violations.push({ rule: 'csp-directive', file: relPath, message: `CSP missing required "${name} 'self'" directive` });
     }
   }
 }
@@ -164,6 +143,35 @@ function auditPageMeta(
   }
 }
 
+function isFrozenLeakHref(rawHref: string): boolean {
+  const lower = rawHref.trim().toLowerCase();
+  return (
+    lower.includes('/releases/download/') ||
+    LAUNCHER_SCHEMES.some((scheme) => lower.startsWith(scheme))
+  );
+}
+
+function auditFrozenPageLinks(
+  relPath: string,
+  tokens: readonly HtmlTagToken[],
+  violations: AuditViolation[],
+): void {
+  if (!tokens.some((t) => t.kind === 'open' && t.attrs.get('data-app-frozen') === '1')) {
+    return;
+  }
+  for (const token of tokens) {
+    if (token.kind !== 'open' || token.name !== 'a') continue;
+    const href = token.attrs.get('href');
+    if (href && isFrozenLeakHref(href)) {
+      violations.push({
+        rule: 'frozen-download-leak',
+        file: relPath,
+        message: `Frozen page leaks download or launcher link "${href.trim()}"`,
+      });
+    }
+  }
+}
+
 export function auditHtmlPage(
   relPath: string,
   html: string,
@@ -190,6 +198,7 @@ export function auditHtmlPage(
     auditOpenTag(relPath, token, expectedBase, distDir, violations);
   }
 
+  auditFrozenPageLinks(relPath, tokens, violations);
   const refreshContent = extractMetaContent(tokens, 'http-equiv', 'refresh');
   auditPageMeta(relPath, tokens, refreshContent, expectedBase, distDir, violations);
   return { violations, tokens };

@@ -14,7 +14,8 @@ function PeekSourceLinks({
   locale: Locale;
 }) {
   const t = getMessages(locale).peek;
-  if (!model.repoUrl && !model.homepageUrl && !model.releaseUrl) {
+  const safeReleaseUrl = app.trust.frozen ? null : model.releaseUrl;
+  if (!model.repoUrl && !model.homepageUrl && !safeReleaseUrl) {
     return null;
   }
   return (
@@ -42,9 +43,9 @@ function PeekSourceLinks({
           {t.officialWebsite} ↗
         </a>
       )}
-      {model.releaseUrl && (
+      {safeReleaseUrl && (
         <a
-          href={model.releaseUrl}
+          href={safeReleaseUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="text-[var(--color-muted)] transition-colors hover:text-[var(--color-brand)] hover:underline"
@@ -108,7 +109,8 @@ export function AppPeekMeta({
   locale: Locale;
 }) {
   const t = getMessages(locale);
-  const summaryBlocks = parseSafeMarkdown(model.releaseSummary);
+  const isFrozen = app.trust.frozen;
+  const summaryBlocks = isFrozen ? [] : parseSafeMarkdown(model.releaseSummary);
   return (
     <section class="space-y-2.5 border-t border-[var(--color-border)] pt-3.5">
       <PeekSourceLinks app={app} model={model} locale={locale} />
@@ -135,7 +137,9 @@ export function AppPeekMeta({
         </p>
       )}
 
-      <PeekReleaseSummary blocks={summaryBlocks} releaseUrl={model.releaseUrl} locale={locale} />
+      {!isFrozen && (
+        <PeekReleaseSummary blocks={summaryBlocks} releaseUrl={model.releaseUrl} locale={locale} />
+      )}
     </section>
   );
 }
